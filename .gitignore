@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.claude/
+.impeccable/
+*.zip
+.vercel
+.env*
+.ai-memory/visual-check/

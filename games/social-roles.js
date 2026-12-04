@@ -1,0 +1,377 @@
+"use strict";
+
+(() => {
+  const { flow, register, callout, helper, list, pickField, seats, labels, rng, shuffle, timer, textField } = Kit;
+  const { mode, finishRound, nextButton, counts, top } = Kit.social;
+  const measurements = [
+    [["Descanso típico de un partido",15],["Hora y media",90],["Dos horas",120],["Medio día",720],["Un cuarto de hora más cinco minutos",20],["Un día",1440],["Media hora",30],["Tres horas y cuarto",195]],
+    [["Dos metros y medio",250],["Medio metro",50],["Un cuarto de metro",25],["Tres decímetros",30],["Metro ochenta",180],["Dos kilómetros",200000],["Cincuenta milímetros",5],["Un metro",100]],
+    [["Medio litro",500],["Un cuarto de litro",250],["Dos litros y medio",2500],["Tres cuartos de litro",750],["Un litro y medio",1500],["Un decilitro",100],["Diez litros",10000],["Doce centilitros",120]]
+  ];
+  function beginScale(s) {
+    s.owner = s.round % s.players.length; s.turn = s.owner; s.bank = (s.owner + 1) % s.players.length;
+    s.reference = 0; s.card = 1; s.run = 0; s.passed = false; s.lied = false; s.hint = null; s.message = "";
+    s.deck = shuffle(s.opts.mode ? Array.from({ length: 24 }, (_, i) => [String(i + 1), i + 1]) : measurements[s.round % measurements.length], rng(s));
+    s.phase = s.opts.mode ? "bank" : "guess";
+  }
+  register(flow({
+    id: "mayor-menor-escalada", title: "Mayor o Menor con Escalada", category: "Estrategia", glyph: "📈", color: "#c1ddf5",
+    options: mode("Formato", "Escalada", "La banca miente"),
+    summary: "Cobrá el pozo, seguí arriesgando o pasáselo a un rival.",
+    rules: ["Adiviná si la carta nueva es mayor o menor que la referencia. Los aciertos suben el pozo a 1, 3 y 6.", "Podés pasarlo: si el rival acierta se lo lleva y si falla cobrás el pozo más uno.", "En La banca miente hay una mentira disponible por mano y una auditoría por persona."],
+    start(s) { s.round = 0; s.audits = seats(s).map(() => true); beginScale(s); },
+    screen(s) {
+      const card = s.deck[s.card], reference = s.deck[s.reference], house = s.opts.mode === 1;
+      const actual = card[1] > reference[1] ? 0 : 1, pot = [0,1,3,6][s.run];
+      const values = ["minutos", "cm", "ml"][s.round % 3];
+      const detail = house ? "" : " · " + reference[1] + " " + values;
+      const prompt = callout("Referencia", reference[0] + detail);
+      const begin = () => { s.hint = null; s.phase = house ? "bank" : "guess"; };
+      if (s.phase === "bank") {
+        const bank = s.bank === s.turn ? (s.turn + 1) % s.players.length : s.bank;
+        return {
+          private: bank, tag: "La banca", body: prompt + callout("Siguiente carta", card[0]),
+          buttons: ["Dar pista cierta", ...(!s.lied ? ["Dar pista falsa"] : [])],
+          choose(i) { s.bank = bank; s.hint = i ? 1 - actual : actual; if (i) s.lied = true; s.phase = "guess"; }
+        };
+      }
+      if (s.phase === "guess") return {
+        title: "Decide " + s.players[s.turn], body: prompt + (house ? helper("La banca dice «" + (s.hint ? "menor" : "mayor") + "».") : callout("Carta nueva", card[0])) + helper("Pozo · " + pot + " pts."),
+        buttons: ["Mayor", "Menor", ...(house && s.audits[s.turn] && s.card < s.deck.length - 1 ? ["Auditar la pista"] : [])],
+        choose(i) {
+          if (i === 2) {
+            s.audits[s.turn] = false; s.scores[s.turn] += s.hint === actual ? -1 : 1;
+            s.message = s.hint === actual ? "La pista era cierta. Perdés un punto." : "Era mentira. Sumás un punto.";
+            s.card++; s.phase = "audit"; return;
+          }
+          s.message = card[0] + (house ? "" : " · " + card[1] + " " + values) + (i === actual ? " · acertó." : " · falló.");
+          if (house && i !== actual && s.hint !== actual) s.scores[s.bank]++;
+          if (s.passed) {
+            if (i === actual) s.scores[s.turn] += pot; else s.scores[s.owner] += pot + 1;
+            s.phase = "result"; return;
+          }
+          if (i !== actual) { s.phase = "result"; return; }
+          s.run++;
+          if (s.run === 3 || s.card === s.deck.length - 1) { s.scores[s.owner] += [0,1,3,6][s.run]; s.phase = "result"; return; }
+          s.reference = s.card++; s.phase = "decide";
+        }
+      };
+      if (s.phase === "audit") return { title: "Pista auditada", body: helper(s.message), buttons: ["Siguiente carta"], choose: begin };
+      if (s.phase === "decide") return {
+        title: "Pozo de " + pot, body: helper(s.message),
+        fields: seats(s).length > 2 ? [pickField("rival", "Pasárselo a…", labels(s.players, seats(s).filter(i => i !== s.owner)), true)] : undefined,
+        submit: "Pasar el pozo", accept({ rival }) { s.turn = rival; s.passed = true; begin(); },
+        buttons: ["Cobrar", "Seguir", ...(seats(s).length === 2 ? ["Pasarle al rival"] : [])], choose(i) {
+          if (!i) { s.scores[s.owner] += pot; s.phase = "result"; return; }
+          if (i === 2) { s.turn = 1 - s.owner; s.passed = true; }
+          begin();
+        }
+      };
+      return nextButton(s, helper(s.message), () => finishRound(s, s.players.length, beginScale));
+    }
+  }));
+
+  const ranks = ["As", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+  const symbols = ["Sol", "Luna", "Trébol", "Rayo"];
+  const suit = ["♣", "♥", "♠", "♦"];
+  const cardLabel = id => ranks[id % 13] + " " + suit[Math.floor(id / 13)];
+  function beginDoubt(s) {
+    const all = seats(s), random = rng(s), cards = shuffle(Array.from({ length: 52 }, (_, i) => i), random);
+    s.symbols = shuffle(all.map(i => Math.floor(i / 2)), random);
+    s.hands = all.map((_, i) => cards.slice(i * 4, (i + 1) * 4));
+    s.actor = s.round % all.length; s.phase = "lay"; s.pile = []; s.rank = cards.at(-1) % 13;
+    s.actions = 0; s.votes = []; s.cursor = 0; s.winner = -1;
+  }
+  register(flow({
+    id: "desconfio-yunta", title: "Desconfío en Yunta", category: "Engaño", glyph: "🃏", color: "#e6bee5",
+    summary: "Faroleá con tu mano y tratá de descubrir quién comparte tu símbolo.",
+    rules: ["Bajá una o dos cartas en privado. Todas se anuncian como el valor de la ronda.", "Antes del próximo turno se puede desafiar. Si mentiste te llevás la pila. Si dijiste la verdad, se la lleva quien desconfió.", "Cuando alguien se queda sin cartas y supera el desafío, gana con su pareja secreta."],
+    start(s) { s.round = 0; beginDoubt(s); },
+    screen(s) {
+      const all = seats(s), name = s.players[s.actor];
+      const partner = seat => all.find(i => i !== seat && s.symbols[i] === s.symbols[seat]);
+      const end = winner => { s.winner = winner; s.cursor = 0; s.phase = "partner"; };
+      const advance = () => {
+        if (s.hands[s.actor].length === 0) { end(s.actor); return; }
+        if (s.actions >= 52) { end(-1); return; }
+        s.actor = (s.actor + 1) % all.length; s.phase = "lay";
+      };
+      if (s.phase === "lay") {
+        const hand = s.hands[s.actor].map(id => ({ value: id, label: cardLabel(id) }));
+        return {
+          private: s.actor, tag: "Cartas privadas",
+          body: callout("Tu símbolo", symbols[s.symbols[s.actor]]) + helper("Valor declarado · " + ranks[s.rank] + "."),
+          fields: [pickField("first", "Primera carta", hand, true),
+            pickField("second", "Segunda carta", [{ value: -1, label: "Solo una" }, ...hand], true)],
+          accept({ first, second }) {
+            if (first === second) return "La misma carta no se puede bajar dos veces.";
+            s.move = [first, second].filter(id => id >= 0);
+            s.hands[s.actor] = s.hands[s.actor].filter(id => !s.move.includes(id));
+            s.pile.push(...s.move); s.phase = "verify"; s.actions++;
+          }, bot: () => ["form", { first: hand[0].value, second: -1 }]
+        };
+      }
+      if (s.phase === "verify") {
+        const challengers = all.filter(i => i !== s.actor);
+        return {
+          title: name + " declara " + s.move.length + " de valor " + ranks[s.rank],
+          body: helper("La pila tiene " + s.pile.length + " cartas. Si más de uno quiere desafiar, habla el primero."),
+          fields: [pickField("seat", "¿Quién desconfía?", labels(s.players, challengers), true)], submit: "Desconfiar",
+          accept({ seat }) {
+            const honest = s.move.every(id => id % 13 === s.rank);
+            const loser = honest ? seat : s.actor;
+            s.hands[loser].push(...s.pile); s.pile = [];
+            s.message = (honest ? "Dijo la verdad. " : "Había mentira. ") + s.players[loser] + " recoge la pila.";
+            s.phase = "reveal";
+          },
+          buttons: ["Siguiente jugada"], choose: advance
+        };
+      }
+      if (s.phase === "reveal") return { title: "Se vio la última jugada", body: list(s.move.map(cardLabel)) + helper(s.message), buttons: ["Seguir"], choose: advance };
+      if (s.phase === "partner") {
+        const options = [{ value: -1, label: "Mi símbolo era individual" }, ...labels(s.players, all.filter(i => i !== s.cursor))];
+        return {
+          private: s.cursor, body: callout("Tu símbolo", symbols[s.symbols[s.cursor]]),
+          fields: [pickField("ally", "¿Quién era tu aliado?", options, true)], accept({ ally }) {
+            if (ally === (partner(s.cursor) ?? -1)) s.scores[s.cursor]++;
+            if (++s.cursor < all.length) return;
+            if (s.winner >= 0) {
+              const friend = partner(s.winner);
+              s.scores[s.winner] += friend === undefined ? 6 : 3;
+              if (friend !== undefined) s.scores[friend] += 3;
+            }
+            s.phase = "result";
+          }
+        };
+      }
+      return nextButton(s, helper(s.winner >= 0 ? s.players[s.winner] + " se quedó sin cartas." : "Se alcanzó el límite de jugadas.") +
+        list(all.map(i => s.players[i] + " · " + symbols[s.symbols[i]])), () => finishRound(s, 2, beginDoubt));
+    }
+  }));
+
+  function beginVillage(s) {
+    const n = s.players.length;
+    s.hidden = shuffle(seats(s), rng(s)).slice(0, n >= 7 ? 2 : 1);
+    s.alive = seats(s); s.ghosts = []; s.cursor = 0; s.phase = "role"; s.day = 1;
+    s.nightVotes = []; s.last = []; s.village = null;
+  }
+  register(flow({
+    id: "pueblo-fantasmas", title: "Pueblo con Fantasmas", category: "Engaño", glyph: "👻", min: 5, color: "#d4ccfc",
+    summary: "El pueblo intenta encontrar al bando oculto con una pista de quienes salieron.",
+    rules: ["El bando oculto deja a alguien afuera de noche. El pueblo debate y vota durante el día.", "Quienes salen ven todos los roles y votan una pareja. La mayoría es una pista si incluye a alguien del bando oculto.", "El pueblo gana si elimina al bando oculto. El bando oculto gana si iguala al pueblo activo."],
+    start(s) { beginVillage(s); },
+    screen(s) {
+      const hiddenName = s.hidden.map(i => s.players[i]).join(", ");
+      const player = s.cursor;
+      const check = () => {
+        const remaining = s.hidden.filter(i => s.alive.includes(i)).length;
+        if (!remaining || remaining * 2 >= s.alive.length) {
+          s.village = !remaining; s.phase = "result";
+          s.scores = seats(s).map(i => Number(s.hidden.includes(i) !== s.village) * 3);
+          return true;
+        }
+        return false;
+      };
+      const remove = seat => {
+        s.alive = s.alive.filter(i => i !== seat); s.ghosts.push(seat);
+        s.last.push(s.players[seat] + " ahora es fantasma.");
+      };
+      if (s.phase === "role") return {
+        private: player, tag: "Identidad", body: s.hidden.includes(player) ? callout("Bando oculto", "El bando es " + hiddenName + ".") : callout("Pueblo", "Encontrá al bando oculto."),
+        buttons: ["Guardé mi rol"], choose() { if (++s.cursor === s.players.length) { s.cursor = 0; s.phase = "night"; } }
+      };
+      if (s.phase === "night") {
+        const eligible = s.alive.filter(i => !s.hidden.includes(i)), night = s.hidden.filter(i => s.alive.includes(i));
+        // Every active seat gets a pass screen, so the order cannot expose who voted.
+        const seat = s.alive[s.cursor];
+        const voter = night.includes(seat);
+        const advance = vote => {
+          if (voter) s.nightVotes.push(vote);
+          if (++s.cursor < s.alive.length) return;
+          const selected = top(counts(s.nightVotes, s.players.length));
+          remove(selected.length === 1 ? selected[0] : s.nightVotes[0]);
+          if (!check()) { s.cursor = 0; s.ghostVotes = []; s.phase = "signal"; }
+        };
+        return {
+          private: seat, tag: "Noche",
+          body: voter ? callout("Bando oculto", "Elegí quién sale hoy.") : helper("Tu personaje pasa la noche."),
+          fields: voter ? [pickField("out", "¿Quién sale?", labels(s.players, eligible), true)] : undefined,
+          accept({ out }) { advance(out); }, buttons: voter ? undefined : ["Pasar el celu"], choose: advance
+        };
+      }
+      if (s.phase === "signal") {
+        const pairs = s.alive.flatMap((seat, i) => s.alive.slice(i + 1).map(other => [seat, other]));
+        return {
+          private: s.ghosts[s.cursor], tag: "Fantasmas", body: callout("Lista de roles", "Bando oculto · " + hiddenName + ". El resto es pueblo."),
+          fields: [pickField("pair", "Elegí una pareja activa", pairs.map(pair => pair.map(i => s.players[i]).join(" o ")), true)],
+          accept({ pair }) {
+            s.ghostVotes.push(pair);
+            if (++s.cursor < s.ghosts.length) return;
+            const winners = top(counts(s.ghostVotes, pairs.length));
+            const hint = winners.length === 1 ? pairs[winners[0]] : [];
+            s.hint = hint.some(i => s.hidden.includes(i)) ? hint.map(i => s.players[i]).join(" o ") : "Sin señal";
+            s.phase = "debate";
+          }
+        };
+      }
+      if (s.phase === "debate") return {
+        title: "Día " + s.day, body: list(s.last) + callout("Señal", s.hint) + timer(60), buttons: ["Votar salida"],
+        choose() { s.cursor = 0; s.dayVotes = []; s.phase = "vote"; }
+      };
+      if (s.phase === "vote") return {
+        private: s.alive[s.cursor], tag: "Votación del pueblo", body: callout("Señal", s.hint),
+        fields: [pickField("suspect", "¿Quién sale?", labels(s.players, s.alive.filter(i => i !== s.alive[s.cursor])), true)],
+        accept({ suspect }) {
+          s.dayVotes.push(suspect);
+          if (++s.cursor < s.alive.length) return;
+          const leaders = top(counts(s.dayVotes, s.players.length));
+          if (leaders.length === 1) remove(leaders[0]); else s.last.push("Empate en la votación. No salió nadie.");
+          if (!check()) { s.day++; s.cursor = 0; s.nightVotes = []; s.phase = "night"; }
+        }
+      };
+      return { title: "Ganó " + (s.village ? "el pueblo" : "el bando oculto"), body: callout("Bando oculto", hiddenName) + list(s.last), buttons: ["Cerrar partida"], choose: () => { s.done = true; } };
+    },
+    final: s => callout("Bando ganador", s.village ? "Pueblo" : "Bando oculto")
+  }));
+
+  const laws = [
+    "Al pasar el celu hay que nombrar un color.", "Al pedir turno, levantá dos dedos.",
+    "Al decir «dale», toca la mesa una vez.", "Cuando alguien diga «gracias», respondé con el nombre de una fruta.",
+    "Si te reís durante una consigna, nombrá un barrio.", "Para entregar el celu usá las dos manos.",
+    "Antes de empezar un turno, saludá como si llegaras a un programa de radio.", "Para pedir que repitan una consigna, decí «repetición de la jugada»."
+  ];
+  const shortGames = ["Cuenten en ronda y aplaudan en los múltiplos de cuatro.", "Digan un nombre por turno. Un aplauso salta un turno.", "Alternen un animal y un medio de transporte sin repetir."];
+  register(flow({
+    id: "mazo-leyes", title: "Mazo de Leyes", category: "Estrategia", glyph: "📚", min: 3, color: "#f2c5ae",
+    summary: "Inventen reglas que siguen vigentes durante la juntada y juzguen cada incidente entre testigos.",
+    rules: ["Hay hasta tres leyes públicas. Cuando entra la cuarta, caduca la más vieja.", "Al acusar se identifica la ley y el hecho. Votan los testigos, excluyendo a quien acusa y a quien se acusa.", "Si confirman, cobra el autor de la ley. Si rechazan, pierde un punto quien acusó."],
+    start(s) { s.active = []; s.log = []; s.step = 0; s.phase = "board"; },
+    screen(s) {
+      const actor = s.step % s.players.length, board = list(s.active.map(law => law.text + " · " + s.players[law.author]));
+      const watchers = s.report ? seats(s).filter(i => i !== s.report.accused && i !== s.report.accuser) : [];
+      if (s.phase === "vote") return {
+        private: watchers[s.cursor], tag: "Voto de testigos", body: callout("Hecho", s.report.event) + callout("Ley", s.report.law.text),
+        fields: [pickField("vote", "¿Hubo infracción?", ["Sí", "No", "No vi"])],
+        accept({ vote }) {
+          s.votes.push(vote);
+          if (++s.cursor < watchers.length) return;
+          const [yes, no] = counts(s.votes, 3);
+          if (yes > no) s.scores[s.report.law.author]++;
+          if (no > yes) s.scores[s.report.accuser]--;
+          s.message = yes === no ? "Sin fallo." : yes > no ? "Infracción confirmada." : "La acusación fue rechazada.";
+          s.log.push(s.report.event); s.phase = "decision";
+        }
+      };
+      if (s.phase === "decision") return { title: s.message, body: board, buttons: ["Volver a las leyes"], choose: () => { s.phase = "board"; } };
+      if (s.phase === "micro") return {
+        title: "Microronda", body: callout("Consigna", shortGames[s.micro % shortGames.length]) + timer(20),
+        buttons: ["Volver a las leyes"], choose: () => { s.micro++; s.phase = "board"; }
+      };
+      const suggestions = laws.filter(text => !s.active.some(law => law.text === text));
+      if (s.phase === "accuse") return {
+        title: "Registrar acusación", body: board,
+        fields: [pickField("accuser", "Quién acusa", labels(s.players), true), pickField("accused", "Quién fue", labels(s.players), true),
+          pickField("law", "Ley", s.active.map(law => law.text), true), textField("event", "Describí el hecho (qué pasó y cuándo)", 100)],
+        accept({ accuser, accused, law, event }) {
+          if (accuser === accused) return "El acusador y la persona acusada tienen que ser distintos.";
+          if (s.log.some(text => Kit.norm(text) === Kit.norm(event))) return "Ese hecho ya tuvo una votación.";
+          s.report = { accuser, accused, law: s.active[law], event }; s.votes = []; s.cursor = 0; s.phase = "vote";
+        },
+        buttons: ["Cancelar"], choose: () => { s.phase = "board"; },
+        bot: () => ["form", { accuser: 0, accused: 1, law: 0, event: "Hecho " + s.log.length }]
+      };
+      return {
+        title: "Propone una ley " + s.players[actor], body: (s.active.length ? board : helper("Todavía no hay leyes en vigencia.")) + helper("Podés usar una sugerencia o escribir tu ley."),
+        fields: [pickField("law", "Sugerencia", suggestions, true), textField("custom", "Ley propia · escribí «-» para usar la sugerencia", 100)],
+        submit: "Activar ley",
+        accept({ law, custom }) {
+          const text = custom === "-" ? suggestions[law] : custom;
+          if (s.active.some(active => Kit.norm(active.text) === Kit.norm(text))) return "Esa ley ya está en vigencia.";
+          s.active.push({ text, author: actor }); if (s.active.length > 3) s.active.shift(); s.step++;
+        },
+        buttons: ["Sacar microronda", ...(s.active.length ? ["Acusar una infracción"] : []), "Cerrar partida"],
+        choose(i) {
+          if (i === 0) { s.micro ||= 0; s.phase = "micro"; }
+          else if (i === 1 && s.active.length) s.phase = "accuse";
+          else s.done = true;
+        }, bot: () => s.step < 5 ? ["form", { law: 0, custom: "-" }] : s.log.length < 1 ? ["pick", "1"] : ["pick", "2"]
+      };
+    }
+  }));
+
+  const powers = ["Doble", "Escudo", "Zurda"];
+  register(flow({
+    id: "pong-poderes", title: "Pong con Poderes", category: "Estrategia", glyph: "🥤", min: 4, color: "#c6ecc5",
+    device: "Vasos y pelotita · 1 celu",
+    summary: "Emboquen para sacar poderes, administren el Escudo y ganen la tanda.",
+    rules: ["Armen dos equipos. Los vasos son blancos, se quedan en su lugar y no hace falta llenarlos.", "Cada embocada suma y da un poder si el equipo tiene lugar. Turnos alternados, integrantes rotativos.", "Después de un tiro por lado se gana con ocho o más y ventaja. En empate siguen por pares de tiros."],
+    start(s) { s.turn = 0; s.points = [0,0]; s.storage = [-1,-1]; s.queued = [null,null]; },
+    screen(s) {
+      const team = s.turn % 2, rival = 1 - team;
+      const own = seats(s).filter(i => i % 2 === team), actor = own[Math.floor(s.turn / 2) % own.length];
+      const choices = [];
+      if (s.queued[team] === null && s.storage[team] === 0) choices.push({ label: "Activar Doble", team, power: 0 });
+      if (s.queued[rival] === null && s.storage[rival] > 0) choices.push({ label: "Equipo " + (rival + 1) + " juega " + powers[s.storage[rival]], team: rival, power: s.storage[rival] });
+      const settle = hit => {
+        const doubled = s.queued[team] === 0;
+        const shielded = s.queued[rival] === 1;
+        if (hit && doubled) s.queued[team] = null;
+        if ((hit && shielded) || s.queued[rival] === 2) s.queued[rival] = null;
+        if (hit && !shielded) {
+          s.points[team] += doubled ? 2 : 1;
+          if (s.storage[team] === -1 && s.queued[team] === null) s.storage[team] = Kit.int(rng(s), powers.length);
+        }
+        s.turn++;
+        s.scores = seats(s).map(i => s.points[i % 2]);
+        if (!(s.turn % 2) && Math.max(...s.points) >= 8 && s.points[0] !== s.points[1]) s.done = true;
+      };
+      return {
+        title: "Tira " + s.players[actor], tag: "Equipo " + (team + 1), body: callout("Marcador", s.points.join(" – ")) +
+          list(s.storage.map((id, i) => "Equipo " + (i + 1) + " · " + (s.queued[i] === null ? (id < 0 ? "sin poder" : powers[id]) : powers[s.queued[i]] + " activo"))) +
+          (s.queued[rival] === 2 ? helper("Este tiro se hace con la mano menos hábil.") : ""),
+        buttons: ["Embocó", "Erró", ...choices.map(item => item.label), ...(s.turn % 2 === 0 ? ["Cerrar con este marcador"] : [])],
+        choose(i) {
+          if (i < 2) { settle(i === 0); return; }
+          const activation = choices[i - 2];
+          if (!activation) { s.done = true; return; }
+          s.queued[activation.team] = activation.power; s.storage[activation.team] = -1;
+        },
+        bot(r) { return ["pick", s.turn >= 90 && s.turn % 2 === 0 ? String(2 + choices.length) : String(Number(r() < 0.55))]; }
+      };
+    }
+  }));
+
+  const voiceLines = ["Dejá el ascensor en planta baja.", "Alguien dejó el paraguas en el balcón.", "El café está en el estante de arriba.", "Por favor, cerrá la ventana de la cocina.", "La entrada está al lado de la heladería."];
+  function beginVoice(s) {
+    s.listener = s.round % s.players.length; s.order = shuffle(seats(s).filter(i => i !== s.listener), rng(s)).slice(0, 3);
+    s.cursor = 0; s.phase = "hand";
+  }
+  register(flow({
+    id: "voz-cambiada", title: "Voz Cambiada", category: "Palabras y actuación", glyph: "🎙️", min: 4, color: "#ced5f4",
+    summary: "Tres voces disfrazadas y una persona que tiene que armar el orden exacto.",
+    rules: ["Quien escucha mira hacia otro lado. El resto recibe en privado su turno o la indicación de hacer silencio.", "Cada voz identificada suma 1 y acertar las tres vale 5 en total.", "Si no identifican tu voz, sumás 1."],
+    start(s) { s.round = 0; beginVoice(s); },
+    screen(s) {
+      const others = seats(s).filter(i => i !== s.listener), seat = others[s.cursor], position = s.order.indexOf(seat);
+      if (s.phase === "hand") return {
+        private: seat, tag: "Orden secreto", body: position < 0 ? helper("En esta ronda quedate en silencio.") : callout("Hablás " + (position + 1) + "º", voiceLines[s.round % voiceLines.length]),
+        buttons: ["Listo"], choose() { if (++s.cursor === others.length) s.phase = "speak"; }
+      };
+      if (s.phase === "speak") return {
+        title: "Empiezan las voces", body: helper("Escucha " + s.players[s.listener] + ". Hagan las tres voces en el orden privado mientras mira hacia otro lado."),
+        buttons: ["Ya hablaron las tres"], choose: () => { s.phase = "guess"; }
+      };
+      if (s.phase === "guess") return {
+        private: s.listener, fields: [0,1,2].map(i => pickField("seat" + i, "Voz " + (i + 1), labels(s.players, others), true)),
+        accept(values) {
+          s.guess = Object.values(values);
+          if (new Set(s.guess).size !== 3) return "Asigná tres personas diferentes.";
+          let correct = 0;
+          s.order.forEach((actual, i) => { if (actual === s.guess[i]) correct++; else s.scores[actual]++; });
+          s.scores[s.listener] += correct === 3 ? 5 : correct; s.phase = "result";
+        }, bot: () => ["form", { seat0: others[0], seat1: others[1], seat2: others[2] }]
+      };
+      return nextButton(s, list(s.order.map((actual, i) => "Voz " + (i + 1) + " · " + s.players[actual] + " · pronóstico de " + s.players[s.guess[i]])), () => finishRound(s, s.players.length, beginVoice));
+    }
+  }));
+})();

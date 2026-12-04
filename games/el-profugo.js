@@ -1,0 +1,147 @@
+"use strict";
+
+/* El Prófugo: persecución con movimiento oculto sobre un mapa generado. Un prófugo contra la policía, con postales e interrogatorios de trivia. */
+(() => {
+  const N = 30, TURNS = 15;
+  const BARRIOS = ["Centro", "Puerto", "Parque", "Estación", "Mercado", "Costanera"];
+  const TRIVIA = [
+    ["¿Cuántos lados tiene un hexágono?", ["5", "6", "7", "8"], 1], ["¿Cuál es el océano más grande?", ["Atlántico", "Índico", "Pacífico", "Ártico"], 2],
+    ["¿Qué planeta es el planeta rojo?", ["Venus", "Marte", "Mercurio", "Saturno"], 1], ["¿Quién escribió «Martín Fierro»?", ["Sarmiento", "José Hernández", "Borges", "Cortázar"], 1],
+    ["¿En qué continente está Egipto?", ["Asia", "África", "Europa", "Oceanía"], 1], ["¿Cuántas Copas del Mundo ganó Argentina hasta 2022?", ["2", "3", "4", "5"], 1],
+    ["¿Cuál es el hueso más largo del cuerpo?", ["Tibia", "Húmero", "Fémur", "Peroné"], 2], ["¿Cuál es la capital de Canadá?", ["Toronto", "Vancouver", "Ottawa", "Montreal"], 2]
+  ];
+
+  function buildGraph(r) {
+    const adj = Array.from({ length: N }, () => new Set());
+    const link = (a, b) => { if (a !== b) { adj[a].add(b); adj[b].add(a); } };
+    for (let i = 0; i < N; i++) link(i, (i + 1) % N);
+    for (let i = 0; i < N; i++) if (r() < 0.45) link(i, (i + 2 + Kit.int(r, 8)) % N);
+    return adj.map(s => [...s].sort((a, b) => a - b));
+  }
+  function bfs(adj, from) {
+    const d = Array(N).fill(Infinity); d[from] = 0; const q = [from];
+    while (q.length) { const x = q.shift(); adj[x].forEach(y => { if (d[y] === Infinity) { d[y] = d[x] + 1; q.push(y); } }); }
+    return d;
+  }
+
+  function facts(s, node, r) {
+    const f = ["Estoy en el barrio " + BARRIOS[s.barrio[node]], "El número de mi punto es " + (node % 2 === 0 ? "par" : "impar"), s.subte[node] >= 0 ? "Estoy en una estación de subte" : "No estoy en una estación de subte", "Mi punto tiene " + s.adj[node].length + " conexiones"];
+    return Kit.sample(f, 3, r);
+  }
+
+  Kit.register({
+    id: "el-profugo", title: "El Prófugo", category: "Estrategia", color: "#dcd9d0", glyph: "🚨",
+    min: 3, max: 7, time: "15–20 min", device: "1 celu que se pasa",
+    summary: "Una persona se escapa en secreto por un mapa de 30 puntos y la policía intenta atraparla antes del turno 15.",
+    rules: [
+      "La persona prófuga es la primera de la lista y se mueve en secreto cada turno: caminar (a un punto vecino), colectivo (salto a un punto a 2 de distancia, 3 pasajes) o subte (a otra estación de su misma línea, 3 pasajes). La policía (el resto) se mueve a la vista caminando a un vecino.",
+      "Cada 3 turnos el prófugo recibe una postal: 3 datos verdaderos sobre dónde está y elige cuál revelar (conviene el menos útil). En lugar de moverse, un policía puede interrogar al barrio respondiendo una pregunta de trivia: si acierta, la app dice «caliente» (el prófugo está a 2 puntos o menos) o «frío».",
+      "La policía gana si cae en el punto del prófugo antes del turno 15 (+4 cada policía). Si no, gana el prófugo (+8). El mapa es generado: no representa una ciudad real."
+    ],
+    fmt: v => v + " pts",
+
+    create(players, opts, seed) {
+      const s = Kit.base(this, players, opts, seed);
+      const r = Kit.rng(s);
+      s.adj = buildGraph(r);
+      s.barrio = Array.from({ length: N }, (_, i) => Math.floor(i / 5));
+      s.subte = Array.from({ length: N }, (_, i) => (i % 5 === 0 ? (i / 5) % 3 : -1));
+      s.f = Kit.int(r, N);
+      const d = bfs(s.adj, s.f);
+      const far = [...Array(N).keys()].filter(i => d[i] >= 4);
+      s.cops = [];
+      for (let i = 1; i < players.length; i++) { let c, guard = 0; do { c = Kit.pick(far, r); } while (s.cops.includes(c) && guard++ < 50); s.cops.push(c); }
+      s.tickets = { bus: 3, sub: 3 };
+      s.turn = 1; s.phase = "hide"; s.cop = 0; s.postal = null; s.hot = null; s.log = [];
+      return s;
+    },
+
+    view(s) {
+      const n = s.players.length, progress = { cur: Math.min(s.turn, TURNS), total: TURNS, label: "Turno" };
+      const node = i => `${i} · ${BARRIOS[s.barrio[i]]}${s.subte[i] >= 0 ? " · 🚇" + String.fromCharCode(65 + s.subte[i]) : ""}`;
+      const copsHtml = `<ul>${s.cops.map((c, i) => `<li>${Kit.esc(s.players[i + 1])}: punto ${Kit.esc(node(c))} · vecinos ${s.adj[c].join(", ")}</li>`).join("")}</ul>`;
+      const pub = `${s.postal ? Kit.helper("Postal del prófugo: «" + s.postal + "»") : ""}${s.hot ? Kit.helper(s.hot) : ""}`;
+      if (s.phase === "hide") {
+        return { title: s.players[0], tag: "Prófugo: elegí tu escondite y cómo moverte", progress, private: 0, body: `${s.turn === 1 ? Kit.helper("Estás en el punto " + s.f + ". La policía no lo sabe.") : Kit.helper("Estás en " + node(s.f))}${Kit.callout("Vecinos", s.adj[s.f].join(", "))}${Kit.helper("Pasajes: colectivo " + s.tickets.bus + ", subte " + s.tickets.sub)}<div>${Kit.btn("Continuar", "ack")}</div>` };
+      }
+      if (s.phase === "move") {
+        const bus = [...Array(N).keys()].filter(i => bfs(s.adj, s.f)[i] === 2);
+        const sub = s.subte[s.f] >= 0 ? [...Array(N).keys()].filter(i => i !== s.f && s.subte[i] === s.subte[s.f]) : [];
+        const opts = [...s.adj[s.f].map(i => ({ value: "w" + i, label: "Caminar a " + i })), ...(s.tickets.bus ? bus.map(i => ({ value: "b" + i, label: "Colectivo a " + i })) : []), ...(s.tickets.sub ? sub.map(i => ({ value: "s" + i, label: "Subte a " + i })) : [])];
+        return { title: s.players[0], tag: "Tu movimiento · turno " + s.turn, progress, private: 0, body: `${Kit.helper("Estás en " + node(s.f) + ".")}${Kit.form("move", Kit.choices("m", "Moverme a…", opts, undefined, true), "Moverme")}` };
+      }
+      if (s.phase === "postal") {
+        return { title: s.players[0], tag: "Postal", progress, private: 0, body: Kit.form("postal", Kit.choices("p", "Elegí qué dato revelar (los tres son verdaderos)", s.opts.map((t, i) => ({ value: i, label: t })), undefined, false), "Enviar postal") };
+      }
+      if (s.phase === "cop") {
+        const i = s.cop;
+        const around = s.adj[s.cops[i]];
+        return { title: s.players[i + 1], tag: "Policía · turno " + s.turn, progress, body: `${pub}${copsHtml}${Kit.form("cop", Kit.choices("a", "Tu acción", [...around.map(x => ({ value: "w" + x, label: "Moverme a " + x })), { value: "q", label: "Interrogar al barrio (trivia)" }], undefined, true), "Confirmar")}` };
+      }
+      const q = TRIVIA[s.tq];
+      return { title: s.players[s.cop + 1], tag: "Interrogatorio", progress, body: `${Kit.callout("Pregunta", q[0])}${Kit.form("trivia", Kit.choices("o", "Respuesta", q[1].map((o, k) => ({ value: k, label: o })), undefined, false), "Responder")}` };
+    },
+
+    act(s, name, v) {
+      const n = s.players.length;
+      const finish = (caught) => {
+        s.caught = caught; s.done = true;
+        s.players.forEach((_, i) => { s.scores[i] = i === 0 ? (caught ? 0 : 8) : (caught ? 4 : 0); });
+      };
+      const copTurnEnd = () => {
+        s.cop++;
+        if (s.cop >= s.cops.length) { s.turn++; if (s.turn > TURNS) { finish(false); return; } s.phase = "hide"; s.cop = 0; }
+        else s.phase = "cop";
+      };
+      if (s.phase === "hide" && name === "ack") { s.phase = "move"; return ""; }
+      if (s.phase === "move" && name === "move") {
+        const t = Number(String(v.m).slice(1)), k = String(v.m)[0];
+        const d = bfs(s.adj, s.f);
+        if (k === "w" && s.adj[s.f].includes(t)) s.f = t;
+        else if (k === "b" && s.tickets.bus && d[t] === 2) { s.f = t; s.tickets.bus--; }
+        else if (k === "s" && s.tickets.sub && s.subte[t] >= 0 && s.subte[t] === s.subte[s.f] && t !== s.f) { s.f = t; s.tickets.sub--; }
+        else return "Movimiento inválido.";
+        if (s.cops.includes(s.f)) { finish(true); return ""; }
+        if (s.turn % 3 === 0) { s.opts = facts(s, s.f, Kit.rng(s)); s.phase = "postal"; }
+        else { s.postal = s.postal; s.phase = "cop"; s.cop = 0; }
+        s.hot = null;
+        return "";
+      }
+      if (s.phase === "postal" && name === "postal") {
+        const p = Number(v.p);
+        if (!(p >= 0 && p < s.opts.length)) return "Elegí un dato.";
+        s.postal = "Turno " + s.turn + ": " + s.opts[p]; s.phase = "cop"; s.cop = 0;
+        return "";
+      }
+      if (s.phase === "cop" && name === "cop") {
+        const a = String(v.a), i = s.cop;
+        if (a === "q") { s.tq = Kit.int(Kit.rng(s), TRIVIA.length); s.phase = "trivia"; return ""; }
+        const t = Number(a.slice(1));
+        if (a[0] !== "w" || !s.adj[s.cops[i]].includes(t)) return "Movimiento inválido.";
+        s.cops[i] = t;
+        if (t === s.f) { finish(true); return ""; }
+        copTurnEnd();
+        return "";
+      }
+      if (s.phase === "trivia" && name === "trivia") {
+        const o = Number(v.o);
+        if (!(o >= 0 && o < 4)) return "Elegí una opción.";
+        if (o === TRIVIA[s.tq][2]) { const d = bfs(s.adj, s.cops[s.cop])[s.f]; s.hot = (d <= 2 ? "Caliente" : "Frío") + " (turno " + s.turn + ", respuesta de " + s.players[s.cop + 1] + ")"; }
+        else s.hot = "El interrogatorio de " + s.players[s.cop + 1] + " no dio resultado.";
+        copTurnEnd();
+        return "";
+      }
+      return "Ese paso no está disponible.";
+    },
+
+    final(s) { return Kit.helper(s.caught ? "La policía atrapó al prófugo en el punto " + s.f + "." : "El prófugo escapó: terminó en el punto " + s.f + "."); },
+
+    auto(s, r) {
+      if (s.phase === "hide") return ["ack", ""];
+      if (s.phase === "move") return ["move", { m: "w" + Kit.pick(s.adj[s.f], r) }];
+      if (s.phase === "postal") return ["postal", { p: String(Kit.int(r, 3)) }];
+      if (s.phase === "cop") return r() < 0.3 ? ["cop", { a: "q" }] : ["cop", { a: "w" + Kit.pick(s.adj[s.cops[s.cop]], r) }];
+      return ["trivia", { o: String(Kit.int(r, 4)) }];
+    }
+  });
+})();

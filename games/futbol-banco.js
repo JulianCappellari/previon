@@ -1,0 +1,315 @@
+"use strict";
+
+(() => {
+  const fifaClubes = "https://inside.fifa.com/organisation/news/fifa-launches-online-tool-to-track-race-to-mundial-de-clubes-fifa-25-tm";
+  const fifaLista = "https://www.fifa.com/en/tournaments/mens/club-world-cup/usa-2025/articles/teams-dates-venue-groups-draw-matches-tickets";
+  const historial = "https://www.fifa.com/es/articles/todos-los-mundiales-de-la-historia-campeones-sedes-y-mejores-jugadores";
+  const femenino = "https://www.fifa.com/es/tournaments/womens/womensworldcup/articles/copa-mundial-femenina-de-la-fifa-campeonas";
+  const champions = "https://www.uefa.com/uefachampionsleague/news/0275-1541637ad1db-88aeeefefefd-1000--all-time-honours-board/";
+  const son = "https://www.tottenhamhotspur.com/news/1034184/heung-min-son-deal-agreed";
+  const saki = "https://fcbayern.com/frauen/de/news/2021/05/fcb-frauen-verpflichten-saki-kumagai-von-olympique-lyon";
+  const neymar = "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/neymar-santos-return";
+  const ley11 = "https://downloads.theifab.com/downloads/laws-of-the-game-202627-single-pages?l=en#page=111";
+  const ley13 = "https://downloads.theifab.com/downloads/laws-of-the-game-202627-double-pages?l=en#page=66";
+  const tablaUefa = "https://documents.uefa.com/r/Regulations-of-the-UEFA-Champions-League-2026/27/Article-17-Match-system-league-phase-Online";
+  const tercerHombre = "https://www.fifatrainingcentre.com/en/game/game-analysis/in-possession/third-player-combinations.php";
+  const mundial = "https://www.fifa.com/en/articles/article-fifa-world-cup-2026-mexico-canada-usa-new-format-tournament-football-soccer";
+  const glosarioXg = "https://www.fifatrainingcentre.com/en/fwc2022/efi-metrics/efi-metric--expected-goals.php";
+
+  const part = (label, options, correct) => ({ label, options, correct });
+  const match = (items, options, results) => items.map((item, i) => part(item, options, results[i]));
+  const t = (title, intro, parts, explanation, url, extra = {}) => ({ title, intro, parts, explanation, url, ...extra });
+  const order = (title, options, sequence, url) => t(title, "Poné cada ficha una sola vez.", match(
+    options.map((_, i) => "Puesto " + (i + 1)), options, sequence
+  ), sequence.map(index => options[index]).join(" → "), url, { order: true });
+  const verdict = ["Sigue el juego", "Tiro libre indirecto rival", "Saque de arco rival", "Gol", "Córner rival"];
+  const yesNo = ["Se sostiene", "No se sostiene"];
+
+  const banks = [
+    { id: "mapa-futbolero", title: "Mapa futbolero", area: 0, summary: "Ubicá clubes por país y confederación en tarjetas de todo el mundo.", cards: [
+      t("Cuatro pasaportes", "Asigná un sello a cada participante del Mundial de Clubes 2025.", match(
+        ["Al Ahly", "Urawa Red Diamonds", "Auckland City", "Monterrey"],
+        ["México · Concacaf", "Japón · AFC", "Nueva Zelanda · OFC", "Egipto · CAF"], [3, 1, 2, 0]
+      ), "Al Ahly es de Egipto, Urawa de Japón, Auckland City de Nueva Zelanda y Monterrey de México.", fifaClubes),
+      t("Cruce de regiones", "Asociá cada club con su país y su confederación.", match(
+        ["Benfica", "Palmeiras", "Al Hilal", "Wydad AC"],
+        ["Brasil · CONMEBOL", "Arabia Saudita · AFC", "Marruecos · CAF", "Portugal · UEFA"], [3, 0, 1, 2]
+      ), "Benfica es portugués, Palmeiras brasileño, Al Hilal saudí y Wydad marroquí.", fifaClubes),
+      t("Cuatro clubes, cuatro sellos", "Elegí un sello por club.", match(
+        ["Ulsan HD", "Mamelodi Sundowns", "Pachuca", "Seattle Sounders"],
+        ["México · Concacaf", "Corea del Sur · AFC", "Estados Unidos · Concacaf", "Sudáfrica · CAF"], [1, 3, 0, 2]
+      ), "Ulsan es surcoreano, Sundowns sudafricano, Pachuca mexicano y Seattle estadounidense. Dos sellos comparten confederación.", fifaLista)
+    ] },
+    { id: "tribunas-gemelas", title: "Tribunas gemelas", area: 0, summary: "Emparejá rivales y poneles el nombre de su clásico.", cards: [
+      t("Glasgow, El Cairo y Uruguay", "Elegí el rival y el nombre del clásico. La etiqueta vale si también acertás el rival.", [
+        ...match(["Rival de Celtic", "Rival de Al Ahly", "Rival de Peñarol"], ["Zamalek", "Rangers", "Nacional"], [1, 0, 2]),
+        ...match(["Clásico de Celtic", "Clásico de Al Ahly", "Clásico de Peñarol"], ["Clásico uruguayo", "Old Firm", "Derbi de El Cairo"], [1, 2, 0])
+      ], "Celtic–Rangers (Old Firm), Al Ahly–Zamalek (El Cairo) y Peñarol–Nacional (clásico uruguayo).", "https://inside.fifa.com/tournaments/mens/clubworldcup/qatar2020/news/al-ahly-and-zamalek-face-final-of-the-century", { pairs: 3 }),
+      t("La otra mitad del clásico", "Marcá el rival de cada cruce nombrado.", [
+        part("Boca Juniors · Superclásico", ["Racing", "River Plate", "San Lorenzo"], 1),
+        part("Real Madrid · El Clásico", ["Sevilla", "Atlético de Madrid", "Barcelona"], 2),
+        part("Internazionale · Derby della Madonnina", ["Milan", "Juventus", "Roma"], 0)
+      ], "Son River Plate, Barcelona y Milan."),
+      t("La etiqueta del estadio", "Elegí el nombre del cruce.", [
+        part("Celtic–Rangers", ["Clásico uruguayo", "Old Firm", "Superclásico"], 1),
+        part("Nacional–Peñarol", ["Old Firm", "Clásico uruguayo", "Superclásico"], 1),
+        part("River–Boca", ["Superclásico", "Old Firm", "Clásico uruguayo"], 0)
+      ], "El Old Firm corresponde a Celtic y Rangers. Nacional–Peñarol es el clásico uruguayo y River–Boca es el Superclásico.", "https://spfl.co.uk/news/celtic-v-rangers-6th-october-2002")
+    ] },
+    { id: "archivo-selecciones", title: "Archivo de selecciones", area: 1, summary: "Reconocé a qué selección representó cada futbolista y qué Mundiales ganó cada país.", cards: [
+      t("Dos Mundiales, cuatro destinos", "Mayores FIFA. Corte masculino 2022 y femenino 2023.", match(
+        ["Alemania", "Japón", "Brasil", "México"], ["Solo femenino", "Ninguno", "Ambos", "Solo masculino"], [2, 0, 3, 1]
+      ), "Alemania ganó ambos, Japón el femenino, Brasil el masculino y México ninguno en ese corte.", femenino),
+      t("La camiseta que vistieron", "El país entre paréntesis es donde nacieron. Elegí qué selección mayor representaron.", match(
+        ["Hakimi (España)", "Haaland (Inglaterra)", "Davies (Ghana)"], ["Canadá", "Ghana", "Noruega", "Marruecos"], [3, 2, 0]
+      ), "Hakimi jugó para Marruecos, Haaland para Noruega y Davies para Canadá.", "https://www.fifa.com/en/articles/alphonso-davies-josip-stanisic-croatia-canada-fifa-world-cup-qatar-2022"),
+      t("Otro cruce de palmarés", "Mayores FIFA. Corte masculino 2022 y femenino 2023.", match(
+        ["Estados Unidos", "España", "Francia", "Canadá"], ["Ninguno", "Ambos", "Solo femenino", "Solo masculino"], [2, 1, 3, 0]
+      ), "Estados Unidos ganó el femenino, España ambos, Francia el masculino y Canadá ninguno.", historial)
+    ] },
+    { id: "el-orden", title: "El orden", area: 1, summary: "Reconstruí carreras o rankings. Cada pareja en el orden correcto suma.", cards: [
+      order("Los clubes de Son Heung-min", ["Tottenham", "Hamburgo", "Bayer Leverkusen"], [1, 2, 0], son),
+      order("La trayectoria de Saki Kumagai", ["Bayern Múnich", "Urawa Red Diamonds", "Olympique Lyonnais", "FFC Frankfurt"],
+        [1, 3, 2, 0], saki),
+      { ...order("De más a menos Copas de Europa y Champions", ["Ajax", "Chelsea", "Real Madrid", "Milan"], [2, 3, 0, 1], champions),
+        intro: "Ordená por títulos al cierre de 2023/24. Usá cada club una sola vez.",
+        explanation: "Real Madrid (15), Milan (7), Ajax (4) y Chelsea (2), al corte de la tarjeta." },
+      order("Ordená el primer paso de Neymar por estos tres clubes", ["PSG", "Santos", "Barcelona"], [1, 2, 0], neymar)
+    ] },
+    { id: "pista-que-separa", title: "La pista que separa", area: 0, summary: "Elegí qué dato distingue dos hipótesis antes de arriesgar una respuesta.", cards: [
+      t("Qué torneos entran", "Pasaron Eurocopa y Copa América. La Premier no pasó.", [
+        part("Regla elegida", ["Torneos oficiales de selecciones mayores", "Torneos continentales de clubes o selecciones mayores"], 0)
+      ], "El Mundial femenino pasa y la Libertadores queda afuera. La liga argentina no separa las reglas.", mundial, { probes: [
+        { label: "Mundial femenino", result: "Pasa", useful: true },
+        { label: "Libertadores", result: "No pasa", useful: true },
+        { label: "Liga argentina", result: "No pasa", useful: false }
+      ] }),
+      t("Tres clubes llamados Inter", "El nombre puede referirse a Inter Miami, Internazionale de Milán o Internacional de Porto Alegre.", [
+        part("¿Qué dato identifica al de Florida?", ["De América", "De la MLS", "De Milán"], 1),
+        part("¿Qué otro club también cabe en «de América»?", ["Internacional de Porto Alegre", "Internazionale de Milán"], 0)
+      ], "La MLS identifica a Inter Miami. «De América» también incluye al Internacional brasileño.", "https://www.mlssoccer.com/clubs/inter-miami-cf/"),
+      t("Qué clase de liga acepta", "Pasaron la Premier y la liga argentina. El Mundial masculino no pasó.", [
+        part("Regla elegida", ["Ligas nacionales de primera división", "Competiciones oficiales de clubes"], 0)
+      ], "La Libertadores no pasa. Una liga nacional como la Serie A pasaría con ambas reglas.", champions, { probes: [
+        { label: "Libertadores", result: "No pasa", useful: true },
+        { label: "Serie A italiana", result: "Pasa", useful: false },
+        { label: "Eurocopa", result: "No pasa", useful: false }
+      ] })
+    ] },
+    { id: "conexiones-plantel", title: "Conexiones de plantel", area: 1, summary: "Descubrí el vínculo que explica los nombres y descartá al intruso.", cards: [
+      t("La foto de cinco", "Messi, Cristiano, Modrić, Benzema e Iniesta.", [
+        part("¿Quién queda afuera?", ["Messi", "Iniesta", "Modrić", "Benzema", "Cristiano"], 1),
+        part("¿Qué comparten los cuatro restantes?", ["Ganaron el Mundial masculino", "Jugaron en el Real Madrid", "Ganaron el Balón de Oro"], 2)
+      ], "Iniesta es el único de los cinco sin Balón de Oro masculino.", "https://www.francefootball.fr/ballon-d-or/palmares"),
+      t("Cuatro copas europeas", "Real Madrid, Milan, Ajax, Chelsea y Arsenal.", [
+        part("¿Quién queda afuera?", ["Ajax", "Milan", "Arsenal", "Chelsea", "Real Madrid"], 2),
+        part("¿Qué comparten los demás?", ["Ganaron la Champions o Copa de Europa hasta 2023/24", "Ganaron una Libertadores", "Juegan en España"], 0)
+      ], "Arsenal no ganó la Champions en el corte. Los otros cuatro sí.", champions),
+      t("Una relación en común", "Alemania, España, Japón, Noruega y México. Corte femenino 2023.", [
+        part("¿Quién queda afuera?", ["España", "Japón", "Noruega", "Alemania", "México"], 4),
+        part("¿Qué comparten los demás?", ["Ganaron el Mundial femenino", "Ganaron el Mundial masculino", "Son de la UEFA"], 0)
+      ], "México no ganó el Mundial femenino. Las otras cuatro selecciones sí.", femenino)
+    ] },
+    { id: "un-caso-alcanza", title: "Un caso alcanza", area: 1, summary: "Derribá una afirmación absoluta con un contraejemplo y su prueba.", cards: [
+      t("«Nadie ganó Libertadores y Champions»", "Elegí un futbolista y el par de clubes que prueba que se equivoca.", [
+        part("Contraejemplo", ["Neymar", "Mbappé", "Haaland"], 0),
+        part("Club de Libertadores → club de Champions", ["PSG → Santos", "Santos → Barcelona", "Barcelona → Santos"], 1)
+      ], "Neymar ganó la Libertadores en Santos y la Champions en Barcelona.", neymar),
+      t("«Ninguna selección ganó ambos Mundiales»", "Usá los torneos absolutos masculino hasta 2022 y femenino hasta 2023.", [
+        part("Contraejemplo", ["Noruega", "México", "España"], 2),
+        part("Qué prueba alcanza", ["Un título masculino y uno femenino", "Dos títulos femeninos", "Una final en cada torneo"], 0)
+      ], "España ganó el Mundial masculino de 2010 y el femenino de 2023.", "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/spain-men-women-first-simultaneous-champions"),
+      t("«Todos los campeones europeos son de las cinco grandes ligas»", "Buscá un ganador de la Copa de Europa o Champions hasta 2023/24.", [
+        part("Contraejemplo", ["Chelsea", "Ajax", "Milan"], 1),
+        part("En qué liga juega ese club", ["Italia", "Inglaterra", "Países Bajos"], 2)
+      ], "Ajax es campeón y pertenece a Países Bajos.", champions)
+    ] },
+    { id: "tabla-cuadro", title: "La tabla y el cuadro", area: 2, summary: "Calculá rutas de clasificación y verificá qué cambia con otra posición.", cards: [
+      t("Clasifican dos", "A tiene 8, B 7, C 6 y D 6 puntos. Quedan A–D y B–C. Victoria 3, empate 1.", [
+        part("¿Qué mínimo garantiza que A pase?", ["Derrota", "Empate", "Victoria"], 1),
+        part("¿Qué combinación lo deja afuera?", ["Pierde A y gana B", "Empata A y gana B", "Gana A y empatan B y C"], 0)
+      ], "Con empate A queda con 9 y como mucho uno lo supera. Si pierde y gana B, queda detrás de B y D."),
+      t("Fase liga de Champions 2026/27", "A termina 8.º, B 24.º y C 25.º. Después se corrige la tabla y B intercambia lugar con C.", [
+        part("A", ["Repechaje", "Octavos directos", "Eliminación"], 1),
+        part("B tras la corrección", ["Octavos directos", "Repechaje", "Eliminación"], 2),
+        part("C tras la corrección", ["Repechaje", "Eliminación", "Octavos directos"], 0)
+      ], "A sigue directo a octavos. Con la corrección B queda 25.º y C entra al repechaje en el 24.º.", tablaUefa),
+      t("Dos terceros, distinto destino", "Dos equipos cierran su grupo en tercer lugar. Uno en el Mundial masculino 2026 y otro en el Mundial de Clubes 2025.", [
+        part("¿Quién aún puede avanzar?", ["El del Mundial 2026", "El del Mundial de Clubes 2025", "Ambos"], 0),
+        part("¿Qué mira el que aún tiene chances?", ["El ranking de terceros", "La tabla de los primeros", "Solo los puntos del primero"], 0)
+      ], "En 2026 avanzaban ocho terceros. En el Mundial de Clubes 2025 avanzaron dos por grupo.", mundial)
+    ] },
+    { id: "rebobina-fallo", title: "Rebobiná el fallo", area: 2, summary: "Dos jugadas casi iguales. Elegí ambos fallos y el detalle que cambia el cobro.", cards: [
+      t("¿De dónde viene la pelota?", "Dos atacantes esperan adelantados. A recibe directo de un lateral de su equipo. En B, un compañero toca la pelota después del lateral y el atacante sigue en posición de fuera de juego justo en ese toque. Ambos juegan la pelota.", [
+        part("Fallo en A", verdict, 0), part("Fallo en B", verdict, 1),
+        part("La diferencia decisiva", ["El toque del compañero", "La velocidad del saque", "La zona del lateral"], 0)
+      ], "La recepción directa del lateral está exceptuada. El toque posterior del compañero abre una nueva evaluación.", ley11),
+      t("Tiro libre con el brazo arriba", "El árbitro señaló un indirecto. A termina directamente en el arco rival. En B el arquero rival roza la pelota dentro de su área antes de que entre. No hay otra infracción.", [
+        part("Fallo en A", verdict, 2), part("Fallo en B", verdict, 3),
+        part("La diferencia decisiva", ["La mano del árbitro", "El segundo jugador que tocó", "La distancia al arco"], 1)
+      ], "Del indirecto no se marca directo. El toque del arquero habilita el gol en B.", ley13),
+      t("Saque de arco", "El balón se pone en juego correctamente y entra sin tocar a nadie. En A entra al arco rival. En B entra en el arco propio.", [
+        part("Fallo en A", verdict, 3), part("Fallo en B", verdict, 4)
+      ], "Se permite marcar directo de saque de arco en el arco rival. Si va directo al propio, es córner para el rival.", "https://www.theifab.com/laws/latest/the-goal-kick/")
+    ] },
+    { id: "sala-video", title: "Sala de video", area: 3, summary: "Encontrá el pase, reconstruí una formación o leé la referencia defensiva.", cards: [
+      t("El pase invisible", "El central tiene bloqueado el pase directo al interior. El cinco puede recibir y tocar de primera al interior libre. El nueve está marcado. Tenés dos pases.", [
+        part("La mejor secuencia bajo esos límites", ["Central → nueve", "Central → cinco → interior", "Central → interior"], 1),
+        part("¿Qué hace el cinco?", ["Fija al arquero", "Ofrece otro ángulo", "Completa la línea defensiva"], 1)
+      ], "El cinco sirve de apoyo y el tercer hombre recibe detrás de la presión.", tercerHombre, { board: "tercer-hombre" }),
+      t("El once en dos fotos", "Del 4-3-3, el lateral izquierdo se cierra junto a los centrales, el derecho se junta con el cinco y los interiores suben junto a los delanteros.", [
+        part("Forma resultante", ["3-2-5", "3-4-3", "2-3-5"], 0),
+        part("Dúo de la segunda línea", ["Los dos laterales", "Dos interiores", "El cinco y el lateral derecho"], 2)
+      ], "Atrás quedan tres. El cinco y el lateral derecho son los dos apoyos. Adelante quedan cinco."),
+      t("¿A quién siguió?", "La pelota se queda en el central izquierdo. El ocho cruza del centro a la derecha y el seis defensor lo sigue. Ningún compañero cubre al seis.", [
+        part("Qué siguió el seis", ["La pelota", "Al ocho", "Su carril original"], 1),
+        part("Qué carril dejó libre", ["La banda derecha", "El central", "La banda izquierda"], 1)
+      ], "En esta secuencia siguió al ocho y abandonó el centro.")
+    ] },
+    { id: "laboratorio-numeros", title: "Laboratorio de números", area: 4, summary: "Leé los datos y decidí qué titular está realmente respaldado.", cards: [
+      t("Dos delanteros", "A: 1.800 min, 8 goles y 5 xG. B: 900 min, 6 goles y 8 xG. Datos ficticios.", match(
+        ["A hizo más goles", "B hizo más goles por 90", "A superó sus goles esperados", "B definirá mejor el año que viene"], yesNo, [0, 0, 0, 1]
+      ), "A tiene 8 contra 6, B marca 0,60 por 90 contra 0,40 y A supera sus xG en 3. El rendimiento futuro no se deduce.", glosarioXg,
+      { table: [["Jugador", "Min", "Goles", "Tiros", "xG"], ["A", "1.800", "8", "40", "5,0"], ["B", "900", "6", "20", "8,0"]] }),
+      t("Muchos tiros, distintas chances", "A pateó 20 veces y sumó 2 xG. B pateó 5 veces y sumó 1,5 xG. Datos ficticios.", match(
+        ["A acumuló más xG", "B tuvo más xG por remate", "B convirtió más goles"], yesNo, [0, 0, 1]
+      ), "A suma 2 contra 1,5, pero B promedia 0,30 por remate contra 0,10. No se informan goles.", glosarioXg),
+      t("Eficacia en la muestra", "C hizo 4 goles en 10 remates y D hizo 6 en 30. Datos ficticios.", match(
+        ["D hizo más goles", "C convirtió una proporción mayor", "C siempre va a definir mejor"], yesNo, [0, 0, 1]
+      ), "D convirtió 6 contra 4. C hizo gol en 4 de 10 y D en 6 de 30. Eso no prueba rendimiento futuro.")
+    ] }
+  ];
+
+  function maximum(card) {
+    const count = card.parts.length;
+    return card.order ? count * (count - 1) / 2 : count + Number(Boolean(card.probes));
+  }
+
+  function answerScore(card, value, probe) {
+    const given = card.parts.map((_, i) => value["p" + i]);
+    if (card.order) {
+      if (new Set(given).size !== given.length) return null;
+      const ranks = new Map(card.parts.map(({ correct }, i) => [correct, i]));
+      return given.reduce((sum, item, i) => sum + given.slice(i + 1).filter(next => ranks.get(item) < ranks.get(next)).length, 0);
+    }
+    return card.parts.reduce((sum, { correct }, i) => {
+      const linked = card.pairs && i >= card.pairs ? i - card.pairs : i;
+      return sum + Number(correct === given[i] && card.parts[linked].correct === given[linked]);
+    }, 0) +
+      Number(Boolean(card.probes?.[probe]?.useful));
+  }
+
+  function diagram(card) {
+    if (card.table) {
+      const [headers, ...rows] = card.table;
+      return `<table class="mini-table football-table"><caption>Datos de esta tarjeta</caption>
+        <thead><tr>${headers.map(name => `<th scope="col">${Kit.esc(name)}</th>`).join("")}</tr></thead>
+        <tbody>${rows.map(([name, ...numbers]) => `<tr><th scope="row">${Kit.esc(name)}</th>${numbers.map(number => `<td>${Kit.esc(number)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    }
+    if (card.board === "tercer-hombre") {
+      return `<div class="football-board" aria-hidden="true">
+        <span class="football-board-label">Sentido del ataque ↑</span>
+        <span class="football-marker" style="--x:70%;--y:24%">Nueve · marcado</span>
+        <span class="football-marker" style="--x:29%;--y:28%">Interior · libre</span>
+        <span class="football-marker football-marker-rival" style="--x:28%;--y:53%">Rival</span>
+        <span class="football-marker" style="--x:69%;--y:59%">Cinco</span>
+        <span class="football-marker" style="--x:29%;--y:81%">Central · pelota</span>
+      </div>`;
+    }
+    return "";
+  }
+
+  function screen(s, info) {
+    const { card, round, deck } = s;
+    const progress = { cur: round + 1, total: deck.length, label: "Tarjeta" };
+    const art = diagram(card);
+    const intro = Kit.callout(card.title, card.intro) + art;
+    if (s.phase === "brief") return {
+      title: card.title, progress, body: Kit.helper(card.intro) + art, buttons: ["Empezar respuestas"],
+      choose() { s.phase = "answer"; }
+    };
+    if (s.phase === "result") return {
+      title: "La solución", progress,
+      body: Kit.callout(card.title, card.explanation) + Kit.source(card.url) + Kit.scoreList(s.players, s.roundScores),
+      buttons: [round + 1 === deck.length ? "Resultado final" : "Siguiente tarjeta"],
+      choose() {
+        if (++s.round === deck.length) { s.done = true; return; }
+        s.card = deck[s.round];
+        s.cursor = 0;
+        s.probes = {};
+        s.roundScores = [];
+        s.phase = "brief";
+      }
+    };
+    const seat = (round + s.cursor) % s.players.length;
+    const probe = s.probes[seat];
+    if (card.probes && probe === undefined) return {
+      private: seat, tag: "Elegí una prueba", progress, body: intro,
+      buttons: card.probes.map(item => item.label),
+      choose(index) { s.probes[seat] = index; s.stay = true; }
+    };
+    return {
+      private: seat, tag: info.tag || "Respuesta privada", progress,
+      body: intro + (card.probes ? Kit.callout(card.probes[probe].label, card.probes[probe].result) : ""),
+      fields: card.parts.map(({ label, options }, i) => Kit.pickField("p" + i, label, options, card.parts.length >= 3)),
+      accept(value) {
+        const score = answerScore(card, value, probe);
+        if (score === null) return "Usá cada ficha una sola vez.";
+        s.roundScores[seat] = score;
+        s.byArea[card.area][seat] += score;
+        if (++s.cursor === s.players.length) {
+          s.scores = info.cup ? s.byArea[0].map((_, person) => Math.round(s.byArea.reduce((sum, totals, area) =>
+            sum + (s.maxima[area] ? 20 * totals[person] / s.maxima[area] : 0), 0) * 100) / 100) :
+            s.scores.map((points, person) => points + s.roundScores[person]);
+          s.phase = "result";
+        }
+      },
+      bot(r) {
+        const order = card.order && Kit.shuffle(card.parts.map(({ correct }) => correct), r);
+        return ["form", Object.fromEntries(card.parts.map(({ options }, i) =>
+          ["p" + i, order ? order[i] : Kit.int(r, options.length)]))];
+      }
+    };
+  }
+
+  function quiz(info, getDeck) {
+    const game = Kit.flow({
+      ...info, category: "Fútbol", color: "#bde8a6", glyph: "⚽", min: 2, max: 12,
+      rules: info.rules || [
+        "La mesa recibe la misma tarjeta. Pasá el celu y cerrá tu respuesta en privado.",
+        "Cada acierto suma un punto. En una tarjeta de orden, suma cada pareja correctamente ordenada.",
+        "Al responder todos, se revela la solución, la explicación y la fuente cuando corresponde."
+      ],
+      start(s) {
+        s.deck = getDeck(s);
+        s.maxima = [0, 0, 0, 0, 0];
+        s.byArea = Array.from({ length: 5 }, () => s.players.map(() => 0));
+        s.deck.forEach(card => { s.maxima[card.area] += maximum(card); });
+        Object.assign(s, { card: s.deck[0], round: 0, cursor: 0, probes: {}, roundScores: [], phase: "brief" });
+      },
+      screen: s => screen(s, info)
+    });
+    Kit.register(game);
+  }
+
+  Kit.footballAreas = ["Clubes y rivalidades", "Selecciones y trayectorias", "Torneos y reglamento", "Lectura de cancha", "Lectura de datos"];
+  Kit.footballCards = banks.flatMap(bank => bank.cards.map(card => ({ ...card, area: bank.area })));
+  Kit.footballMaximum = maximum;
+  Kit.footballScore = answerScore;
+  for (const bank of banks) quiz(bank, s => Kit.shuffle(bank.cards.map(card => ({ ...card, area: bank.area })), Kit.rng(s)).slice(0, 3));
+  quiz({
+    id: "copa-saber-futbol", title: "Copa del Saber", cup: true, time: "15–25 min",
+    summary: "Dos desafíos por área, con la misma importancia para clubes, selecciones, reglas, táctica y datos.",
+    rules: [
+      "Todos resuelven dos tarjetas de cada una de las cinco áreas del fútbol.",
+      "Cada área vale hasta 20 puntos según la proporción de aciertos. El máximo total es 100.",
+      "Cada copa terminada se suma al Carnet de Hincha, que conserva un promedio por área en este navegador."
+    ],
+    final: s => Kit.footballAreas.map((area, index) =>
+      Kit.helper(area + " · " + s.players.map((player, seat) =>
+        player + " " + (20 * s.byArea[index][seat] / s.maxima[index]).toFixed(1) + "/20").join(" · "))).join("")
+  }, s => {
+    const r = Kit.rng(s);
+    return Array.from({ length: 5 }, (_, area) => Kit.sample(Kit.footballCards.filter(card => card.area === area), 2, r)).flat();
+  });
+})();

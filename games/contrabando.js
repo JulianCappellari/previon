@@ -1,0 +1,102 @@
+"use strict";
+
+/* Contrabando: historia colectiva con palabras secretas. Acusás por «¡Contrabando!» o votás «¡Eso no va!». */
+(() => {
+  const PREMISES = ["Un asado familiar donde aparece el ex de la tía", "La primera cita más rara del mundo", "Un viaje en colectivo que nunca termina", "El casamiento donde se corta la luz", "Una mudanza que sale mal"];
+  const WORDS = [
+    ["hipoteca", 1], ["submarino", 1], ["paraguas", 1], ["ascensor", 1], ["fernet", 1], ["metegol", 1],
+    ["ornitorrinco", 2], ["Bielsa", 2], ["criptomoneda", 2], ["telegrama", 2], ["paleontólogo", 2], ["hipopótamo", 2]
+  ];
+  const LAPS = 3;
+
+  function startTurn(s) { s.phase = "tell"; s.blockedNow = s.blockNext.slice(); s.blockNext = s.players.map(() => false); }
+
+  Kit.register({
+    id: "contrabando", title: "Contrabando", category: "Creatividad", color: "#f8e0ff", glyph: "🕶️",
+    min: 4, max: 10, time: "15 min", device: "1 celu que se pasa",
+    summary: "Entre todos arman una historia, pero cada persona tiene dos palabras secretas para meter de contrabando sin que la descubran.",
+    rules: [
+      "La app da una premisa y reparte a cada persona dos palabras secretas. Por turnos cada uno agrega una o dos frases a la historia (30 segundos) y trata de meter sus palabras de forma natural. Son 3 vueltas.",
+      "Después de cada frase cualquiera puede gritar «¡Contrabando!» y decir la palabra que cree que se metió. Si acierta, la palabra queda decomisada: el contrabandista toma 2 y quien acusó suma 1. Si se equivoca, resta 1 y no puede acusar en el turno siguiente.",
+      "Si la frase no tiene sentido, la mayoría puede votar «¡Eso no va!»: el narrador resta 1 y la rehace. Al final se revelan las palabras: cada palabra que nadie cazó suma 3 (5 si era de dificultad alta)."
+    ],
+    fmt: v => v + " pts",
+
+    create(players, opts, seed) {
+      const s = Kit.base(this, players, opts, seed);
+      const r = Kit.rng(s);
+      s.premise = Kit.pick(PREMISES, r);
+      const deck = Kit.shuffle([...Array(WORDS.length).keys()], r);
+      s.words = players.map((_, i) => [deck[i * 2 % deck.length], deck[(i * 2 + 1) % deck.length]].map((w, k) => (i * 2 + k >= deck.length ? deck[(i * 2 + k) % deck.length] : w)));
+      s.seized = players.map(() => [false, false]);
+      s.turn = 0; s.total = players.length * LAPS; s.blockNext = players.map(() => false);
+      s.phase = "deal"; s.cursor = 0; s.blockedNow = players.map(() => false);
+      return s;
+    },
+
+    view(s) {
+      const n = s.players.length, seat = s.turn % n;
+      const progress = { cur: Math.min(s.turn + 1, s.total), total: s.total, label: "Turno" };
+      if (s.phase === "deal") {
+        const c = s.cursor;
+        return {
+          title: s.players[c], tag: "Tus palabras secretas", private: c,
+          body: `${Kit.callout("Premisa", s.premise)}${Kit.callout("Tus palabras", s.words[c].map(w => WORDS[w][0] + (WORDS[w][1] === 2 ? " ★" : "")).join(" · "))}${Kit.helper("Metelas en la historia sin que te cacen.")}<div>${Kit.btn("Entendido", "ack")}</div>`
+        };
+      }
+      if (s.phase === "tell") {
+        return {
+          title: s.players[seat], tag: "Tu frase", progress,
+          body: `${Kit.callout("Premisa", s.premise)}${Kit.helper("Agregá una o dos frases a la historia. Tenés 30 segundos.")}${Kit.timer(30, "Contar")}<div>${Kit.btn("Terminé mi frase", "told")}</div>`
+        };
+      }
+      return {
+        title: "¿Contrabando?", tag: "Después de la frase de " + s.players[seat], progress,
+        body: Kit.form("check",
+          Kit.choices("kind", "¿Qué pasa?", [{ value: "none", label: "Nada, sigue la historia" }, { value: "smug", label: "¡Contrabando!" }, { value: "nova", label: "¡Eso no va! (la mayoría votó que no tiene sentido)" }], "none", false) +
+          `<label class="field">Quién acusa<select name="who">${s.players.map((p, i) => `<option value="${i}">${Kit.esc(p)}${s.blockedNow[i] ? " (no puede acusar)" : ""}</option>`).join("")}</select></label>` + Kit.field("word", "Palabra que cree que se metió"), "Confirmar")
+      };
+    },
+
+    act(s, name, v) {
+      const n = s.players.length, seat = s.turn % n;
+      if (s.phase === "deal" && name === "ack") { s.cursor++; if (s.cursor >= n) startTurn(s); return ""; }
+      if (s.phase === "tell" && name === "told") { s.phase = "check"; return ""; }
+      if (s.phase === "check" && name === "check") {
+        const kind = v.kind;
+        if (kind === "nova") { s.scores[seat] -= 1; s.phase = "tell"; return ""; }
+        if (kind === "smug") {
+          const who = Number(v.who);
+          if (!(who >= 0 && who < n) || who === seat) return "Elegí quién acusa (no puede ser el narrador).";
+          if (s.blockedNow[who]) return "Esa persona no puede acusar en este turno.";
+          const w = Kit.norm(v.word || "");
+          if (!w) return "Escribí la palabra.";
+          const k = s.words[seat].findIndex((id, idx) => !s.seized[seat][idx] && Kit.norm(WORDS[id][0]) === w);
+          if (k >= 0) { s.seized[seat][k] = true; s.scores[seat] -= 2; s.scores[who] += 1; }
+          else { s.scores[who] -= 1; s.blockNext[who] = true; }
+        }
+        s.turn++;
+        if (s.turn >= s.total) { s.players.forEach((_, i) => s.words[i].forEach((id, k) => { if (!s.seized[i][k]) s.scores[i] += WORDS[id][1] === 2 ? 5 : 3; })); s.done = true; return ""; }
+        startTurn(s);
+        return "";
+      }
+      return "Ese paso no está disponible.";
+    },
+
+    final(s) {
+      return `<ul class="result-list">${s.players.map((p, i) => `<li><span><strong>${Kit.esc(p)}</strong><small>${s.words[i].map((id, k) => WORDS[id][0] + (s.seized[i][k] ? " (decomisada)" : " (pasó)")).join(" · ")}</small></span></li>`).join("")}</ul>`;
+    },
+
+    auto(s, r) {
+      if (s.phase === "deal") return ["ack", ""];
+      if (s.phase === "tell") return ["told", ""];
+      const seat = s.turn % s.players.length;
+      const roll = r();
+      if (roll < 0.5) return ["check", { kind: "none" }];
+      if (roll < 0.6) return ["check", { kind: "nova" }];
+      const free = s.players.map((_, i) => i).filter(i => i !== seat && !s.blockedNow[i]);
+      if (!free.length) return ["check", { kind: "none" }];
+      return ["check", { kind: "smug", who: String(Kit.pick(free, r)), word: WORDS[Kit.int(r, WORDS.length)][0] }];
+    }
+  });
+})();

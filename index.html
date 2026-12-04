@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbf8f0">
+  <meta name="description" content="Juegos para previas entre amigos. Una mesa, un celu y partidas para debatir, improvisar y competir.">
+  <title>Previón — Juegos para la previa</title>
+  <meta name="color-scheme" content="light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Previón">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta property="og:title" content="Previón — Juegos para la previa">
+  <meta property="og:description" content="Juegos de fútbol, debate e ingenio para una previa entre amigos con un solo celu.">
+  <meta property="og:image" content="assets/previon.webp">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" sizes="180x180">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="kit.js" defer></script>
+  <!--GAMES-->
+  <script src="games/abogado-diablo-sa.js" defer></script>
+  <script src="games/all-in.js" defer></script>
+  <script src="games/bolsa-valores.js" defer></script>
+  <script src="games/bomba-reglas.js" defer></script>
+  <script src="games/cartel-medianoche.js" defer></script>
+  <script src="games/censo.js" defer></script>
+  <script src="games/coartada.js" defer></script>
+  <script src="games/codigo-bunker.js" defer></script>
+  <script src="games/congreso.js" defer></script>
+  <script src="games/contrabando-datos.js" defer></script>
+  <script src="games/contrabando.js" defer></script>
+  <script src="games/cronicas-paralelas.js" defer></script>
+  <script src="games/decreto.js" defer></script>
+  <script src="games/desactivacion-ciegas.js" defer></script>
+  <script src="games/diccionario-extincion.js" defer></script>
+  <script src="games/doblaje-emergencia.js" defer></script>
+  <script src="games/doble-agente.js" defer></script>
+  <script src="games/efecto-mariposa.js" defer></script>
+  <script src="games/el-oraculo.js" defer></script>
+  <script src="games/el-profugo.js" defer></script>
+  <script src="games/el-relator.js" defer></script>
+  <script src="games/escena-oculta.js" defer></script>
+  <script src="games/expedicion-antartica.js" defer></script>
+  <script src="games/expediente.js" defer></script>
+  <script src="games/farol-enciclopedico.js" defer></script>
+  <script src="games/futbol-banco.js" defer></script>
+  <script src="games/futbol-formatos.js" defer></script>
+  <script src="games/futbol-variantes.js" defer></script>
+  <script src="games/golpe-banco.js" defer></script>
+  <script src="games/hilo-rojo.js" defer></script>
+  <script src="games/hipotesis.js" defer></script>
+  <script src="games/infiltrado-seleccion.js" defer></script>
+  <script src="games/interruptor.js" defer></script>
+  <script src="games/la-pared.js" defer></script>
+  <script src="games/laberinto-pareto.js" defer></script>
+  <script src="games/laboratorio.js" defer></script>
+  <script src="games/lo-saco-en-3.js" defer></script>
+  <script src="games/margen-error.js" defer></script>
+  <script src="games/mercado-pases.js" defer></script>
+  <script src="games/monopolio-favores.js" defer></script>
+  <script src="games/nuestra-historia.js" defer></script>
+  <script src="games/paciente-cero.js" defer></script>
+  <script src="games/pacto-caballeros.js" defer></script>
+  <script src="games/partido-arreglado.js" defer></script>
+  <script src="games/pizarra-dt.js" defer></script>
+  <script src="games/poligrafo-social.js" defer></script>
+  <script src="games/prestado.js" defer></script>
+  <script src="games/previsible.js" defer></script>
+  <script src="games/que-preferis.js" defer></script>
+  <script src="games/quien-crack.js" defer></script>
+  <script src="games/refugio.js" defer></script>
+  <script src="games/rueda-reconocimiento.js" defer></script>
+  <script src="games/sala-espejos.js" defer></script>
+  <script src="games/sobreviviente.js" defer></script>
+  <script src="games/social-mesa.js" defer></script>
+  <script src="games/social-palabras.js" defer></script>
+  <script src="games/social-roles.js" defer></script>
+  <script src="games/social-variantes.js" defer></script>
+  <script src="games/subasta-tiempo.js" defer></script>
+  <script src="games/telepatia.js" defer></script>
+  <script src="games/titulares-manana.js" defer></script>
+  <script src="games/tribunal-medianoche.js" defer></script>
+  <script src="games/trunfo-ciegas.js" defer></script>
+  <script src="games/ultimo-vuelo.js" defer></script>
+  <script src="games/var-cabina.js" defer></script>
+  <!--/GAMES-->
+  <script src="pwa.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="wrap nav-row">
+      <a class="brand" href="#" data-action="home" aria-label="Previón, inicio">
+        <span class="brand-mark" data-icon="die"></span><span>previón<span class="brand-dot">.</span></span>
+      </a>
+      <nav id="home-nav" aria-label="Navegación principal">
+        <a class="nav-active" href="#juegos">Juegos</a>
+        <a href="#como-jugar">Cómo se juega</a>
+      </nav>
+      <button class="button button-outline table-button" type="button" data-action="table" id="table-button">
+        <span data-icon="users"></span> Mi mesa<span class="table-count" id="table-count" hidden></span>
+      </button>
+      <button class="button button-outline table-button" type="button" data-action="leave" id="leave-button" hidden>Salir de la partida</button>
+    </div>
+  </header>
+
+  <p class="wrap pwa-notice" id="pwa-notice" role="status" hidden></p>
+  <main class="wrap" id="contenido" tabindex="-1">
+    <div id="home-view">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="hero-label"><span data-icon="bolt"></span> 2–20 personas · 1 celu</p>
+          <h1 id="hero-title">La previa<br>se juega.</h1>
+          <p class="hero-description">Juegos para improvisar, pensar y discutir entre amigos. Elegí uno y pasá el celu.</p>
+          <div class="hero-actions">
+            <a class="button button-dark hero-button" href="#juegos" id="explore-games"><span data-icon="play"></span> Explorar juegos <span data-icon="down"></span></a>
+            <button class="button button-outline" id="pwa-install" type="button" hidden><span data-icon="install"></span> Instalar app</button>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <img src="assets/previon.webp" alt="" width="1050" height="700" fetchpriority="high">
+        </div>
+      </section>
+
+      <section class="catalog" id="juegos" aria-labelledby="catalog-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="catalog-title" tabindex="-1">Elegí tu juego<span>.</span></h2>
+          </div>
+          <div class="heading-actions"><button type="button" class="button button-dark surprise-button" data-action="cup"><span data-icon="bolt"></span> Copa de la noche</button>
+            <button type="button" class="button button-outline surprise-button" data-action="league"><span data-icon="bolt"></span> Liga y ajustes</button>
+            <button type="button" class="button button-outline surprise-button" data-action="random"><span data-icon="shuffle"></span> Sorprendeme</button></div>
+        </div>
+        <div id="resume-slot"></div>
+        <div class="filters" id="filters" role="group" aria-label="Filtrar por categoría"></div>
+        <p class="sr-only" id="filter-feedback" role="status"></p>
+        <div class="card-grid" id="game-grid"></div>
+        <noscript><p>Activá JavaScript en tu navegador para ver los juegos y empezar una partida.</p></noscript>
+      </section>
+
+      <section class="how" id="como-jugar" aria-labelledby="how-title">
+        <h2 id="how-title">Cómo se juega<span>.</span></h2>
+        <ol>
+          <li><strong>Elegí un juego</strong><p>Leé las reglas y fijate cuántos pueden jugar.</p></li>
+          <li><strong>Armá la mesa</strong><p>Agregá los nombres de quienes estén jugando.</p></li>
+          <li><strong>Pasá el celu</strong><p>Cada persona confirma su turno. La mesa ve el resultado al final de la ronda.</p></li>
+        </ol>
+      </section>
+    </div>
+    <section id="game-view" class="play-view" aria-label="Partida" hidden></section>
+  </main>
+
+  <footer class="site-footer" id="site-footer">
+    <div class="wrap footer-row">
+      <span class="brand footer-brand"><span class="brand-mark" data-icon="die"></span><span>previón<span class="brand-dot">.</span></span></span>
+      <a href="#juegos">Volver a los juegos <span data-icon="up"></span></a>
+    </div>
+  </footer>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+</body>
+</html>

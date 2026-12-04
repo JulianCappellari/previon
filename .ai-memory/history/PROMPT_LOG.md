@@ -1,0 +1,8 @@
+# Prompt Log
+
+| Prompt ID | Date/time | Agent | Task ID | Safe request | Acceptance criteria | Outcome | Session |
+|---|---|---|---|---|---|---|---|
+| P-20261204-001 | 2026-12-04 America/Buenos_Aires | Codex | PREVION-001 | Crear una app con varios juegos para previas entre amigos, con ideas y reglas originales o fusiones propias. | Juegos realmente jugables y diferenciados, incluyendo historias, inteligencia, conocimiento y fútbol. | Registrado. Ver sesión para el resultado. | [PREVION-001](../sessions/2026-12/PREVION-001.md) |
+| P-20261204-002 | 2026-12-04 America/Buenos_Aires | Codex | PREVION-002 | Clasificar y resolver avisos de Impeccable sobre espaciado y fondo crema. | Corregir defectos reales, conservar las decisiones deliberadas y verificar cualquier excepción estrecha antes de cerrar. | Registrado. Ver sesión para el resultado. | [PREVION-002](../sessions/2026-12/PREVION-002.md) |
+| P-20261204-003 | 2026-12-04 America/Buenos_Aires | Codex | PREVION-003 | Incorporar los juegos de fútbol y sociales de los listados unificados. ¿Qué preferís? ya está integrado. | Juegos jugables desde el catálogo, con traspaso, reglas, puntaje y final, variantes en sus juegos existentes y verificación de regresiones. | Implementado y verificado. | [PREVION-003](../sessions/2026-12/PREVION-003.md) |
+| P-20261204-004 | 2026-12-04 America/Buenos_Aires | Codex | PREVION-004 | Revisar que la app funcione y prepararla para subir como PWA. | Salida pública lista para hosting estático, instalación, offline y actualización verificados, regresiones corregidas. | Implementado y verificado localmente. | [PREVION-004](../sessions/2026-12/PREVION-004.md) |

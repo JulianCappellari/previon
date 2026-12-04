@@ -1,0 +1,171 @@
+"use strict";
+
+/* Rueda de Reconocimiento: un testigo ve un sospechoso, un abogado le contamina la memoria y el jurado elige entre 6 candidatos casi idénticos. */
+(() => {
+  const ATTR = [
+    ["Gorro", ["gorra azul", "gorra roja", "gorro de lana", "sin gorro"]],
+    ["Anteojos", ["anteojos redondos", "anteojos cuadrados", "sin anteojos"]],
+    ["Pelo", ["pelo corto", "pelo largo", "rulos", "pelado"]],
+    ["Color de pelo", ["negro", "castaño", "rubio", "colorado"]],
+    ["Vello", ["barba", "bigote", "sin vello"]],
+    ["Remera", ["verde", "roja", "celeste", "amarilla"]],
+    ["Estampado", ["lisa", "a rayas", "con lunares"]],
+    ["Accesorio", ["riñonera", "mochila", "bufanda", "ninguno"]],
+    ["Marca", ["tatuaje en el brazo izquierdo", "cicatriz en la mejilla derecha", "lunar en la frente", "ninguna"]],
+    ["Calzado", ["zapatillas blancas", "botines", "ojotas", "mocasines"]]
+  ];
+  const NA = ATTR.length;
+  const same = (a, b) => a.every((v, i) => v === b[i]);
+  const diffs = (a, b) => a.reduce((n, v, i) => n + (v !== b[i] ? 1 : 0), 0);
+  const desc = c => c.map((v, i) => ATTR[i][0] + ": " + ATTR[i][1][v]);
+
+  function buildRound(s, r) {
+    const real = ATTR.map(([, vals]) => Kit.int(r, vals.length));
+    const bump = (c, i) => { const n = ATTR[i][1].length; return (c + 1 + Kit.int(r, n - 1)) % n; };
+    const decoy = real.slice();
+    Kit.sample([...Array(NA).keys()], 2, r).forEach(i => { decoy[i] = bump(decoy[i], i); });
+    const ring = [real, decoy];
+    let guard = 0;
+    while (ring.length < 6 && guard++ < 500) {
+      const f = real.slice();
+      const k = 2 + Kit.int(r, 3);
+      Kit.sample([...Array(NA).keys()], k, r).forEach(i => {
+        f[i] = decoy[i] !== real[i] && r() < 0.5 ? decoy[i] : bump(real[i], i);
+      });
+      if (!ring.some(c => same(c, f))) ring.push(f);
+    }
+    const order = Kit.shuffle([...Array(ring.length).keys()], r);
+    return { ring: order.map(i => ring[i]), real: order.indexOf(0), decoy: order.indexOf(1) };
+  }
+
+  function startRound(s) {
+    const r = Kit.rng(s);
+    s.cur = buildRound(s, r);
+    if (s.round === 0) s.first = s.cur;
+    s.wit = s.round % s.players.length;
+    s.law = (s.wit + 1) % s.players.length;
+    s.jury = s.players.map((_, i) => i).filter(i => i !== s.wit && i !== s.law);
+    s.voters = [s.wit, ...s.jury];
+    s.votes = {};
+    s.phase = "expo";
+    s.cursor = 0;
+  }
+
+  function resolve(s) {
+    const c = s.cur;
+    const jurorReal = s.jury.filter(i => s.votes[i] === c.real).length;
+    const jurorDecoy = s.jury.filter(i => s.votes[i] === c.decoy).length;
+    s.jury.forEach(i => { if (s.votes[i] === c.real) s.scores[i] += 2; });
+    const wReal = s.votes[s.wit] === c.real;
+    s.scores[s.wit] += jurorReal + (wReal ? 2 : 0);
+    s.scores[s.law] += jurorDecoy + (s.votes[s.wit] === c.decoy ? 3 : 0);
+    s.phase = "reveal";
+  }
+
+  const ringHtml = (ring, mark) => `<ol>${ring.map((c, i) => `<li><strong>#${i + 1}</strong> ${Kit.esc(desc(c).join(" · "))}${mark && mark.includes(i) ? " ⚠️" : ""}</li>`).join("")}</ol>`;
+
+  Kit.register({
+    id: "rueda-reconocimiento", title: "Rueda de Reconocimiento", category: "Lógica", color: "#ffe9b0", glyph: "🕵️‍♂️",
+    min: 4, max: 10, time: "10–15 min", device: "1 celu que se pasa",
+    summary: "Un testigo mira a un sospechoso, un abogado le contamina la memoria con preguntas capciosas y el jurado elige entre seis candidatos.",
+    rules: [
+      "En cada ronda hay una persona Testigo, una Abogada (la de su izquierda) y el resto es Jurado. El Testigo ve un sospechoso con 10 rasgos durante unos segundos.",
+      "El Testigo lo describe en voz alta. Después la Abogada, que vio la rueda con el señuelo marcado (pero no sabe cuál es el real), hace 3 preguntas capciosas de sí/no/no recuerdo. El Jurado hace 2 preguntas abiertas.",
+      "Jurado y Testigo eligen en secreto uno de 6 candidatos. Jurado acierta +2, Testigo suma +1 por cada jurado que acierta y +2 si acierta él, Abogada suma +1 por voto al señuelo y +3 si el Testigo lo elige. Al final hay una Rueda Final con el sospechoso de la primera ronda (+2)."
+    ],
+    fmt: v => v + " pts",
+
+    create(players, opts, seed) {
+      const s = Kit.base(this, players, opts, seed);
+      s.round = 0;
+      startRound(s);
+      return s;
+    },
+
+    view(s) {
+      const n = s.players.length;
+      const progress = { cur: Math.min(s.round + 1, n), total: n, label: "Ronda" };
+      const W = s.players[s.wit], L = s.players[s.law];
+      if (s.phase === "expo") {
+        return {
+          title: W, tag: "Testigo · mirá bien", progress, private: s.wit,
+          body: `${Kit.callout("Escena: el kiosco", "Viste a la persona que se llevó el alfajor. Memorizala durante unos 8 segundos.")}${Kit.timer(8, "Mirar")}<ul>${desc(s.cur.ring[s.cur.real]).map(d => `<li>${Kit.esc(d)}</li>`).join("")}</ul><div>${Kit.btn("Ya la memoricé", "next")}</div>`
+        };
+      }
+      if (s.phase === "lawyer") {
+        return {
+          title: L, tag: "Abogada · la rueda", progress, private: s.law,
+          body: `${Kit.helper("El señuelo está marcado con ⚠️. No sabés cuál es el real: deducilo de lo que omita el Testigo.")}${ringHtml(s.cur.ring, [s.cur.decoy])}<div>${Kit.btn("Listo", "next")}</div>`
+        };
+      }
+      if (s.phase === "talk") {
+        return {
+          title: "Declaración e interrogatorio", tag: W + " declara · " + L + " repregunta", progress,
+          body: `${Kit.callout("Pasos", "1) " + W + " describe lo que vio (30 s). 2) " + L + " hace 3 preguntas capciosas de sí/no/no recuerdo. 3) El jurado hace 2 preguntas abiertas.")}${Kit.timer(30, "Declaración")}<div>${Kit.btn("Pasar a votar", "next")}</div>`
+        };
+      }
+      if (s.phase === "vote") {
+        const seat = s.voters[s.cursor];
+        return {
+          title: s.players[seat], tag: seat === s.wit ? "Testigo: elegí" : "Jurado: elegí", progress, private: seat,
+          body: `${ringHtml(s.cur.ring)}${Kit.form("vote", Kit.choices("c", "Candidato", s.cur.ring.map((_, i) => ({ value: i, label: "#" + (i + 1) })), undefined, true), "Votar")}`
+        };
+      }
+      if (s.phase === "reveal") {
+        const diff = desc(s.cur.ring[s.cur.real]).map((d, i) => s.cur.ring[s.cur.real][i] !== s.cur.ring[s.cur.decoy][i] ? d + " (el señuelo tenía: " + ATTR[i][1][s.cur.ring[s.cur.decoy][i]] + ")" : null).filter(Boolean);
+        return {
+          title: "Revelación", tag: "Real: #" + (s.cur.real + 1) + " · Señuelo: #" + (s.cur.decoy + 1), progress,
+          body: `${Kit.helper("Diferencias real vs. señuelo: " + diff.join("; "))}<ul>${s.voters.map(i => `<li>${Kit.esc(s.players[i])}: #${s.votes[i] + 1}${s.votes[i] === s.cur.real ? " ✔" : s.votes[i] === s.cur.decoy ? " (señuelo)" : ""}</li>`).join("")}</ul>${Kit.scoreList(s.players, s.scores)}<div>${Kit.btn(s.round + 1 >= n ? "A la Rueda Final" : "Siguiente ronda", "next")}</div>`
+        };
+      }
+      const seat = s.cursor;
+      return {
+        title: s.players[seat], tag: "Rueda Final: ¿te acordás del primer sospechoso?", progress, private: seat,
+        body: `${ringHtml(s.final.ring)}${Kit.form("fvote", Kit.choices("c", "Candidato", s.final.ring.map((_, i) => ({ value: i, label: "#" + (i + 1) })), undefined, true), "Votar")}`
+      };
+    },
+
+    act(s, name, v) {
+      const n = s.players.length;
+      if (["expo", "lawyer", "talk"].includes(s.phase) && name === "next") { s.phase = { expo: "lawyer", lawyer: "talk", talk: "vote" }[s.phase]; return ""; }
+      if (s.phase === "vote" && name === "vote") {
+        const c = Number(v.c);
+        if (!(c >= 0 && c < 6)) return "Elegí un candidato.";
+        s.votes[s.voters[s.cursor]] = c; s.cursor++;
+        if (s.cursor >= s.voters.length) resolve(s);
+        return "";
+      }
+      if (s.phase === "reveal" && name === "next") {
+        s.round++;
+        if (s.round >= n) {
+          const r = Kit.rng(s);
+          const order = Kit.shuffle([...Array(s.first.ring.length).keys()], r);
+          s.final = { ring: order.map(i => s.first.ring[i]), real: order.indexOf(s.first.real) };
+          s.fres = []; s.phase = "final"; s.cursor = 0;
+        } else startRound(s);
+        return "";
+      }
+      if (s.phase === "final" && name === "fvote") {
+        const c = Number(v.c);
+        if (!(c >= 0 && c < 6)) return "Elegí un candidato.";
+        const ok = c === s.final.real;
+        s.fres[s.cursor] = ok;
+        if (ok) s.scores[s.cursor] += 2;
+        s.cursor++;
+        if (s.cursor >= n) s.done = true;
+        return "";
+      }
+      return "Ese paso no está disponible.";
+    },
+
+    final(s) {
+      return Kit.helper("Rueda Final (el sospechoso de la primera ronda): acertaron " + s.players.filter((_, i) => s.fres[i]).join(", ") + (s.fres.some(Boolean) ? "." : " — nadie."));
+    },
+
+    auto(s, r) {
+      if (["expo", "lawyer", "talk", "reveal"].includes(s.phase)) return ["next", ""];
+      if (s.phase === "vote") return ["vote", { c: String(Kit.int(r, 6)) }];
+      return ["fvote", { c: String(Kit.int(r, 6)) }];
+    }
+  });
+})();

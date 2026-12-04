@@ -1,0 +1,12 @@
+{
+  "name": "previon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Previón: juegos para la previa entre amigos (PWA estática).",
+  "scripts": {
+    "sync": "node tools/sync-games.js",
+    "build": "node tools/sync-games.js && node tools/build-sw.js --publish",
+    "test": "node --test tests/modules.test.js tests/engine.test.js tests/pwa.test.js",
+    "serve": "python -m http.server 8765 --bind 127.0.0.1 --directory dist"
+  }
+}

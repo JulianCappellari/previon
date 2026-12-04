@@ -1,0 +1,51 @@
+{
+  "suite_version": "2.3.2",
+  "project_type": "web-app",
+  "experience_mode": "product",
+  "capabilities": {
+    "has_ui": true,
+    "has_api_or_storage": true,
+    "creative_showcase": false,
+    "uses_gsap_plugins": false,
+    "uses_webgl": false,
+    "has_generated_assets": true,
+    "has_narrative_motion": false,
+    "selects_component_base": false
+  },
+  "skills_read": [
+    {"name": "project-architect", "references": ["routing.md", "workflow-and-gates.md", "security-and-autonomy.md", "fidelity-contract.md", "execution-evidence.md"]},
+    {"name": "product-engineering", "references": ["product-and-mvp.md", "architecture-and-stack.md"]},
+    {"name": "premium-ux-ui", "references": ["design-principles.md", "creative-quality-bar.md"]},
+    {"name": "visual-production", "references": ["asset-pipelines.md", "asset-checklist.md", "availability-and-asset-policy.md"]},
+    {"name": "quality-security", "references": ["verification-gates.md", "security-review.md", "visual-acceptance.md", "performance-gates.md"]}
+  ],
+  "artifacts": {"product": "docs/PRODUCT.md"},
+  "decisions": {
+    "art_direction": "Caja de juego de mesa con tinta oscura sobre crema y amarillo, ilustración original y jerarquía centrada en empezar y elegir el juego.",
+    "visual_production": "ImageGen integrado produjo un póster y una lámina de seis ilustraciones. Pillow recortó la lámina y exportó siete WebP. Sólo hay medios estáticos."
+  },
+  "visual_review": {
+    "captures": [".ai-memory/visual-check/catalogo-1440.jpg", ".ai-memory/visual-check/catalogo-390.jpg", ".ai-memory/visual-check/turno-390.jpg"],
+    "rounds": 3,
+    "blockers_open": 0
+  },
+  "checks": [
+    {"name": "syntax", "status": "PASS", "evidence": "node --check para data.js, engine.js y app.js."},
+    {"name": "engine", "status": "PASS", "evidence": "node --test tests/engine.test.js: 9 pruebas. Incluye unicidad de los 16 códigos y partidas en todos los tamaños admitidos."},
+    {"name": "browser-e2e", "status": "PASS", "evidence": "Chrome con Playwright. Seis partidas completas, seis revanchas, filtros, sorpresa, edición de mesa, errores de formulario y pausa. Sin errores de consola ni recursos fallidos."},
+    {"name": "visual-inspection", "status": "PASS", "evidence": "Chrome a 320, 390, 768, 1024 y 1440 px sin desborde horizontal. Inspección de capturas de catálogo, configuración y turno."},
+    {"name": "accessibility", "status": "PASS", "evidence": "Pruebas puntuales de salto al contenido y foco al cerrar con Escape, controles con nombres accesibles, gesto táctil y navegación con movimiento reducido en Chrome."},
+    {"name": "performance", "status": "PASS", "evidence": "294208 bytes entre HTML, CSS, JS e ilustraciones. Una pasada local de Chrome por ancho de pantalla registró LCP de 68–120 ms y CLS de 0–0,014 tras corregir un salto del catálogo."},
+    {"name": "storage", "status": "PASS", "evidence": "Actualización de mesa persistida tras recargar. La pestaña conserva la ronda y pistas consumidas. Pausa retenida y turno nuevamente cubierto al recargar."},
+    {"name": "security-review", "status": "PASS", "evidence": "Revisión local de validación y etapas. Los textos de usuario se escapan al insertarlos en HTML. Chrome mostró texto con etiquetas como literales. Las opciones privadas se quitan del DOM al pasar el dispositivo."}
+  ],
+  "scope_exclusions": [
+    "App local sin cuentas, servidor de aplicación ni sincronización entre dispositivos.",
+    "El traspaso cubre el turno en pantalla. El estado del juego está accesible para quien manipule el navegador.",
+    "Ejecución sin etapa de compilación. La aplicación se carga desde archivos estáticos."
+  ],
+  "limitations": [
+    "Sin publicación ni prueba en un celular físico o con una mesa real.",
+    "Lector de pantalla, auditoría completa de accesibilidad e INP de campo pendientes. Las métricas son muestras locales."
+  ]
+}
