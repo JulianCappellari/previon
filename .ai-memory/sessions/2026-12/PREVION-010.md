@@ -1,0 +1,13 @@
+# PREVION-010 — Recomendador local de juegos
+
+- 2026-12-04, America/Buenos_Aires. Codex. Prompt P-20261204-010. Repositorio en HEAD 2cccca6 con trabajo anterior sin commit.
+- Pedido. Continuar la autonomía de la app mediante ingeniería. Se eligió reemplazar la selección al azar de Sorprendeme por una selección contextual con retroalimentación observable en la app.
+- Restricciones. Se aplica la compatibilidad de jugadores, categoría visible, dispositivo compartido y máximo de la duración estimada. El filtro sólo se amplía si la mesa lo pide. La rotación no vuelve a ofrecer una ficha antes de mostrar todas las elegibles en el contexto y evita las partidas más recientes mientras haya alternativas entre las opciones restantes. La app conserva la mesa cuando se pide una sugerencia desde el final.
+- Afinidad. Las opiniones positivas y negativas ajustan un promedio con prior neutro por ficha y por familia. Simple exploración por semilla y novedad. Haber jugado sirve como señal de recencia. Las opiniones son opcionales y se pueden cambiar o quitar en el resultado, con deduplicación por ID de ficha y semilla. El historial usado para recomendar conserva hasta 120 partidas por navegador y no incluye nombres, respuestas ni puntajes. Sin backend ni llamadas a modelos.
+- Código. app.js integra la selección y la valoración. kit.js comparte categorías, compatibilidad y lectura de tiempos con games/recomendador.js y games/planificador-copa.js. styles.css incorpora el candidato, las reglas y la selección de opinión. README.md documenta el recorrido. El build vuelve a enlazar index.html y genera sw.js y dist/.
+- Node PASS. 182 pruebas con npm test. Se añadieron tres casos para restricciones, rotación y aprendizaje que se generaliza a juegos relacionados. Se verificaron los casos de la Copa de PREVION-009.
+- Chrome PASS. Filtro, límite, selección de reglas por teclado, nuevo juego con la misma mesa, opinión positiva y negativa editable y sin duplicación, recarga offline, resultado vacío y ampliación explícita de filtro. Verificados anchos de 320, 390, 768, 1024 y 1440 px y dos capturas a 390. Se corrigió un selector del ensayo que encontraba el mismo texto visible y anunciado al lector. Regresión de Copa completa, pausa, offline y diagnóstico de fútbol aprobada.
+- Entrega PASS. Versión c679a7e1efe9ba21. ZIP de 642.851 B con 93 archivos iguales a dist y las fuentes. 92 hashes del worker cotejados. 1.124.801 B de JavaScript sin compresión.
+- Límites. Las opiniones se comparten en el navegador y el máximo usa el tiempo publicado en cada ficha. NOT_RUN para balance en mesa real, lector de pantalla, Core Web Vitals y publicación externa.
+
+[Último handoff](../../handoffs/LATEST_HANDOFF.md)

@@ -7,7 +7,9 @@
   const end = (s, init) => finishRound(s, s.players.length, init);
 
   function beginCensus(s) {
-    s.author = s.round % s.players.length; s.target = Kit.int(rng(s), s.players.length);
+    s.author = s.round % s.players.length;
+    s.target = Kit.take(s, "blancos-exactos-" + s.players.length, seats(s));
+    s.limit = Kit.take(s, "palabras-de-la-pregunta", [8, 10, 12, 15]);
     s.phase = "write"; s.cursor = 0; s.yes = 0; s.predictions = [];
   }
   add("censo", "al-blanco", "Al Blanco", {
@@ -16,9 +18,12 @@
       const voters = seats(s).filter(i => i !== s.author);
       if (s.phase === "write") return {
         private: s.author, tag: "Objetivo secreto", body: callout("Tu objetivo", "Conseguir exactamente " + s.target + " sí.") +
-          helper("Escribí una frase cotidiana y comprobable para la mesa. Ejemplo: «Me gusta desayunar lo mismo todos los días»."),
+          helper("Escribí una frase de hasta " + (s.limit ?? 15) + " palabras que puedan responder con Sí o No."),
         fields: [textField("phrase", "Tu frase", 140)],
-        accept({ phrase }) { s.phrase = phrase; s.phase = "vote"; }
+        accept({ phrase }) {
+          if (s.limit && phrase.split(/\s+/).length > s.limit) return "Acortá la pregunta a " + s.limit + " palabras.";
+          s.phrase = phrase; s.phase = "vote";
+        }
       };
       if (s.phase === "vote") return {
         private: voters[s.cursor], tag: "Respuesta privada", body: callout("Frase", s.phrase),
@@ -51,14 +56,20 @@
     ["Animales", "jirafa", ["cuello", "alta", "manchas"], "safari"],
     ["Objetos", "heladera", ["frío", "hielo", "comida"], "imán"],
     ["Lugares", "estación", ["tren", "boleto", "andén"], "reloj"],
-    ["Comida", "pochoclo", ["maíz", "cine", "explotar"], "butaca"]
+    ["Comida", "pochoclo", ["maíz", "cine", "explotar"], "butaca"],
+    ["Objetos", "brújula", ["norte", "aguja", "orientación"], "mapa"],
+    ["Comida", "raviol", ["pasta", "relleno", "salsa"], "domingo"],
+    ["Objetos", "persiana", ["ventana", "luz", "cortina"], "ruido"],
+    ["Lugares", "velódromo", ["bicicleta", "pista", "carrera"], "curva"],
+    ["Transporte", "tranvía", ["vía", "riel", "eléctrico"], "boleto"]
   ];
   function beginMole(s) {
     const order = shuffle(seats(s), rng(s)); s.mole = order[0]; s.helper = s.players.length >= 6 ? order[1] : -1;
     s.votes = []; s.clues = []; s.phase = "role"; s.cursor = 0; s.mission = false;
+    s.clueCap = Kit.take(s, "longitud-de-pista", [2, 3, 4, 5]);
   }
   add("infiltrado-seleccion", "topo", "El Topo", {
-    start(s) { s.round = 0; s.deck = shuffle(words, rng(s)); beginMole(s); },
+    start(s) { s.round = 0; s.deck = Kit.draw(s, "palabras-topo", words, Math.min(s.players.length, 5)); beginMole(s); },
     screen(s) {
       const [category, word, blocked, mission] = s.deck[s.round];
       const voters = seats(s), clueSeat = (s.cursor + s.round) % s.players.length;
@@ -75,10 +86,11 @@
       }
       if (s.phase === "clue") return {
         title: "Pista de " + s.players[clueSeat], tag: "Vuelta " + (Math.floor(s.cursor / s.players.length) + 1),
-        body: helper("Escribí una pista corta de la categoría " + category + ". Se lee a la mesa.") + list(s.clues.slice(-s.players.length)),
+        body: helper("Categoría " + category + " · Hasta " + (s.clueCap ?? 6) + " palabras.") + list(s.clues.slice(-s.players.length)),
         fields: [textField("clue", "Pista", 70)],
         accept({ clue }) {
           const normalized = norm(clue), matching = normalized.split(/[^\p{L}]+/u);
+          if (s.clueCap && clue.trim().split(/\s+/).length > s.clueCap) return "La pista es de hasta " + s.clueCap + " palabras.";
           if (blocked.some(term => term.includes(" ") ? normalized.includes(norm(term)) : matching.includes(norm(term))) || matching.includes(norm(word))) return "Esa pista incluye una palabra bloqueada.";
           s.clues.push(s.players[clueSeat] + " · " + clue);
           if (clueSeat !== s.mole && matching.includes(norm(mission))) s.mission = true;
@@ -114,16 +126,17 @@
   ];
   const bombs = ["carpincho", "alfombra", "arqueólogo", "empanada", "corbata", "escobillón", "pasaporte", "tobogán", "termómetro"];
   function beginBomb(s) {
-    s.actor = s.round % s.players.length; s.phase = "brief"; s.words = shuffle(bombs, rng(s)).slice(0, 3); s.bombs = 0; s.hit = 0;
+    s.actor = s.round % s.players.length; s.phase = "brief"; s.words = Kit.draw(s, "palabras-bomba", bombs, 3); s.bombs = 0; s.hit = 0; s.prompt = Kit.take(s, "escenas-bomba", improv);
+    [s.sceneLength, s.wordLength] = Kit.scenario(s, "tiempos-de-improvisacion", [[30, 34, 38], [3, 4, 5]]);
   }
   add("doblaje-emergencia", "palabra-bomba", "Palabra Bomba", {
     start(s) { s.round = 0; beginBomb(s); },
     expire(s) { delete s.watch; s.phase = "result"; },
     screen(s) {
-      const prompt = callout("Escena", improv[s.round % improv.length]);
+      const prompt = callout("Escena", s.prompt || improv[s.round % improv.length]);
       if (s.phase === "brief") return {
-        title: "Improvisa " + s.players[s.actor], body: prompt + helper("La mesa puede lanzar tres palabras. Avisen si se incorporó cada una dentro de cinco segundos."),
-        buttons: ["Empezar 35 segundos"], choose() { s.watch = { until: Date.now() + 35000, expire: "expire" }; s.phase = "play"; }
+        title: "Improvisa " + s.players[s.actor], body: prompt + helper("La mesa puede lanzar tres palabras. Incorporá cada una en " + (s.wordLength ?? 5) + " segundos."),
+        buttons: ["Empezar " + (s.sceneLength ?? 35) + " segundos"], choose() { s.watch = { until: Date.now() + 1000 * (s.sceneLength ?? 35), expire: "expire" }; s.phase = "play"; }
       };
       if (s.phase === "play" || s.phase === "word") {
         const clock = '<p class="helper">Restan <span data-until="' + s.watch.until + '">35 s</span></p>';
@@ -131,12 +144,12 @@
           title: "Sigue hablando " + s.players[s.actor], body: prompt + clock,
           buttons: s.bombs < s.words.length ? ["Lanzar palabra", "Cerrar improvisación"] : ["Cerrar improvisación"],
           choose(i) {
-            if (!i && s.bombs < s.words.length) { s.wordUntil = Date.now() + 5000; s.phase = "word"; }
+            if (!i && s.bombs < s.words.length) { s.wordUntil = Date.now() + 1000 * (s.wordLength ?? 5); s.phase = "word"; }
             else { delete s.watch; s.phase = "result"; }
           }
         };
         return {
-          title: "Palabra bomba", body: prompt + clock + callout("Incorporá", s.words[s.bombs]) + '<p class="helper">Ventana de palabra <span data-until="' + s.wordUntil + '">5 s</span></p>',
+          title: "Palabra bomba", body: prompt + clock + callout("Incorporá", s.words[s.bombs]) + '<p class="helper">Ventana de palabra <span data-until="' + s.wordUntil + '">' + (s.wordLength ?? 5) + ' s</span></p>',
           buttons: ["La incorporó", "No entró"], choose(i) {
             if (!i && Date.now() <= s.wordUntil && Date.now() <= s.watch.until) { s.scores[s.actor]++; s.hit++; }
             s.bombs++; s.phase = "play";
@@ -149,20 +162,22 @@
 
   function beginPact(s) {
     s.duo = [s.round % s.players.length, (s.round + 1) % s.players.length];
+    s.contract = Kit.take(s, "pagos-de-la-tribuna", [[3, -1, 6, -2], [4, -2, 7, -1], [5, -4, 8, 0], [6, -3, 9, -4], [7, -2, 8, -5], [4, 0, 10, -6]]);
     s.phase = "talk"; s.cursor = 0; s.guesses = []; s.choices = [];
   }
   add("pacto-caballeros", "tribuna", "Tribuna de Pactos", {
     start(s) { s.round = 0; beginPact(s); },
     screen(s) {
       const spectators = seats(s).filter(i => !s.duo.includes(i)), trio = ["Cooperan los dos", "Traiciona uno", "Traicionan los dos"];
+      const [cooperate, betrayed, betray, both] = s.contract || [4, -2, 7, -1];
       const settle = () => {
-        const [first, second] = s.choices, matrix = [[4,-2], [7,-1]];
+        const [first, second] = s.choices, matrix = [[cooperate, betrayed], [betray, both]];
         s.scores[s.duo[0]] += matrix[first][second]; s.scores[s.duo[1]] += matrix[second][first];
         spectators.forEach((seat, i) => { if (s.guesses[i] === first + second) s.scores[seat]++; });
         s.phase = "result";
       };
       if (s.phase === "talk") return {
-        title: "Negocian " + s.duo.map(i => s.players[i]).join(" y "), body: list(["Ambos cooperan · 4 para cada uno.", "Uno traiciona · 7 para quien traiciona y −2 para quien cooperó.", "Ambos traicionan · −1 para cada uno."]),
+        title: "Negocian " + s.duo.map(i => s.players[i]).join(" y "), body: list(["Ambos cooperan · " + cooperate, "Uno traiciona · " + betray + " para quien traiciona y " + betrayed + " para quien cooperó.", "Ambos traicionan · " + both]),
         buttons: [spectators.length ? "Votar en la tribuna" : "Elegir pacto"], choose: () => { s.phase = spectators.length ? "predict" : "choose"; }
       };
       if (s.phase === "predict") return {
@@ -184,11 +199,14 @@
     ["Termina en vocal", ["silla", "reloj", "vaso", "papel", "libro", "casa", "mar", "café", "tren", "pan"], word => /[aeiou]$/.test(word)],
     ["Tiene exactamente cinco letras", ["plato", "pan", "vasos", "cuchara", "silla", "mate", "radio", "puerta", "libro", "sol"], word => /^[a-z]{5}$/.test(word)],
     ["Empieza con M", ["mesa", "silla", "mate", "agua", "madera", "micrófono", "pizarra", "mar", "cobre", "dedo"], word => /^m/.test(word)],
-    ["Contiene dos letras A", ["casa", "mesa", "lana", "palma", "silla", "galera", "botella", "barco", "harina", "reloj"], word => (word.match(/a/g) || []).length === 2]
+    ["Contiene dos letras A", ["casa", "mesa", "lana", "palma", "silla", "galera", "botella", "barco", "harina", "reloj"], word => (word.match(/a/g) || []).length === 2],
+    ["Contiene dos vocales distintas y termina en consonante", ["papel", "reloj", "vaso", "sillón", "mural", "faro", "tambor", "guante", "pan", "molino"], word => new Set(word.match(/[aeiou]/g) || []).size === 2 && /[^aeiou]$/.test(word)],
+    ["Tiene una sola letra repetida", ["casa", "silla", "café", "luna", "cuchara", "rotor", "moneda", "remera", "barco", "pelota"], word => [...new Set(word)].filter(char => word.indexOf(char) !== word.lastIndexOf(char)).length === 1]
   ];
   function beginDoor(s) {
     s.player = s.round % s.players.length; s.phase = "try"; s.examples = []; s.attempts = 0;
-    s.rule = Kit.int(rng(s), doorCards.length);
+    s.rule = Kit.drawIndexes(s, "reglas-patovica", doorCards, 1, undefined, card => card[0])[0];
+    s.tryBudget = Kit.take(s, "pruebas-de-puerta", [2, 3, 4]);
   }
   add("hipotesis", "patovica", "Patovica", {
     start(s) { s.round = 0; beginDoor(s); },
@@ -198,8 +216,8 @@
       const verdict = word => word + (valid(norm(word)) ? " · entra" : " · queda afuera");
       const evidence = list(samples.slice(0, 3).map(verdict).concat(s.examples.map(verdict)));
       if (s.phase === "try") return {
-        title: "Prueba " + s.players[s.player], body: evidence + helper("Podés proponer cinco casos. Después clasificá tres nuevos."),
-        fields: s.attempts < 5 ? [textField("word", "¿Qué objeto querés probar?", 30)] : undefined,
+        title: "Prueba " + s.players[s.player], body: evidence + helper("Podés proponer " + (s.tryBudget ?? 5) + " casos. Después clasificá tres nuevos."),
+        fields: s.attempts < (s.tryBudget ?? 5) ? [textField("word", "¿Qué objeto querés probar?", 30)] : undefined,
         accept({ word }) {
           if (!/^[\p{L}]+$/u.test(word)) return "Probá con una sola palabra.";
           if (s.examples.some(term => norm(term) === norm(word))) return "Ese caso ya se probó.";
@@ -232,7 +250,7 @@
   ];
   function beginCouch(s) {
     s.detective = s.round % s.players.length; s.witnesses = seats(s).filter(i => i !== s.detective);
-    s.rule = Kit.int(rng(s), couchRules.length); s.fake = Kit.pick(s.witnesses, rng(s));
+    s.rule = Kit.drawIndexes(s, "reglas-divan", couchRules, 1)[0]; s.fake = Kit.pick(s.witnesses, rng(s));
     s.cursor = 0; s.phase = "role";
   }
   add("hipotesis", "divan", "Diván", {
@@ -256,15 +274,18 @@
     }
   });
 
-  const headlines = ["Vecinos inauguran un museo dedicado a…", "Una aerolínea empieza a cobrar extra por…", "Un perro se convierte en presidente del consorcio después de…", "La escuela cancela el acto porque…"];
+  const headlines = ["Vecinos inauguran un museo dedicado a…", "Una aerolínea empieza a cobrar extra por…", "Un perro se convierte en presidente del consorcio después de…", "La escuela cancela el acto porque…",
+    "Un barrio inaugura su primera feria con una sola regla…", "Se agota en cinco minutos un libro sin título porque…", "El colectivo cambia de recorrido cuando…",
+    "El club abre una tribuna nueva y sólo deja entrar a quienes…", "Un jurado entrega dos premios iguales después de…"];
   function beginHeadline(s) { s.phase = "write"; s.cursor = 0; s.replies = []; s.votes = []; s.guesses = []; }
   add("titulares-manana", "firma-oculta", "Firma Oculta", {
-    start(s) { s.round = 0; s.deck = shuffle(headlines, rng(s)); beginHeadline(s); },
+    start(s) { s.round = 0; s.deck = Kit.draw(s, "firma-oculta", headlines, 3); s.headlineLimits = Kit.draw(s, "titulares-cortos", [5, 6, 7, 8, 9], 3); beginHeadline(s); },
     screen(s) {
       const prompt = callout("Completá el titular", s.deck[s.round]);
       if (s.phase === "write") return {
-        private: s.cursor, body: prompt, fields: [textField("line", "Remate anónimo", 125)],
+        private: s.cursor, body: prompt + (s.headlineLimits ? helper("Hasta " + s.headlineLimits[s.round] + " palabras. Evitá tus muletillas.") : ""), fields: [textField("line", "Remate anónimo", 125)],
         accept({ line }) {
+          if (s.headlineLimits && line.split(/\s+/).length > s.headlineLimits[s.round]) return "El remate supera el límite de palabras.";
           s.replies.push({ line, author: s.cursor });
           if (++s.cursor === s.players.length) { s.cursor = 0; s.replies = shuffle(s.replies, rng(s)); s.phase = "vote"; }
         }

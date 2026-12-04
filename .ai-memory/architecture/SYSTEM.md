@@ -1,11 +1,20 @@
 # System
 
-Updated 2026-12-04. Agent Codex. Verificado en PREVION-004.
+Updated 2026-12-04. Agent Codex. Verificado hasta PREVION-013.
 
 - index.html carga styles.css, data.js, engine.js, kit.js, games/*.js y app.js con scripts diferidos. tools/sync-games.js enlaza los archivos de juegos en orden alfabético.
-- data.js contiene catálogo, reglas visibles y 62 cartas. Fútbol enfrenta decisiones entre pares, con rivales rotativos.
+- data.js contiene catálogo, reglas, bancos base y combinaciones para los seis juegos originales. Minuto 90 enfrenta decisiones entre pares, con rivales rotativos.
 - engine.js guarda estado de mesa, turno y puntajes y aplica las reglas sin DOM. Node importa el mismo código para verificarlo.
 - Kit.register agrega fichas al catálogo. Kit.flow convierte etapas y campos declarados en pantallas y valida acciones. Kit.variant agrega versiones a la ficha original y despacha usando la edición guardada en el estado.
+- Kit.nextSeed avanza una secuencia de 32 bits distinta por ficha. Kit.draw prioriza huellas inéditas y luego las menos recientes. Kit.scenario recorre combinaciones de dimensiones finitas. El historial usa claves previon.draw.v1 en localStorage y fallback en memoria, sin nombres ni respuestas privadas.
+- Kit.skillTier y Kit.recordSkill calibran por dominio con un máximo de 12 proporciones de aciertos. La prioridad de nivel no se adelanta a una huella inédita. Los juegos registran resultados agregados al resolver cada ronda.
+- games/futbol-banco.js usa el mismo cálculo para los puntos y la devolución. Resume resultados por tarjeta y alimenta cuatro conceptos (orden, pruebas, vínculos y tablas) por área. La selección usa los conceptos débiles como desempate dentro del nivel preferido.
+- games/planificador-copa.js selecciona fichas compatibles por jugadores, duración y dispositivo. Una búsqueda por haz de 32 recorridos parciales pondera variedad, brevedad del arranque, tipo de cierre, ritmo e historial. app.js guarda hasta 120 partidas terminadas en previon.played.v1 con ID de ficha y semilla. La vista previa usa historial reciente y guarda la Copa al confirmar.
+- games/recomendador.js aplica tamaño, filtro, máximo estimado y compatibilidad para jugar en el momento. Ordena por afinidad de juego y familia con un prior neutro, novedad y exploración por semilla. kit.js comparte las familias, el cálculo de tamaño y la lectura de duración con la Copa. app.js incorpora la opinión opcional al registro existente de cada partida y conserva la rotación de sugerencias durante la sesión, por tamaño, filtro y límite.
+- games/duracion.js usa hasta ocho muestras plausibles de partidas estándar del mismo tamaño. Con tres o más mezcla el tiempo típico y su dispersión alrededor de la mediana con el rango de catálogo. app.js mide con performance.now, detiene el reloj al salir, pausar, abrir un diálogo o ir al fondo y agrega tamaño y tiempo visible al registro de partida terminada. Copa y recomendador reciben el mismo mapa de estimaciones.
+- games/futbol-grafo.js indexa entidades de fútbol. games/futbol-inferencias.js cruza relaciones y verifica cardinalidad de los candidatos antes de producir tarjetas. games/hipotesis.js compara reglas en el espacio finito de tríos y extrae contraejemplos.
+- games/grafos.js recorre en anchura rutas con nodos y vínculos prohibidos, distingue empates y reconstruye un camino. Hilo Rojo lo consulta para el estado del turno y futbol-inferencias lo usa sobre un grafo separado de trayectorias. El recorrido mínimo sólo afirma relaciones dentro del banco.
+- games/grafo-planificacion.js comprueba dependencias acíclicas y minimiza el tiempo por estados memoizados, incluida la opción de esperar. Ensayo contrarreloj usa ese motor para generar tarjetas con un refuerzo óptimo único. games/grafo-reparto.js implementa emparejamiento por caminos de aumento y verifica arreglos individuales en un prototipo reproducible por semilla.
 - app.js coordina catálogo, diálogo, etapas de ronda, render seguro de textos y reproducción de una partida.
 - localStorage guarda nombres bajo previon.table.v1. sessionStorage guarda una partida por pestaña bajo previon.game.v1. La ventana instalada usa previon.standalone.game.v1 y previon.standalone.cup.v1 en localStorage, con recuperación del estado al abrirla de nuevo. Los dos admiten fallback a memoria.
 - localStorage guarda una fecha del prode bajo previon.forecast.v1 después de que todos cierran sus pronósticos. previon.carnet.v1 acumula puntos por área y cantidad de copas terminadas por persona.

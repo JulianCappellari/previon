@@ -15,7 +15,7 @@
     const seen = [answer];
     candidates = candidates.filter(c => typeof c !== "number" || c >= 0);
     for (const candidate of candidates) if (!seen.includes(candidate)) seen.push(candidate);
-    const options = Kit.shuffle(seen.slice(0, 4), r);
+    const options = Kit.shuffle(seen.slice(0, 6), r);
     return { options, answer: options.indexOf(answer) };
   };
 
@@ -23,14 +23,15 @@
     // Secuencia numérica
     r => {
       const a = 2 + Kit.int(r, 8), d = 2 + Kit.int(r, 6);
-      const seq = [a, a + d, a + 2 * d, a + 3 * d];
-      const answer = a + 4 * d;
-      const bad = Kit.int(r, 4);
+      const increase = 1 + Kit.int(r, 3);
+      const seq = Array.from({ length: 5 }, (_, i) => a + d * i + increase * i * (i - 1) / 2);
+      const answer = a + 5 * d + 10 * increase;
+      const bad = Kit.int(r, seq.length);
       const alt = seq.slice();
       alt[bad] += (r() < 0.5 ? -1 : 1) * (1 + Kit.int(r, 3));
       const o = distinct(answer, [answer + d, answer - d, answer + 2 * d, answer - 2 * d, answer + 1], r);
       return {
-        ask: "¿Qué número sigue en la secuencia?", real: seq.join(", ") + ", ?", fake: alt.join(", ") + ", ?",
+        ask: "La diferencia entre pasos crece siempre en la misma cantidad. ¿Qué número sigue?", real: seq.join(", ") + ", ?", fake: alt.join(", ") + ", ?",
         note: "En una posición cambió el " + (bad + 1) + "º número (" + seq[bad] + " → " + alt[bad] + ").", ...o
       };
     },
@@ -99,6 +100,29 @@
         ask: "Ordenadas alfabéticamente, ¿cuál queda en el 3.º lugar?", real: words.join(" · "), fake: alt.join(" · "),
         note: "Donde decía «" + answer + "» tu pantalla decía «" + replacement + "».", ...o
       };
+    },
+    r => {
+      const people = 6 + Kit.int(r, 9), each = 3 + Kit.int(r, 6), missing = 2 + Kit.int(r, 6);
+      const realTotal = people * each - missing;
+      const fakeTotal = (people + 1) * each - missing;
+      return {
+        ask: "¿Cuántas fichas quedan después del descarte?",
+        real: people + " cajas con " + each + " fichas cada una. Se tiran " + missing + " fichas.",
+        fake: (people + 1) + " cajas con " + each + " fichas cada una. Se tiran " + missing + " fichas.",
+        note: "La pantalla alterada tenía una caja más.",
+        ...distinct(realTotal, [fakeTotal, realTotal - each, realTotal + missing, realTotal - 1, realTotal + 1], r)
+      };
+    },
+    r => {
+      const start = 6 + Kit.int(r, 14), step = 2 + Kit.int(r, 5), sub = 2 + Kit.int(r, 4);
+      const count = 3 + Kit.int(r, 5), actual = start + count * (step - sub);
+      return {
+        ask: "¿Cuál es el total final?",
+        real: "Inicio " + start + ". Repetí " + count + " veces: sumá " + step + " y después restá " + sub + ".",
+        fake: "Inicio " + (start + 4) + ". Repetí " + count + " veces: sumá " + step + " y después restá " + sub + ".",
+        note: "La pantalla alterada partía cuatro unidades arriba.",
+        ...distinct(actual, [actual + 4, actual + step, actual + sub, actual + 2, actual + 3], r)
+      };
     }
   ];
 
@@ -106,6 +130,7 @@
     const r = Kit.rng(s);
     const n = s.players.length;
     const gen = GENERATORS[s.order[s.round % s.order.length]];
+    Kit.showDraw(s, "familias-de-acertijos", s.round);
     s.puzzle = gen(r);
     const count = n >= 6 && r() < 0.5 ? 2 : 1;
     s.warped = Kit.sample(Array.from({ length: n }, (_, i) => i), count, r);
@@ -120,7 +145,7 @@
     const p = s.puzzle;
     const shown = s.warped.includes(seat) ? p.fake : p.real;
     return `<p class="big-word">${Kit.esc(shown)}</p>${Kit.callout("Pregunta", p.ask)}
-      <p class="helper">Opciones: ${p.options.map((o, i) => "<strong>" + "ABCD"[i] + "</strong> " + Kit.esc(o)).join(" · ")}</p>`;
+      <p class="helper">Opciones: ${p.options.map((o, i) => "<strong>" + "ABCDEF"[i] + "</strong> " + Kit.esc(o)).join(" · ")}</p>`;
   }
 
   Kit.register({
@@ -136,7 +161,7 @@
 
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
-      s.order = Kit.shuffle(GENERATORS.map((_, i) => i), Kit.rng(s));
+      s.order = Kit.planIndexes(s, "familias-de-acertijos", GENERATORS.map((_, i) => i), ROUNDS);
       s.round = 0;
       startRound(s);
       return s;
@@ -161,7 +186,7 @@
       if (s.phase === "debate") {
         return {
           title: "Debate sin mostrar pantallas", tag: "60 segundos", progress,
-          body: `${Kit.callout("Pregunta", s.puzzle.ask)}<p class="helper">Opciones: ${s.puzzle.options.map((o, i) => "<strong>" + "ABCD"[i] + "</strong> " + Kit.esc(o)).join(" · ")}</p>
+          body: `${Kit.callout("Pregunta", s.puzzle.ask)}<p class="helper">Opciones: ${s.puzzle.options.map((o, i) => "<strong>" + "ABCDEF"[i] + "</strong> " + Kit.esc(o)).join(" · ")}</p>
             ${Kit.timer(60, "Iniciar debate")}
             <div class="dialog-actions">${s.players.map((name, seat) => Kit.btn("Mirar de nuevo · " + name, "peek", seat, "outline")).join("")}</div>
             <div>${Kit.btn("Pasar a votar", "vote")}</div>`
@@ -172,14 +197,14 @@
         return {
           title: s.players[seat], tag: "Tu voto", progress, private: seat,
           body: Kit.form("ballot", `${Kit.callout("Pregunta", s.puzzle.ask)}
-            ${Kit.choices("answer", "¿Cuál es la respuesta?", s.puzzle.options.map((o, i) => ({ value: i, label: "ABCD"[i] + " · " + o })))}
+            ${Kit.choices("answer", "¿Cuál es la respuesta?", s.puzzle.options.map((o, i) => ({ value: i, label: "ABCDEF"[i] + " · " + o })))}
             ${Kit.choices("suspect", "¿Quién tenía la pantalla alterada?", s.players.map((name, i) => ({ value: i, label: name })))}`, "Confirmar voto")
         };
       }
       const res = s.result;
       return {
         title: "Así eran las pantallas", tag: "Revelación", progress,
-        body: `${Kit.callout("Respuesta correcta", "ABCD"[s.puzzle.answer] + " · " + s.puzzle.options[s.puzzle.answer])}
+        body: `${Kit.callout("Respuesta correcta", "ABCDEF"[s.puzzle.answer] + " · " + s.puzzle.options[s.puzzle.answer])}
           <p class="helper">Pantalla alterada: <strong>${s.warped.map(x => Kit.esc(s.players[x])).join(" y ")}</strong>. ${Kit.esc(s.puzzle.note)}</p>
           <table class="mini-table"><tbody><tr><th>Pantalla real</th><td>${Kit.esc(s.puzzle.real)}</td></tr><tr><th>Pantalla alterada</th><td>${Kit.esc(s.puzzle.fake)}</td></tr></tbody></table>
           ${Kit.scoreList(s.players, res.deltas, v => (v > 0 ? "+" : "") + v, res.notes)}
@@ -203,7 +228,7 @@
         s.cursor = 0;
       } else if (name === "ballot" && s.phase === "ballot") {
         const answer = Number(value.answer), suspect = Number(value.suspect);
-        if (!(answer >= 0 && answer < 4) || !(suspect >= 0 && suspect < n)) return "Elegí una respuesta y a una persona.";
+        if (!Number.isInteger(answer) || answer < 0 || answer >= s.puzzle.options.length || !Number.isInteger(suspect) || suspect < 0 || suspect >= n) return "Elegí una respuesta y a una persona.";
         s.votes[s.cursor] = { answer, suspect };
         s.cursor++;
         if (s.cursor >= n) {
@@ -239,7 +264,7 @@
       if (s.phase === "look") return ["seen", ""];
       if (s.phase === "peek") return ["back", ""];
       if (s.phase === "debate") return r() < 0.2 ? ["peek", String(Kit.int(r, s.players.length))] : ["vote", ""];
-      if (s.phase === "ballot") return ["ballot", { answer: String(Kit.int(r, 4)), suspect: String(Kit.int(r, s.players.length)) }];
+      if (s.phase === "ballot") return ["ballot", { answer: String(Kit.int(r, s.puzzle.options.length)), suspect: String(Kit.int(r, s.players.length)) }];
       return ["next", ""];
     }
   });

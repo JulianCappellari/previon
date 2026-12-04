@@ -26,7 +26,7 @@
   function build(s, r) {
     const th = THEMES[s.theme];
     const n = s.players.length;
-    s.sol = [Kit.int(r, 5), Kit.int(r, 4), Kit.int(r, 4)];
+    s.sol = Kit.scenario(s, "solucion-" + s.theme, [[0, 1, 2, 3, 4], [0, 1, 2, 3], [0, 1, 2, 3]]);
     const keys = ["s", "m", "o"], size = { s: 5, m: 4, o: 4 };
     const truth = { s: s.sol[0], m: s.sol[1], o: s.sol[2] };
     const wrong = [];
@@ -34,8 +34,10 @@
     s.enc = r() < 0.8 ? Kit.int(r, n) : -1;
     let cards = [];
     wrong.forEach(([k, x]) => { cards.push(mk(th, k, x, 0, true)); cards.push(mk(th, k, x, 1, true)); });
-    const forged = mk(th, "s", truth.s, 2, false);
-    const contam = mk(th, "o", truth.o, 2, false);
+    const [forgedKind, contaminatedKind, forgedStyle] = Kit.take(s, "patrones-de-evidencia", keys.flatMap(key =>
+      keys.filter(other => other !== key).flatMap(other => [0, 1, 2].map(style => [key, other, style]))));
+    const forged = mk(th, forgedKind, truth[forgedKind], forgedStyle, false);
+    const contam = mk(th, contaminatedKind, truth[contaminatedKind], (forgedStyle + 1) % 3, false);
     const cpp = Math.ceil((cards.length + (s.enc >= 0 ? 2 : 1)) / n);
     s.cpp = cpp;
     const slots = n * cpp;
@@ -100,7 +102,7 @@
     summary: "Caso policial con evidencia repartida entre todos. Puede haber un Encubridor con una carta falsa y alguien con una pista contaminada.",
     rules: [
       "Cada persona ve en privado sus cartas de evidencia (descartes de sospechosos, métodos y motivos) y las cuenta con sus palabras: no se puede mostrar la pantalla. Hay 5 sospechosos, 4 métodos y 4 motivos.",
-      "Con 80 % de probabilidad hay un Encubridor: conoce la solución y una de sus cartas es falsa. Además siempre hay una carta contaminada (falsa) en manos de un detective honesto que no lo sabe. Cada dato verdadero tiene al menos 2 cartas de personas distintas.",
+      "Puede haber un Encubridor con una carta falsa. Además hay una carta contaminada en manos de un detective que lo ignora. Las pistas falsas pueden apuntar a cualquier dimensión y usar el mismo lenguaje que la evidencia válida.",
       "Tienen 4 Horas de investigación: Autenticar una carta (se revela si es auténtica o falsa), Careo (alguien ve una carta al azar de otro) o Evidencia nueva (siempre verdadera). Después cada persona vota su solución y quién es el Encubridor, o «no hay»."
     ],
     fmt: v => v + " pts",
@@ -108,7 +110,7 @@
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
       const r = Kit.rng(s);
-      s.theme = Kit.int(r, THEMES.length);
+      s.theme = Kit.drawIndexes(s, "temas", THEMES, 1)[0];
       build(s, r);
       return s;
     },

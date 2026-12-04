@@ -20,15 +20,17 @@
   const desc = c => c.map((v, i) => ATTR[i][0] + ": " + ATTR[i][1][v]);
 
   function buildRound(s, r) {
-    const real = ATTR.map(([, vals]) => Kit.int(r, vals.length));
+    const real = Kit.scenario(s, "sospechosos", ATTR.map(([, vals]) => vals.map((_, i) => i)));
     const bump = (c, i) => { const n = ATTR[i][1].length; return (c + 1 + Kit.int(r, n - 1)) % n; };
     const decoy = real.slice();
-    Kit.sample([...Array(NA).keys()], 2, r).forEach(i => { decoy[i] = bump(decoy[i], i); });
+    const difference = Kit.take(s, "rasgo-clave", [...Array(NA).keys()]);
+    decoy[difference] = bump(decoy[difference], difference);
     const ring = [real, decoy];
+    const [amount, limit] = Kit.scenario(s, "ruedas-de-parecidos", [[8, 9, 10], [1, 2]]);
     let guard = 0;
-    while (ring.length < 6 && guard++ < 500) {
+    while (ring.length < amount && guard++ < 500) {
       const f = real.slice();
-      const k = 2 + Kit.int(r, 3);
+      const k = 1 + Kit.int(r, limit);
       Kit.sample([...Array(NA).keys()], k, r).forEach(i => {
         f[i] = decoy[i] !== real[i] && r() < 0.5 ? decoy[i] : bump(real[i], i);
       });
@@ -67,11 +69,11 @@
   Kit.register({
     id: "rueda-reconocimiento", title: "Rueda de Reconocimiento", category: "Lógica", color: "#ffe9b0", glyph: "🕵️‍♂️",
     min: 4, max: 10, time: "10–15 min", device: "1 celu que se pasa",
-    summary: "Un testigo mira a un sospechoso, un abogado le contamina la memoria con preguntas capciosas y el jurado elige entre seis candidatos.",
+    summary: "Un testigo mira a un sospechoso y un abogado intenta confundir su recuerdo con preguntas capciosas.",
     rules: [
       "En cada ronda hay una persona Testigo, una Abogada (la de su izquierda) y el resto es Jurado. El Testigo ve un sospechoso con 10 rasgos durante unos segundos.",
       "El Testigo lo describe en voz alta. Después la Abogada, que vio la rueda con el señuelo marcado (pero no sabe cuál es el real), hace 3 preguntas capciosas de sí/no/no recuerdo. El Jurado hace 2 preguntas abiertas.",
-      "Jurado y Testigo eligen en secreto uno de 6 candidatos. Jurado acierta +2, Testigo suma +1 por cada jurado que acierta y +2 si acierta él, Abogada suma +1 por voto al señuelo y +3 si el Testigo lo elige. Al final hay una Rueda Final con el sospechoso de la primera ronda (+2)."
+      "Jurado y Testigo comparan entre ocho y diez candidatos que difieren en uno o dos rasgos. Cada jurado que acierta suma +2. El Testigo gana +1 por jurado acertado y +2 por elegir bien. La Abogada cobra +1 por voto al señuelo y +3 si cae el Testigo. Al final se vuelve a identificar al sospechoso inicial."
     ],
     fmt: v => v + " pts",
 
@@ -130,7 +132,7 @@
       if (["expo", "lawyer", "talk"].includes(s.phase) && name === "next") { s.phase = { expo: "lawyer", lawyer: "talk", talk: "vote" }[s.phase]; return ""; }
       if (s.phase === "vote" && name === "vote") {
         const c = Number(v.c);
-        if (!(c >= 0 && c < 6)) return "Elegí un candidato.";
+        if (!Number.isInteger(c) || c < 0 || c >= s.cur.ring.length) return "Elegí un candidato.";
         s.votes[s.voters[s.cursor]] = c; s.cursor++;
         if (s.cursor >= s.voters.length) resolve(s);
         return "";
@@ -147,7 +149,7 @@
       }
       if (s.phase === "final" && name === "fvote") {
         const c = Number(v.c);
-        if (!(c >= 0 && c < 6)) return "Elegí un candidato.";
+        if (!Number.isInteger(c) || c < 0 || c >= s.first.ring.length) return "Elegí un candidato.";
         const ok = c === s.final.real;
         s.fres[s.cursor] = ok;
         if (ok) s.scores[s.cursor] += 2;
@@ -164,8 +166,8 @@
 
     auto(s, r) {
       if (["expo", "lawyer", "talk", "reveal"].includes(s.phase)) return ["next", ""];
-      if (s.phase === "vote") return ["vote", { c: String(Kit.int(r, 6)) }];
-      return ["fvote", { c: String(Kit.int(r, 6)) }];
+      if (s.phase === "vote") return ["vote", { c: String(Kit.int(r, s.cur.ring.length)) }];
+      return ["fvote", { c: String(Kit.int(r, s.first.ring.length)) }];
     }
   });
 })();

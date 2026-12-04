@@ -14,11 +14,27 @@
     ["¿Se juega mejor con hinchada local o sin público?", "Con hinchada se juega mejor", "Sin público se juega más tranquilo"],
     ["¿Un arquero puede ser el mejor jugador de un equipo?", "Sí, el arquero es clave", "No, el que define es el delantero"],
     ["¿Debe haber siempre un suplente que entre por pura táctica?", "Los cambios deben ser tácticos", "Los cambios deben ser por rendimiento"],
-    ["¿Es más importante la defensa o el ataque?", "La defensa gana campeonatos", "El ataque gana partidos"]
+    ["¿Es más importante la defensa o el ataque?", "La defensa gana campeonatos", "El ataque gana partidos"],
+    ["¿Un gol en offside por un centímetro debería valer?", "Si es mínimo, vale", "La regla es la regla"],
+    ["¿Los clásicos deberían jugarse con público visitante?", "Sí, el folclore es de todos", "No, la seguridad primero"],
+    ["¿Un arquero es más importante que un goleador?", "El arquero gana campeonatos", "El goleador define partidos"],
+    ["¿Conviene cambiar de entrenador a mitad de torneo?", "Sí, hay que sacudir al plantel", "No, hay que sostener el proceso"],
+    ["¿Un jugador debe quedarse en su club toda la vida?", "Sí, la lealtad se valora", "No, la carrera es corta"],
+    ["¿El empate es mejor que perder jugando a ganar?", "Sí, un punto suma", "No, hay que ir por los tres"],
+    ["¿Los penales son la manera justa de definir un campeón?", "Sí, es parte del juego", "No, hay que jugar más tiempo"],
+    ["¿Vale más una Copa América o un título de liga?", "La Copa, por la camiseta", "La liga, por la regularidad"],
+    ["¿Se debería usar el VAR en todos los partidos de todas las categorías?", "Sí, la justicia es pareja", "No, es un lujo de pocos"],
+    ["¿Es peor un gol en contra o un penal errado?", "El gol en contra duele más", "El penal errado es imperdonable"],
+    ["¿La marca personal anula a un crack?", "Sí, si se hace bien", "No, un crack siempre aparece"],
+    ["¿Un técnico defensivo es un técnico menor?", "Sí, el fútbol es ataque", "No, el resultado manda"],
+    ["¿Los jugadores deben cantar el himno antes de cada partido?", "Sí, es parte del ritual", "No, es un gesto vacío"],
+    ["¿Un hincha puede cambiar de club?", "Nunca, es de por vida", "Sí, el club cambia también"],
+    ["¿Los hinchas deberían opinar sobre los fichajes?", "Sí, el club es de ellos", "No, eso es cosa de profesionales"],
+    ["¿El fútbol femenino merece el mismo calendario que el masculino?", "Sí, sin diferencias", "Primero hay que crecer en estructura"]
   ];
   const CRITERIA = ["Premia a quien da ejemplos concretos de partidos.", "Penaliza las excusas arbitrales.", "Premia a quien admite un punto del rival.", "Penaliza a quien interrumpe.",
     "Premia el humor sin ofender.", "Premia el argumento táctico sobre el emocional.", "Penaliza los datos exagerados.", "Premia a quien mira a la tribuna.",
-    "Premia la calma por sobre los gritos.", "Penaliza repetir la misma idea."];
+    "Premia la calma por sobre los gritos.", "Penaliza repetir la misma idea.", "Premia la respuesta más breve.", "Penaliza las generalizaciones.", "Premia a quien cita un partido concreto.", "Penaliza a quien levanta la voz.", "Premia el uso de una anécdota personal.", "Penaliza las frases hechas.", "Premia a quien cede la palabra.", "Penaliza hablar de otro deporte."];
   const rounds = n => Math.min(n, 5);
   const panelistCount = n => (n >= 7 ? 3 : 2);
 
@@ -28,8 +44,8 @@
     const varSeat = s.round % n;
     s.varSeat = varSeat;
     s.panel = Array.from({ length: panelistCount(n) }, (_, i) => (varSeat + 1 + i) % n);
-    s.topic = Kit.pick(TOPICS, r);
-    s.criteria = Kit.sample(CRITERIA.map((_, i) => i), 3, r);
+    s.topic = Kit.take(s, "debates", TOPICS);
+    s.criteria = Kit.drawIndexes(s, "criterios", CRITERIA, 3);
     s.cards = s.panel.map(() => 0);
     s.phase = "criteria";
     s.verdict = null;

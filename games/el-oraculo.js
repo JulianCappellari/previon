@@ -4,14 +4,17 @@
 (() => {
   const PICKS = 12;
 
-  function predict(hist, r) {
-    // Contexto de las últimas 2 jugadas; si no hay datos, frecuencia global; si no, azar.
-    const ctx = hist.slice(-2).join("");
-    const count = { L: 0, R: 0 };
-    if (hist.length >= 3) for (let i = 2; i < hist.length; i++) if (hist.slice(i - 2, i).join("") === ctx) count[hist[i]]++;
-    if (count.L !== count.R) return count.L > count.R ? "L" : "R";
-    const g = { L: hist.filter(x => x === "L").length, R: hist.filter(x => x === "R").length };
-    if (g.L !== g.R) return g.L > g.R ? "L" : "R";
+  function predict(hist, r, profile = [4, 0, 1]) {
+    const votes = { L: 0, R: 0 };
+    const [depth, rhythm, recency] = profile;
+    for (let i = 0; i < hist.length; i++) {
+      let match = 0;
+      while (match < depth && i > match && hist[i - 1 - match] === hist[hist.length - 1 - match]) match++;
+      let pattern = (1 << match) * (i + 2) / (hist.length + 1);
+      if (rhythm && (hist.length - i) % rhythm === 0) pattern *= 2;
+      votes[hist[i]] += pattern + (i === hist.length - 1 ? recency - 1 : 0);
+    }
+    if (Math.abs(votes.L - votes.R) > 0.001) return votes.L > votes.R ? "L" : "R";
     return r() < 0.5 ? "L" : "R";
   }
 
@@ -20,7 +23,7 @@
     min: 1, max: 20, time: "3–5 min", device: "1 celu que se pasa",
     summary: "Una máquina aprende tus patrones e intenta predecir tu próxima elección. Ganás cada vez que lográs sorprenderla.",
     rules: [
-      "Cada persona hace 12 elecciones, una por vez: Izquierda o Derecha. Antes de cada elección el Oráculo predice lo que vas a elegir a partir de tus jugadas anteriores (patrones de las últimas dos y frecuencias).",
+      "Cada persona elige Izquierda o Derecha 12 veces. El Oráculo cambia cuánto pesa el historial, la última elección y los ritmos que se repiten.",
       "Cada vez que el Oráculo falla, sumás 1 punto. Si acierta, no sumás. La máquina empieza sin datos: sus primeras predicciones son azarosas.",
       "Gana quien más veces sorprenda al Oráculo. Intentar «ser aleatorio» es más difícil de lo que parece."
     ],
@@ -29,8 +32,9 @@
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
       s.hist = players.map(() => []); s.hits = players.map(() => 0);
+      s.profile = Kit.scenario(s, "memoria-y-ritmo", [[3, 4, 5, 6], [2, 3, 4, 5], [1, 2, 3]]);
       s.seat = 0; s.pred = null; s.last = null;
-      s.pred = predict([], Kit.rng(s));
+      s.pred = predict([], Kit.rng(s), s.profile);
       return s;
     },
 
@@ -53,7 +57,7 @@
       s.last = s.players[seat] + ": el Oráculo predijo " + (s.pred === "L" ? "Izquierda" : "Derecha") + " y " + (ok ? "acertó." : "falló.");
       if (h.length >= PICKS) { s.seat++; if (s.seat >= s.players.length) { s.done = true; return ""; } }
       s.step++;
-      s.pred = predict(s.hist[s.seat], Kit.rng(s));
+      s.pred = predict(s.hist[s.seat], Kit.rng(s), s.profile);
       return "";
     },
 

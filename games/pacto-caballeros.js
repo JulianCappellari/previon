@@ -4,18 +4,27 @@
 (() => {
   const ROUNDS = 6;
   const label = ["Cooperar", "Traicionar"];
+  const deals = [
+    ["Reputación", 4, 7, -2, -1, -2], ["Garantía alta", 6, 8, -1, -3, -4],
+    ["Una gran tentación", 4, 10, -4, -2, -3], ["Garantía colectiva", 7, 8, -3, -3, -4],
+    ["Penalidad compartida", 6, 9, -2, -4, -5], ["Fianza individual", 3, 8, -5, -1, -3],
+    ["Trato seguro", 5, 7, -1, -2, -3], ["Acuerdo incómodo", 4, 8, -3, -2, -4],
+    ["Confianza rentable", 8, 9, -2, -5, -5], ["Pacto asimétrico", 4, 7, -6, -2, -1],
+    ["Multa por ruptura", 5, 9, -4, -7, -8], ["Garantía de rescate", 5, 6, 1, -2, -6],
+    ["Cobrar temprano", 3, 10, -2, -5, -3], ["Riesgo equilibrado", 7, 8, -5, -2, -7],
+    ["Pacto de honor", 6, 9, -4, -3, -5], ["Soborno tentador", 3, 11, -3, -2, -4], ["Fiador común", 5, 8, -2, -4, -6],
+    ["Cláusula escondida", 6, 7, -5, -1, -3], ["Depósito reembolsable", 4, 6, -1, -2, -3], ["Sociedad desigual", 5, 9, -7, -3, -4],
+    ["Última oportunidad", 8, 12, -6, -4, -7], ["Palabra empeñada", 7, 8, -3, -5, -6], ["Cuenta compartida", 4, 7, -2, -3, -5],
+    ["Ganancia diferida", 3, 9, 0, -2, -4], ["Aval cruzado", 6, 8, -4, -2, -6], ["Tregua frágil", 5, 10, -5, -6, -8]
+  ];
 
-  function payoff(picks, last) {
+  function payoff(picks, last, deal) {
     const k = last ? 2 : 1;
+    const [, all, betrayal, loss, both, several] = deal || deals[0];
     const traitors = picks.filter(pick => pick === 1).length;
-    if (picks.length === 2) {
-      if (traitors === 0) return [4 * k, 4 * k];
-      if (traitors === 2) return [-1 * k, -1 * k];
-      return picks.map(pick => (pick === 1 ? 7 : -2) * k);
-    }
-    if (traitors === 0) return picks.map(() => 4 * k);
-    if (traitors === 1) return picks.map(pick => (pick === 1 ? 7 : -2) * k);
-    return picks.map(() => -2 * k);
+    if (traitors === 0) return picks.map(() => all * k);
+    if (traitors === 1) return picks.map(pick => (pick === 1 ? betrayal : loss) * k);
+    return picks.map(() => (picks.length === 2 ? both : several) * k);
   }
 
   function makeGroups(s) {
@@ -45,6 +54,7 @@
 
   function startRound(s) {
     s.groups = makeGroups(s);
+    s.deal = Kit.take(s, "contratos", deals);
     s.phase = "pair";
     s.picks = {};
     s.useIns = {};
@@ -58,7 +68,7 @@
     summary: "Duplas que cambian cada ronda: prometé cooperar y decidí en secreto si cumplís. Tu reputación está a la vista.",
     rules: [
       "Cada ronda se arman duplas al azar (con número impar hay un trío). Tienen 45 segundos para negociar mirándose a los ojos.",
-      "Después cada persona elige en secreto Cooperar o Traicionar. Ambos cooperan: +4 cada uno. Uno traiciona: +7 para quien traiciona y −2 para quien cooperó. Ambos traicionan: −1 cada uno.",
+      "Antes de negociar se anuncia el contrato de la ronda. Cambia lo que ganan al cooperar y cuánto arriesga cada persona si alguien traiciona.",
       "En la ronda 6 todo vale el doble. Cada persona tiene un seguro de una sola vez que anula la pérdida de una traición recibida. Todos ven el porcentaje de cooperación de cada jugador."
     ],
     options: [{ name: "anon", legend: "Modo", default: 0, choices: [{ value: 0, label: "Se ve quién traicionó" }, { value: 1, label: "Anónimo", hint: "Solo se ven los puntos" }] }],
@@ -78,6 +88,10 @@
       const last = s.round === ROUNDS - 1;
       const progress = { cur: s.round + 1, total: ROUNDS, label: "Ronda" };
       const tag = last ? "Ronda final · todo vale doble" : "Ronda " + (s.round + 1);
+      const [contract, all, betrayal, loss, both, several] = s.deal || deals[0];
+      const k = last ? 2 : 1;
+      const terms = Kit.callout(contract, "Cooperan todos +" + all * k + " cada uno. Traiciona uno +" + betrayal * k + " y el resto " + loss * k +
+        ". Dos o más traiciones " + both * k + " en dupla / " + several * k + " en trío.");
       const rep = `<details><summary>Reputación y monedas</summary><table class="mini-table"><tbody>${s.players.map((name, seat) =>
         `<tr><th>${Kit.esc(name)}</th><td>${s.scores[seat]} monedas</td><td>${Kit.esc(rate(s, seat))}</td></tr>`).join("")}</tbody></table></details>`;
 
@@ -85,14 +99,14 @@
         return {
           title: "Las duplas de la ronda", tag, progress,
           body: `<ul class="panel-lines">${s.groups.map(group => `<li>${Kit.esc(names(s, group))}${group.length === 3 ? " (trío)" : ""}</li>`).join("")}</ul>
-            ${Kit.helper("Cada dupla se junta a negociar. Después, cada persona elige en secreto.")}${rep}
+            ${Kit.helper("Cada dupla se junta a negociar. Después, cada persona elige en secreto.")}${terms}${rep}
             <div>${Kit.btn("A negociar", "go")}</div>`
         };
       }
       if (s.phase === "talk") {
         return {
           title: "Negociación cara a cara", tag, progress,
-          body: `${Kit.callout("Reglas de la mesa", "Vale prometer, jurar y mentir. No vale mostrar la pantalla.")}${Kit.timer(45, "Iniciar")}
+          body: `${terms}${Kit.timer(45, "Iniciar")}
             ${Kit.helper("Cuando estén listos, pasen a decidir. El celu va de mano en mano.")}<div>${Kit.btn("Pasar a decidir", "decide")}</div>`
         };
       }
@@ -103,7 +117,7 @@
         return {
           title: s.players[seat], tag: "Decisión secreta", progress, private: seat,
           body: Kit.form("pick", `${Kit.callout("Tu dupla", group.filter(x => x !== seat).map(x => s.players[x]).join(" y ") + " · " + group.filter(x => x !== seat).map(x => rate(s, x)).join(" / "))}
-            ${Kit.choices("c", "Tu decisión", [{ value: 0, label: "Cooperar", hint: last ? "+8 si cooperan todos" : "+4 si cooperan todos" }, { value: 1, label: "Traicionar", hint: last ? "+14 si el otro coopera" : "+7 si el otro coopera" }])}
+            ${terms}${Kit.choices("c", "Tu decisión", [{ value: 0, label: "Cooperar", hint: "+" + all * k + " si cooperan todos" }, { value: 1, label: "Traicionar", hint: "+" + betrayal * k + " si sos el único que traiciona" }])}
             ${canInsure ? Kit.checks("ins", "Seguro (una vez por partida)", [{ value: 1, label: "Activar mi seguro", hint: "Anula lo que perdés si te traicionan" }]) : Kit.helper("Ya usaste tu seguro.")}`, "Confirmar")
         };
       }
@@ -131,7 +145,7 @@
           const last = s.round === ROUNDS - 1;
           s.result = s.groups.map(group => {
             const picks = group.map(seat => s.picks[seat]);
-            const delta = payoff(picks, last);
+            const delta = payoff(picks, last, s.deal);
             const saved = [];
             group.forEach((seat, i) => {
               if (delta[i] < 0 && picks[i] === 0 && picks.includes(1) && s.useIns[seat]) {

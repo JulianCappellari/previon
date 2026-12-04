@@ -46,10 +46,10 @@
         ...match(["Clásico de Celtic", "Clásico de Al Ahly", "Clásico de Peñarol"], ["Clásico uruguayo", "Old Firm", "Derbi de El Cairo"], [1, 2, 0])
       ], "Celtic–Rangers (Old Firm), Al Ahly–Zamalek (El Cairo) y Peñarol–Nacional (clásico uruguayo).", "https://inside.fifa.com/tournaments/mens/clubworldcup/qatar2020/news/al-ahly-and-zamalek-face-final-of-the-century", { pairs: 3 }),
       t("La otra mitad del clásico", "Marcá el rival de cada cruce nombrado.", [
-        part("Boca Juniors · Superclásico", ["Racing", "River Plate", "San Lorenzo"], 1),
-        part("Real Madrid · El Clásico", ["Sevilla", "Atlético de Madrid", "Barcelona"], 2),
-        part("Internazionale · Derby della Madonnina", ["Milan", "Juventus", "Roma"], 0)
-      ], "Son River Plate, Barcelona y Milan."),
+        part("Boca Juniors · Superclásico", ["Racing", "River Plate", "San Lorenzo", "Independiente", "Vélez", "Huracán", "Estudiantes", "Rosario Central"], 1),
+        part("Real Madrid · El Clásico", ["Sevilla", "Atlético de Madrid", "Barcelona", "Valencia", "Athletic Club", "Real Sociedad", "Real Betis", "Espanyol"], 2),
+        part("Internazionale · Derby della Madonnina", ["Milan", "Juventus", "Roma", "Lazio", "Torino", "Genoa", "Atalanta", "Fiorentina"], 0)
+      ], "Son River Plate, Barcelona y Milan.", "https://inside.fifa.com/tournaments/mens/clubworldcup/uae2018/news/historic-libertadores-superclasico-river-boca", { links: ["https://www.laliga.com/partidazos", "https://www.legaseriea.it/serie-a/news/milan-inter-derby-milano"] }),
       t("La etiqueta del estadio", "Elegí el nombre del cruce.", [
         part("Celtic–Rangers", ["Clásico uruguayo", "Old Firm", "Superclásico"], 1),
         part("Nacional–Peñarol", ["Old Firm", "Clásico uruguayo", "Superclásico"], 1),
@@ -185,18 +185,127 @@
     return card.order ? count * (count - 1) / 2 : count + Number(Boolean(card.probes));
   }
 
-  function answerScore(card, value, probe) {
+  function variedCard(source, s) {
+    const random = Kit.rng(s);
+    const card = Kit.footballWiden ? Kit.footballWiden(source, random) : source;
+    const permutation = options => Kit.shuffle(options.map((_, i) => i), random);
+    const fixed = card.order && permutation(card.parts[0].options);
+    return {
+      ...card,
+      parts: card.parts.map(part => {
+        const order = fixed || permutation(part.options);
+        return { ...part, options: order.map(i => part.options[i]), correct: order.indexOf(part.correct) };
+      }),
+      ...(card.probes ? { probes: Kit.shuffle(card.probes, random) } : {})
+    };
+  }
+
+  function grade(card, value, probe) {
     const given = card.parts.map((_, i) => value["p" + i]);
+    const hits = card.parts.map(({ correct }, i) => correct === given[i]);
+    const focus = card.focus;
     if (card.order) {
       if (new Set(given).size !== given.length) return null;
       const ranks = new Map(card.parts.map(({ correct }, i) => [correct, i]));
-      return given.reduce((sum, item, i) => sum + given.slice(i + 1).filter(next => ranks.get(item) < ranks.get(next)).length, 0);
+      const raw = given.reduce((sum, item, i) => sum + given.slice(i + 1).filter(next => ranks.get(item) < ranks.get(next)).length, 0);
+      const focusLoss = focus?.kind === "order" && !hits.slice(focus.position, focus.position + 3).every(Boolean)
+        ? Math.min(2, raw) : 0;
+      return { hits, raw, points: raw - focusLoss, focusLoss, linkedLoss: 0, missedPairs: maximum(card) - raw };
     }
-    return card.parts.reduce((sum, { correct }, i) => {
-      const linked = card.pairs && i >= card.pairs ? i - card.pairs : i;
-      return sum + Number(correct === given[i] && card.parts[linked].correct === given[linked]);
-    }, 0) +
-      Number(Boolean(card.probes?.[probe]?.useful));
+    const credited = hits.map((hit, i) => hit && (!card.pairs || i < card.pairs || hits[i - card.pairs]));
+    const useful = Boolean(card.probes?.[probe]?.useful);
+    const raw = credited.filter(Boolean).length + Number(useful);
+    let focusLoss = 0;
+    if (focus?.kind === "probe" && !useful) focusLoss = raw;
+    if (focus?.kind === "pair" && focus.links.some(i => !hits[i])) focusLoss = focus.links.filter(i => credited[i]).length;
+    return { hits, raw, points: raw - focusLoss, focusLoss, useful,
+      linkedLoss: hits.filter((hit, i) => hit && !credited[i]).length };
+  }
+
+  const answerScore = (card, value, probe) => grade(card, value, probe)?.raw ?? null;
+  const focusedScore = (card, value, probe) => grade(card, value, probe)?.points ?? null;
+
+  function focusCard(card, s) {
+    const ids = card.parts.map((_, i) => i);
+    if (card.order) {
+      const position = Kit.take(s, "ventanas-de-orden-" + ids.length, ids.slice(0, -2));
+      return { ...card, focus: { kind: "order", position } };
+    }
+    if (card.probes) return { ...card, focus: { kind: "probe" } };
+    if (card.pairs) {
+      const index = Kit.take(s, "pruebas-enlazadas-" + card.pairs, ids.slice(0, card.pairs));
+      return { ...card, focus: { kind: "pair", links: [index, index + card.pairs] } };
+    }
+    if (ids.length < 2) return card;
+    const pairs = ids.flatMap(i => ids.slice(i + 1).map(j => [i, j]));
+    const links = Kit.take(s, "respuestas-enlazadas-" + ids.length, pairs);
+    return { ...card, focus: { kind: "pair", links } };
+  }
+
+  function focusText(card) {
+    const focus = card.focus;
+    if (!focus) return "";
+    if (focus.kind === "order") return "Tramo decisivo · Si los puestos " + (focus.position + 1) + " a " + (focus.position + 3) + " no están en su posición exacta, perdés hasta dos puntos.";
+    if (focus.kind === "probe") return "La regla puntúa si acertás qué prueba la distingue y también cuál era la regla.";
+    return "Bloque decisivo · Las respuestas " + focus.links.map(i => i + 1).join(", ") + " puntúan juntas. Para cobrarlas, acertá todo el bloque.";
+  }
+
+  function addToReview(s, report) {
+    const review = s.review ||= {
+      count: 0, hits: report.hits.map(() => 0), useful: 0, raw: 0, linkedLoss: 0, focusLoss: 0, missedPairs: 0
+    };
+    review.count++;
+    report.hits.forEach((hit, i) => { review.hits[i] += Number(hit); });
+    review.useful += Number(Boolean(report.useful));
+    review.raw += report.raw;
+    review.linkedLoss += report.linkedLoss;
+    review.focusLoss += report.focusLoss;
+    review.missedPairs += report.missedPairs || 0;
+  }
+
+  function reviewResults(card, review, size) {
+    if (review?.count !== size) return "";
+    const { hits, linkedLoss, focusLoss, missedPairs } = review;
+    const hardest = hits.indexOf(Math.min(...hits));
+    const part = card.parts[hardest];
+    const missed = card.probes ? size - review.useful : 0;
+    const result = [];
+    if (hits[hardest] < size) result.push(part.label + " · " + hits[hardest] + " de " + size +
+      (card.order ? " acertaron la posición exacta. " : " acertaron esta parte. ") + "La respuesta era " + part.options[part.correct] + ".");
+    if (missed) result.push(missed + " de " + size + " eligieron una prueba que dejaba abiertas las dos hipótesis.");
+    if (missedPairs) result.push(missedPairs + " pares quedaron fuera de orden relativo en total.");
+    if (linkedLoss) result.push(linkedLoss + " puntos quedaron sin cobrar por fallar la respuesta de la que dependían.");
+    if (focusLoss) {
+      const rule = card.focus?.kind === "order" ? "el tramo decisivo" :
+        card.focus?.kind === "probe" ? "la prueba decisiva" : "el bloque decisivo";
+      result.push("La mesa perdió " + (focusLoss === 1 ? "1 punto" : focusLoss + " puntos") + " en " + rule + ".");
+    }
+    if (!result.length) result.push("La mesa acertó todas las partes de esta tarjeta.");
+    return "<details><summary>Qué costó en la mesa</summary>" + Kit.list(result) + "</details>";
+  }
+
+  const skillByConcept = {
+    orden: card => card.order,
+    pruebas: card => card.probes,
+    vinculos: card => card.pairs,
+    tablas: card => card.table
+  };
+  const conceptKey = (area, name) => "futbol/" + area + "/" + name;
+
+  function teachFromRound(s, card, review) {
+    if (review.count !== s.players.length) return;
+    const max = maximum(card) * review.count;
+    for (const [concept, fits] of Object.entries(skillByConcept)) {
+      if (!fits(card)) continue;
+      if (concept === "pruebas") {
+        Kit.recordSkill(s, conceptKey(card.area, concept), review.useful, review.count);
+      } else if (concept === "vinculos") {
+        const correctLinks = review.hits.slice(card.pairs).reduce((sum, hits) => sum + hits, 0);
+        Kit.recordSkill(s, conceptKey(card.area, concept), correctLinks - review.linkedLoss, (card.parts.length - card.pairs) * review.count);
+      } else {
+        Kit.recordSkill(s, conceptKey(card.area, concept), review.raw, max);
+      }
+    }
   }
 
   function diagram(card) {
@@ -219,26 +328,39 @@
     return "";
   }
 
+  function openCard(s) {
+    s.card = s.deck[s.round];
+    if (s.adaptive && s.card.focus?.kind === "pair" && s.card.parts.length >= 4 &&
+        Kit.skillTier(s, "futbol/" + s.card.area) === 3) {
+      const missing = s.card.parts.flatMap((_, i) => s.card.focus.links.includes(i) ? [] : [i]);
+      const extra = Kit.take(s, "tercera-prueba-" + s.card.area, missing);
+      s.card = { ...s.card, focus: { ...s.card.focus, links: [...s.card.focus.links, extra].sort((a, b) => a - b) } };
+    }
+    const channel = s.id === "copa-saber-futbol" ? "area-" + s.card.area : "tarjetas";
+    Kit.showDraw(s, channel, s.id === "copa-saber-futbol" ? s.round % 2 : s.round);
+    Object.assign(s, { cursor: 0, probes: {}, roundScores: [], review: null, phase: "brief" });
+  }
+
   function screen(s, info) {
     const { card, round, deck } = s;
     const progress = { cur: round + 1, total: deck.length, label: "Tarjeta" };
     const art = diagram(card);
-    const intro = Kit.callout(card.title, card.intro) + art;
+    const focus = focusText(card);
+    const intro = Kit.callout(card.title, card.intro) + art + (focus ? Kit.helper(focus) : "");
     if (s.phase === "brief") return {
-      title: card.title, progress, body: Kit.helper(card.intro) + art, buttons: ["Empezar respuestas"],
+      title: card.title, progress, body: Kit.helper(card.intro) + art + (focus ? Kit.helper(focus) : ""), buttons: ["Empezar respuestas"],
       choose() { s.phase = "answer"; }
     };
     if (s.phase === "result") return {
       title: "La solución", progress,
-      body: Kit.callout(card.title, card.explanation) + Kit.source(card.url) + Kit.scoreList(s.players, s.roundScores),
+      body: Kit.callout(card.title, card.explanation) + Kit.source(card.url) +
+        (card.links || []).filter(url => url !== card.url).map(url => Kit.source(url, "Otra fuente")).join("") +
+        reviewResults(card, s.review, s.players.length) +
+        Kit.scoreList(s.players, s.roundScores),
       buttons: [round + 1 === deck.length ? "Resultado final" : "Siguiente tarjeta"],
       choose() {
         if (++s.round === deck.length) { s.done = true; return; }
-        s.card = deck[s.round];
-        s.cursor = 0;
-        s.probes = {};
-        s.roundScores = [];
-        s.phase = "brief";
+        openCard(s);
       }
     };
     const seat = (round + s.cursor) % s.players.length;
@@ -251,13 +373,19 @@
     return {
       private: seat, tag: info.tag || "Respuesta privada", progress,
       body: intro + (card.probes ? Kit.callout(card.probes[probe].label, card.probes[probe].result) : ""),
-      fields: card.parts.map(({ label, options }, i) => Kit.pickField("p" + i, label, options, card.parts.length >= 3)),
+      fields: card.parts.map(({ label, options }, i) => Kit.pickField("p" + i, (card.focus?.links ? (i + 1) + ". " : "") + label, options, card.parts.length >= 4 || options.length >= 6)),
       accept(value) {
-        const score = answerScore(card, value, probe);
-        if (score === null) return "Usá cada ficha una sola vez.";
+        const report = grade(card, value, probe);
+        if (!report) return "Usá cada ficha una sola vez.";
+        const score = report.points;
+        addToReview(s, report);
         s.roundScores[seat] = score;
         s.byArea[card.area][seat] += score;
         if (++s.cursor === s.players.length) {
+          if (s.adaptive) {
+            Kit.recordSkill(s, "futbol/" + card.area, s.roundScores.reduce((sum, value) => sum + value, 0), maximum(card) * s.players.length);
+            teachFromRound(s, card, s.review);
+          }
           s.scores = info.cup ? s.byArea[0].map((_, person) => Math.round(s.byArea.reduce((sum, totals, area) =>
             sum + (s.maxima[area] ? 20 * totals[person] / s.maxima[area] : 0), 0) * 100) / 100) :
             s.scores.map((points, person) => points + s.roundScores[person]);
@@ -273,43 +401,72 @@
   }
 
   function quiz(info, getDeck) {
-    const game = Kit.flow({
+    return Kit.flow({
       ...info, category: "Fútbol", color: "#bde8a6", glyph: "⚽", min: 2, max: 12,
       rules: info.rules || [
         "La mesa recibe la misma tarjeta. Pasá el celu y cerrá tu respuesta en privado.",
-        "Cada acierto suma un punto. En una tarjeta de orden, suma cada pareja correctamente ordenada.",
+        "Cada acierto suma un punto. El bloque decisivo exige acertar las dos respuestas. Para ordenar, suman las parejas en orden y el tramo indicado requiere sus posiciones exactas.",
         "Al responder todos, se revela la solución, la explicación y la fuente cuando corresponde."
       ],
       start(s) {
-        s.deck = getDeck(s);
+        s.adaptive = true;
+        s.deck = getDeck(s).map(card => focusCard(variedCard(card, s), s));
         s.maxima = [0, 0, 0, 0, 0];
         s.byArea = Array.from({ length: 5 }, () => s.players.map(() => 0));
         s.deck.forEach(card => { s.maxima[card.area] += maximum(card); });
-        Object.assign(s, { card: s.deck[0], round: 0, cursor: 0, probes: {}, roundScores: [], phase: "brief" });
+        s.round = 0;
+        openCard(s);
       },
       screen: s => screen(s, info)
     });
-    Kit.register(game);
   }
 
   Kit.footballAreas = ["Clubes y rivalidades", "Selecciones y trayectorias", "Torneos y reglamento", "Lectura de cancha", "Lectura de datos"];
   Kit.footballCards = banks.flatMap(bank => bank.cards.map(card => ({ ...card, area: bank.area })));
   Kit.footballMaximum = maximum;
+  Kit.footballDiagram = diagram;
   Kit.footballScore = answerScore;
-  for (const bank of banks) quiz(bank, s => Kit.shuffle(bank.cards.map(card => ({ ...card, area: bank.area })), Kit.rng(s)).slice(0, 3));
-  quiz({
+  Kit.footballFocusedScore = focusedScore;
+  Kit.footballGrade = grade;
+  const assembled = new Map();
+  function bankCards(bank) {
+    if (!assembled.has(bank.id)) {
+      const extra = [...(Kit.footballExpansion?.(bank.id) || []), ...(Kit.footballGraphCards?.(bank.id) || []),
+        ...(Kit.footballInferences?.(bank.id) || [])];
+      assembled.set(bank.id, [...bank.cards, ...extra].map(card => ({ ...card, area: bank.area })));
+    }
+    return assembled.get(bank.id);
+  }
+  const levelOf = card => card.level ?? (card.probes || card.order || card.parts.length >= 5 ? 3 :
+    card.parts.length <= 2 && !card.pairs ? 1 : 2);
+  function adaptiveDeck(s, channel, cards, area, count) {
+    const tier = Kit.skillTier(s, "futbol/" + area);
+    const needsPractice = Object.entries(skillByConcept).filter(([name]) =>
+      Kit.skillTier(s, conceptKey(area, name)) === 1).map(([, fits]) => fits);
+    return Kit.planDraw(s, channel, cards, count, card => card.title, card =>
+      -3 * Math.abs(levelOf(card) - tier) + Number(needsPractice.some(fits => fits(card))));
+  }
+  Kit.footballPool = () => banks.flatMap(bankCards);
+  Kit.variedFootballCard = variedCard;
+  for (const bank of banks) Kit.register(quiz(bank, s => adaptiveDeck(s, "tarjetas", bankCards(bank), bank.area, 3)));
+  Kit.footballRouteEdition = quiz({
+    id: "conexiones-plantel", title: "Rutas y desvíos", tag: "Trayectoria privada"
+  }, s => adaptiveDeck(s, "tarjetas", Kit.footballInferences("conexiones-plantel").filter(card => card.routeEvidence)
+    .map(card => ({ ...card, area: 1 })), 1, 3));
+  Kit.register(quiz({
     id: "copa-saber-futbol", title: "Copa del Saber", cup: true, time: "15–25 min",
     summary: "Dos desafíos por área, con la misma importancia para clubes, selecciones, reglas, táctica y datos.",
     rules: [
       "Todos resuelven dos tarjetas de cada una de las cinco áreas del fútbol.",
       "Cada área vale hasta 20 puntos según la proporción de aciertos. El máximo total es 100.",
+      "El nivel de cada área se calibra con el rendimiento de la mesa. El bloque indicado puede exigir dos o tres respuestas correctas.",
       "Cada copa terminada se suma al Carnet de Hincha, que conserva un promedio por área en este navegador."
     ],
     final: s => Kit.footballAreas.map((area, index) =>
       Kit.helper(area + " · " + s.players.map((player, seat) =>
         player + " " + (20 * s.byArea[index][seat] / s.maxima[index]).toFixed(1) + "/20").join(" · "))).join("")
   }, s => {
-    const r = Kit.rng(s);
-    return Array.from({ length: 5 }, (_, area) => Kit.sample(Kit.footballCards.filter(card => card.area === area), 2, r)).flat();
-  });
+    const cards = Kit.footballPool();
+    return Array.from({ length: 5 }, (_, area) => adaptiveDeck(s, "area-" + area, cards.filter(card => card.area === area), area, 2)).flat();
+  }));
 })();

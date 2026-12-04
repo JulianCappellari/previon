@@ -97,7 +97,12 @@
     { text: "Tener al menos 2 que hayan jugado en Boca.", ok: r => count(r, p => p.clubs.includes("Boca")) >= 2 },
     { text: "Tener al menos 2 que hayan jugado en River.", ok: r => count(r, p => p.clubs.includes("River")) >= 2 },
     { text: "No tener a nadie con valoración mayor a 90.", ok: r => count(r, p => p.rating > 90) === 0 },
-    { text: "Tener al menos 2 que hayan jugado en el PSG.", ok: r => count(r, p => p.clubs.includes("PSG")) >= 2 }
+    { text: "Tener al menos 2 que hayan jugado en el PSG.", ok: r => count(r, p => p.clubs.includes("PSG")) >= 2 },
+    { text: "Tener al menos 3 nacionalidades diferentes y gastar hasta $80M.", ok: (r, spent) => new Set(r.map(item => P[item.id].nat)).size >= 3 && spent <= 80 },
+    { text: "Tener un campeón del mundo en defensa y otro en el mediocampo.", ok: r => ["DEF", "MED"].every(pos => count(r, p => p.pos === pos && p.tags.includes("wc")) > 0) },
+    { text: "Completá cinco puestos y juntá al menos 20 puntos de química.", ok: r => r.length === 5 && chemistry(r).total >= 20 },
+    { text: "Comprá al menos un futbolista que pasó por Boca y otro que pasó por River, con un gasto de hasta $75M.", ok: (r, spent) => ["Boca", "River"].every(club => count(r, p => p.clubs.includes(club)) >= 1) && spent <= 75 },
+    { text: "Tener tres nacionalidades y guardar al menos $30M del presupuesto original.", ok: (r, spent) => new Set(r.map(item => P[item.id].nat)).size >= 3 && spent <= 70 }
   ];
 
   const count = (roster, test) => roster.filter(item => item && test(P[item.id])).length;
@@ -199,7 +204,7 @@
       s.scores = players.map(() => 100);
       s.roster = players.map(() => POS.map(() => null));
       s.comodin = players.map(() => true);
-      s.mandates = Kit.sample(MANDATES.map((_, i) => i), n, r);
+      s.mandates = Kit.drawIndexes(s, "mandatos", MANDATES, n);
       const byPos = POS.map(pos => Kit.shuffle(P.map((p, i) => i).filter(i => P[i].pos === pos), r));
       s.lots = [];
       for (let k = 0; k < n + 1; k++) POS.forEach((_, pi) => { if (byPos[pi][k] !== undefined) s.lots.push(byPos[pi][k]); });

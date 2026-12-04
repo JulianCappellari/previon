@@ -49,6 +49,7 @@
   ];
 
   function startRound(s) {
+    s.signal = Kit.take(s, "lecturas-del-oraculo", ["exactitud", "cantidad", "pares", "completa"]);
     s.phase = "talk";
     s.cursor = 0;
     s.props = [];
@@ -98,7 +99,7 @@
     summary: "Ordenen los 6 eslabones que llevan de un martes tranquilo a un final delirante. Algunos tienen agenda oculta.",
     rules: [
       "Se muestra un inicio y un desenlace absurdo. Entre ambos hay 6 eslabones causales. Se reparten cartas con hechos (algunas reales, otras distractores) y cada persona recibe una agenda oculta: que el primer eslabón apunte a cierto personaje.",
-      "Cada ronda se debate oralmente (sin mostrar pantallas) y cada persona propone en privado una carta para una ranura de la línea de tiempo. Si dos proponen la misma ranura, la mesa elige. Después el Oráculo informa cuántas cartas reales hay, cuántas están en su lugar y el color de cada enlace.",
+      "Debatan y propongan cartas en privado. Si dos proponen la misma ranura, la mesa elige. Según la ronda, el Oráculo revela posición, cantidad de cartas reales, enlaces correctos o un informe completo.",
       "Cada carta propia en su lugar exacto: +50. Resolver todo antes de la ronda 5: +100 para todos y +40 por ronda sobrante. Agenda cumplida: +180, y +70 más si tu distractor aguantó como primer eslabón hasta la ronda 4."
     ],
     fmt: value => value + " pts",
@@ -107,7 +108,7 @@
       const s = Kit.base(this, players, opts, seed);
       const r = Kit.rng(s);
       const n = players.length;
-      s.caseIdx = Kit.int(r, CASES.length);
+      s.caseIdx = Kit.drawIndexes(s, "causas", CASES, 1)[0];
       const c = CASES[s.caseIdx];
       s.cards = [...c.chain.map((x, i) => ({ text: x[0], factor: x[1], real: i })), ...c.decoys.map(x => ({ text: x[0], factor: x[1], real: -1 }))];
       const ids = Kit.shuffle(s.cards.map((_, i) => i), r);
@@ -167,9 +168,14 @@
         };
       }
       const d = s.diag;
+      const signal = s.signal || "completa";
+      const line = signal === "exactitud" ? d.exact + " cartas en su posición exacta." :
+        signal === "cantidad" ? d.realCount + " cartas reales en el tablero." :
+          signal === "pares" ? d.links.filter(link => link === "VERDE").length + " enlaces correctos." :
+            d.realCount + " cartas reales en el tablero, " + d.exact + " en su posición exacta.";
       return {
         title: s.solved ? "¡Caso resuelto!" : "Simulación del Oráculo", tag: "Ronda " + (s.round + 1), progress,
-        body: `${boardHtml}${Kit.helper(d.realCount + " cartas reales en el tablero, " + d.exact + " en su posición exacta.")}<ul class="panel-lines">${d.links.map((l, i) => `<li>Enlace ${i + 1} → ${i + 2}: ${l}</li>`).join("")}</ul>
+        body: `${boardHtml}${Kit.helper(line)}${signal === "completa" ? Kit.list(d.links.map((link, i) => "Enlace " + (i + 1) + " → " + (i + 2) + " · " + link)) : ""}
           <div>${Kit.btn(s.solved || s.round + 1 === ROUNDS ? "Ver resultado final" : "Siguiente ronda", "next")}</div>`
       };
     },

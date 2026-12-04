@@ -9,7 +9,31 @@
     "Una estatua con un paraguas abierto y un cartel que dice «vuelvo en 5 minutos».", "Una abuela ganando una carrera de cochecitos de supermercado.",
     "Un cartel de «Se alquila» colgado de una nube.", "Un ascensor lleno de globos que llega al piso 13 con una sola persona dormida.",
     "Una pizzería con una cola de palomas esperando turno.", "Un señor cruzando la calle con un sillón atado a la espalda.",
-    "Una plaza donde todos los bancos amanecieron dados vuelta.", "Un nene entregándole un diploma a un loro frente a un auditorio lleno."
+    "Una plaza donde todos los bancos amanecieron dados vuelta.", "Un nene entregándole un diploma a un loro frente a un auditorio lleno.",
+    "Un semáforo en rojo que lleva toda la tarde esperando a que alguien cruce.",
+    "Una hilera de patos siguiendo a un cartero en bicicleta.",
+    "Un señor leyendo el diario en el techo de un auto estacionado.",
+    "Un conjunto de chicos haciendo cola para saludar a un espantapájaros.",
+    "Una moto con sidecar llevando un piano por la avenida.",
+    "Un colectivo que se detiene para que suba un caballo con pasaje.",
+    "Un mozo sirviendo café a una estatua en la puerta de un bar.",
+    "Una escalera de bomberos apoyada contra la luna, en un dibujo callejero.",
+    "Una maestra dando clase a un grupo de gansos en la vereda.",
+    "Un cartel luminoso que dice «cerrado por vacaciones» frente a un banco lleno de gente.",
+    "Un grupo de vecinos regando una plaza con baldes en plena lluvia.",
+    "Un tren que sale de la estación con un solo pasajero y una orquesta.",
+    "Una abuela despegando en un monopatín eléctrico frente a la comisaría.",
+    "Un taxi con un acuario en el asiento de atrás y un pez al volante.",
+    "Un partido de fútbol en una terraza donde la pelota es una sandía.",
+    "Un perro firmando autógrafos en la puerta de una librería.",
+    "Un edificio entero decorado con medias colgadas de todas las ventanas.",
+    "Un camión de mudanza llevando una casa completa por la ruta.",
+    "Una bicicleta fija conectada a una radio que solo suena cuando alguien pedalea.",
+    "Un cajero automático que entrega flores en lugar de billetes.",
+    "Un puente de madera cerrado por una reunión de caracoles.",
+    "Una peluquería para dinosaurios inflables en un shopping.",
+    "Un ascensor que sube solo hasta el piso donde hay una fiesta de disfraces.",
+    "Un grupo de turistas fotografiando un charco con forma de mapa."
   ];
   const STYLES = [
     { name: "Diario amarillista", tip: "Catástrofe, MAYÚSCULAS y exageración." }, { name: "Revista de chimentos", tip: "Rumores, «fuentes cercanas» y escándalo." },
@@ -24,7 +48,7 @@
 
   function startRound(s) {
     const r = Kit.rng(s);
-    s.scene = Kit.pick(SCENES, r);
+    s.scene = Kit.take(s, "escenas", SCENES);
     s.styles = Kit.sample(STYLES.map((_, i) => i), s.players.length, r);
     s.heads = s.players.map(() => "");
     s.order = Kit.shuffle(s.players.map((_, i) => i), r);

@@ -3,12 +3,17 @@
 /* Refugio: el grupo sobrevive seis noches con raciones limitadas. Cada noche dos exploradores informan, pero hay un saboteador. */
 (() => {
   const NIGHTS = 6;
+  const defaultNight = [4, -2, 0, .25];
+  const nightPlan = s => s.terrain || defaultNight;
 
   function startNight(s) {
     const r = Kit.rng(s), n = s.players.length;
+    s.terrain = Kit.scenario(s, "terreno-v2", [[4, 5, 6, 7], [-2, -3, -4, -5], [0, 1, 2], [.15, .25, .35, .45]]);
     s.safe = Kit.int(r, 2);
-    s.fog = r() < 0.3;
-    s.scouts = [(s.night * 2) % n, (s.night * 2 + 1) % n];
+    s.fog = r() < .35;
+    s.spotters = Kit.take(s, "distribucion-sondeos", [1, 2, 3]);
+    const first = (s.night * 2) % n;
+    s.scouts = [first, (first + s.spotters) % n];
     s.reports = []; s.cursor = 0; s.phase = "scout";
     s.votes = [];
   }
@@ -17,10 +22,11 @@
     const r = Kit.rng(s), n = s.players.length;
     const c = [0, 0];
     s.votes.forEach(v => { c[v]++; });
-    s.route = c[0] >= c[1] ? 0 : 1;
+    s.route = c[0] === c[1] ? Kit.int(r, 2) : Number(c[1] > c[0]);
     s.goodRoute = s.route === s.safe;
-    s.rations += s.goodRoute ? 4 : -2;
-    s.rations -= Math.ceil(n / 2);
+    const [gain, loss, extra] = nightPlan(s);
+    s.rations += s.goodRoute ? gain : loss;
+    s.rations -= Math.ceil(n / 2) + extra;
     s.phase = "result";
   }
 
@@ -31,7 +37,7 @@
     rules: [
       "Hay un Refugio con raciones. Cada noche se consumen la mitad de las personas (redondeado hacia arriba). Sobreviven si después de 6 noches las raciones no bajaron de 0. En secreto, una persona es el saboteador.",
       "Cada noche hay dos rutas, una segura y una peligrosa. Dos exploradores (rotan) ven en privado cuál es la segura y la informan en voz alta. Si hay niebla, el informe de un explorador honesto puede estar equivocado. Después todos votan en secreto una ruta.",
-      "La ruta segura suma 4 raciones y la peligrosa resta 2. Al final votan quién era el saboteador: si el refugio sobrevivió ganan los honestos (3), y si además lo descubrieron suman 3 más; si cayó, gana el saboteador (5)."
+      "Cada noche se anuncia el costo y el premio de cada tipo de ruta. Al final votan quién era el saboteador: si sobreviven, los honestos ganan 3 y suman otros 3 si lo descubren. Si cae el refugio, el saboteador gana 5."
     ],
     fmt: v => v + " pts",
 
@@ -47,7 +53,9 @@
 
     view(s) {
       const n = s.players.length, progress = { cur: Math.min(s.night + 1, NIGHTS), total: NIGHTS, label: "Noche" };
-      const state = Kit.helper("Raciones: " + s.rations + " · Consumo por noche: " + Math.ceil(n / 2));
+      const [gain, loss, extra] = nightPlan(s);
+      const state = Kit.helper("Raciones: " + s.rations + " · Consumo de hoy: " + (Math.ceil(n / 2) + extra) +
+        " · Ruta segura +" + gain + " · Peligrosa " + loss);
       if (s.phase === "role") {
         const seat = s.cursor;
         return { title: s.players[seat], tag: "Tu rol", private: seat, body: `${Kit.callout(seat === s.saboteur ? "Sos el saboteador" : "Sos del refugio", seat === s.saboteur ? "Querés que el refugio se quede sin raciones. Como explorador, informá la ruta equivocada." : "Querés que el refugio sobreviva y descubrir al saboteador.")}<div>${Kit.btn("Entendido", "ack")}</div>` };
@@ -58,7 +66,7 @@
         const shown = lie ? 1 - s.safe : (s.fog && s.noise && s.noise[s.cursor] ? 1 - s.safe : s.safe);
         return {
           title: s.players[seat], tag: "Explorador de la noche " + (s.night + 1), progress, private: seat,
-          body: `${s.fog ? Kit.helper("Hay niebla: lo que ves puede estar equivocado.") : ""}${Kit.callout("Lo que ves", "La ruta " + (shown === 0 ? "A" : "B") + " parece la segura.")}${lie ? Kit.helper("Sabés la verdad: la segura es la " + (s.safe === 0 ? "A" : "B") + ".") : ""}<div>${Kit.btn("Entendido", "ack")}</div>`
+          body: `${s.fog ? Kit.helper("Niebla. Probabilidad de error por informe honesto · " + Math.round(nightPlan(s)[3] * 100) + " %.") : ""}${Kit.callout("Lo que ves", "La ruta " + (shown === 0 ? "A" : "B") + " parece la segura.")}${lie ? Kit.helper("Sabés la verdad: la segura es la " + (s.safe === 0 ? "A" : "B") + ".") : ""}<div>${Kit.btn("Entendido", "ack")}</div>`
         };
       }
       if (s.phase === "talk") {
@@ -77,7 +85,7 @@
 
     act(s, name, v) {
       const n = s.players.length;
-      if (s.phase === "role" && name === "ack") { s.cursor++; if (s.cursor >= n) { s.phase = "scout"; s.cursor = 0; s.noise = [Kit.rng(s)() < 0.25, Kit.rng(s)() < 0.25]; } return ""; }
+      if (s.phase === "role" && name === "ack") { s.cursor++; if (s.cursor >= n) { s.phase = "scout"; s.cursor = 0; s.noise = [0, 1].map(() => Kit.rng(s)() < nightPlan(s)[3]); } return ""; }
       if (s.phase === "scout" && name === "ack") { s.cursor++; if (s.cursor >= 2) s.phase = "talk"; return ""; }
       if (s.phase === "talk" && name === "ack") { s.phase = "vote"; s.cursor = 0; return ""; }
       if (s.phase === "vote" && name === "vote") {
@@ -91,7 +99,7 @@
         if (s.rations < 0) { s.fell = true; s.phase = "accuse"; s.cursor = 0; s.acc = []; return ""; }
         s.night++;
         if (s.night >= NIGHTS) { s.phase = "accuse"; s.cursor = 0; s.acc = []; return ""; }
-        startNight(s); s.noise = [Kit.rng(s)() < 0.25, Kit.rng(s)() < 0.25];
+        startNight(s); s.noise = [0, 1].map(() => Kit.rng(s)() < nightPlan(s)[3]);
         return "";
       }
       if (s.phase === "accuse" && name === "accuse") {

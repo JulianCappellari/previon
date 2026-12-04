@@ -2,10 +2,11 @@
 
 /* Contrabando: historia colectiva con palabras secretas. Acusás por «¡Contrabando!» o votás «¡Eso no va!». */
 (() => {
-  const PREMISES = ["Un asado familiar donde aparece el ex de la tía", "La primera cita más rara del mundo", "Un viaje en colectivo que nunca termina", "El casamiento donde se corta la luz", "Una mudanza que sale mal"];
+  const PREMISES = ["Un asado familiar donde aparece el ex de la tía", "La primera cita más rara del mundo", "Un viaje en colectivo que nunca termina", "El casamiento donde se corta la luz", "Una mudanza que sale mal", "Una entrevista de trabajo en la que el jefe es el ex", "Un viaje de egresados que sale al revés", "Una fiesta sorpresa que alguien arruina sin querer", "Una cena en lo de los suegros con una heladera vacía", "Un trámite que requiere un sello que no existe", "Un cumpleaños donde nadie trajo la torta", "Una final del barrio con árbitro invitado", "Una mudanza donde aparece un objeto del pasado", "Un casamiento con dos novias llamadas igual", "Un consorcio que vota pintar el edificio de violeta", "Una excursión escolar con el micro equivocado", "Un vecino que cree que vive en otro departamento", "Una tarde de lluvia en un shopping cerrado", "Un cajero que solo entrega monedas", "Un aeropuerto donde se perdieron todas las valijas"];
   const WORDS = [
     ["hipoteca", 1], ["submarino", 1], ["paraguas", 1], ["ascensor", 1], ["fernet", 1], ["metegol", 1],
-    ["ornitorrinco", 2], ["Bielsa", 2], ["criptomoneda", 2], ["telegrama", 2], ["paleontólogo", 2], ["hipopótamo", 2]
+    ["ornitorrinco", 2], ["Bielsa", 2], ["criptomoneda", 2], ["telegrama", 2], ["paleontólogo", 2], ["hipopótamo", 2],
+    ["escalera", 1], ["valija", 1], ["colectivo", 1], ["heladera", 1], ["tostadora", 1], ["almohada", 1], ["ventilador", 1], ["bufanda", 1], ["picaporte", 1], ["calefón", 1], ["farol", 1], ["destornillador", 1], ["armadillo", 2], ["Riquelme", 2], ["blockchain", 2], ["telescopio", 2], ["arqueólogo", 2], ["paracaidista", 2], ["Messi", 2], ["saxofón", 2], ["pingüino", 2], ["hipocondríaco", 2], ["Mundial 86", 2], ["cartógrafo", 2]
   ];
   const LAPS = 3;
 
@@ -25,8 +26,8 @@
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
       const r = Kit.rng(s);
-      s.premise = Kit.pick(PREMISES, r);
-      const deck = Kit.shuffle([...Array(WORDS.length).keys()], r);
+      s.premise = Kit.take(s, "premisas", PREMISES);
+      const deck = Kit.drawIndexes(s, "palabras", WORDS, players.length * 2);
       s.words = players.map((_, i) => [deck[i * 2 % deck.length], deck[(i * 2 + 1) % deck.length]].map((w, k) => (i * 2 + k >= deck.length ? deck[(i * 2 + k) % deck.length] : w)));
       s.seized = players.map(() => [false, false]);
       s.turn = 0; s.total = players.length * LAPS; s.blockNext = players.map(() => false);

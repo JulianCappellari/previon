@@ -7,12 +7,37 @@
     "Alguien se llevó el último fernet de la heladera del club. Ellos aseguran que estuvieron mirando una película.",
     "Desapareció el gnomo del jardín del vecino. Los sospechosos juran que pasaron la tarde en una pizzería.",
     "Se esfumó la bandera del club de la terraza. Dicen que estaban en una reunión de consorcio.",
-    "Alguien dibujó un bigote en la estatua de la plaza. Los dos dicen que estaban jugando al truco."
+    "Alguien dibujó un bigote en la estatua de la plaza. Los dos dicen que estaban jugando al truco.",
+    "En el festejo sobraron diez cajas vacías y faltó el regalo. Los dos dicen que salieron un rato a buscar hielo.",
+    "El premio del torneo apareció en el lugar de la copa de un cumple. Los dos sostienen que ayudaban a acomodar sillas.",
+    "Se intercambiaron las etiquetas de dos tortas. Los dos dicen que esperaban su pedido en la vereda.",
+    "El proyector mostró las fotos de un viaje en lugar de la película. Los dos aseguran que estaban haciendo fila para comprar pochoclo.",
+    "Una valija idéntica quedó en el hall del club. Los dos dicen que acompañaban a un amigo a buscar la suya.",
+    "Apareció pintada de verde la puerta del kiosco del barrio. Los dos juran que estaban en un casamiento.",
+    "Faltó una torta entera en el cumpleaños de la abuela. Los dos dicen que estaban buscando velitas.",
+    "Alguien cambió todas las fotos de la pared del club por selfies. Los dos aseguran que estaban en una clase de cerámica.",
+    "Desapareció la pelota firmada que se exhibía en el buffet. Los dos dicen que habían ido a comprar empanadas.",
+    "El timbre del edificio sonó toda la noche. Los dos sostienen que estaban en un cine, viendo una película larga.",
+    "Se llevaron las sillas de la plaza durante la feria. Los dos cuentan que ayudaban a un amigo con la mudanza.",
+    "Alguien le puso un sombrero al busto del fundador. Los dos dicen que estaban en un karaoke.",
+    "Desaparecieron las llaves de la sede la noche antes de la asamblea. Los dos afirman que cenaban en lo de un familiar.",
+    "El cartel de «Prohibido pisar el pasto» amaneció del otro lado de la reja. Los dos dicen que estaban en una clínica por una torcedura.",
+    "Se vaciaron las bolsas de hielo del evento benéfico. Los dos aseguran que repartían volantes en la esquina.",
+    "Alguien reemplazó la música del casamiento por cumbia sin que nadie lo notara. Los dos dicen que estaban sacándose fotos en el jardín.",
+    "Faltó el trofeo del campeonato de truco. Los dos dicen que estaban acomodando mesas en el salón de al lado.",
+    "La cartelera de anuncios amaneció con mensajes escritos al revés. Los dos dicen que estaban viendo un partido en un bar.",
+    "Se esfumó la guitarra del rincón de música del club. Los dos juran que estaban en una charla de vecinos.",
+    "Alguien cortó la luz de la fiesta justo cuando salía la torta. Los dos dicen que estaban en la terraza mirando las estrellas.",
+    "Apareció un disfraz de pingüino en la oficina del presidente del consorcio. Los dos dicen que estaban en un bingo."
   ];
   const QS = [
     "¿Qué música sonaba cuando llegaron?", "¿Quién pagó la última ronda?", "¿De qué color era el mantel (o la mesa)?", "¿Alguien lloró o gritó?",
     "¿Qué comieron primero?", "¿Cómo volvieron?", "¿Quién llegó último?", "¿Qué clima hacía?", "¿Cuánta gente había, más o menos?",
-    "¿Qué pasó a la medianoche?", "¿Había alguna mascota?", "¿Quién contó el chiste más malo?", "¿Qué había en la tele?", "¿Qué se rompió o se cayó?"
+    "¿Qué pasó a la medianoche?", "¿Había alguna mascota?", "¿Quién contó el chiste más malo?", "¿Qué había en la tele?", "¿Qué se rompió o se cayó?",
+    "¿Qué estaba haciendo tu compañero justo antes de que alguien los interrumpiera?", "¿Qué objeto dejaron en un lugar y después movieron?",
+    "¿En qué orden pasaron las dos cosas más inesperadas?", "¿Qué habrían visto desde el lugar donde estaba tu compañero?",
+    "¿Quién propuso cambiar el plan y qué estaba haciendo la otra persona?", "¿Qué detalle de la llegada se puede corroborar con otra persona?",
+    "¿Qué fue lo primero que hicieron al reencontrarse?", "¿Qué indicio usarías para saber cuánto tiempo estuvieron ahí?"
   ];
   const ROUNDS = 3, NQ = 5;
 
@@ -21,8 +46,9 @@
     const n = s.players.length;
     s.a = s.round % n; s.b = (s.a + 1 + Kit.int(r, n - 1)) % n;
     if (s.b === s.a) s.b = (s.a + 1) % n;
-    s.crime = Kit.int(r, CRIMES.length);
-    s.qs = Kit.sample([...Array(QS.length).keys()], NQ, r);
+    s.crime = Kit.drawIndexes(s, "casos", CRIMES, 1)[0];
+    s.qs = [...Kit.drawIndexes(s, "interrogatorio", QS, NQ - 2, Array.from({ length: 14 }, (_, i) => i)),
+      ...Kit.drawIndexes(s, "coherencia", QS, 2, QS.flatMap((_, i) => i >= 14 ? [i] : []))];
     s.ansA = []; s.ansB = []; s.choice = {};
     s.phase = "prep";
   }

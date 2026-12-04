@@ -111,9 +111,12 @@
     return out.join("");
   }
 
-  function makeBomb(r, engineers) {
+  function makeBomb(s, r, engineers) {
+    const letters = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i));
+    const digits = Array.from({ length: 10 }, (_, i) => String(i));
+    const serial = Kit.scenario(s, "serie-del-tablero", [letters, letters, digits, digits, digits, letters]).join("");
     const bomb = {
-      serial: String.fromCharCode(65 + Kit.int(r, 26)) + String.fromCharCode(65 + Kit.int(r, 26)) + Kit.int(r, 10) + "-" + Kit.int(r, 10) + Kit.int(r, 10) + String.fromCharCode(65 + Kit.int(r, 26)),
+      serial: serial.slice(0, 3) + "-" + serial.slice(3),
       batteries: 1 + Kit.int(r, 4), lit: INDS.filter(() => r() < 0.5), solved: [false, false, false, false, false]
     };
     bomb.lastDigit = Number(bomb.serial.replace(/\D/g, "").slice(-1));
@@ -171,8 +174,9 @@
 
   function mistake(s, message) {
     s.errors++;
-    s.flash = message + " Errores: " + s.errors + " de 3.";
-    if (s.errors >= 3) lose(s, "Tres errores: la bomba explotó.");
+    const allowance = s.allowance ?? 3;
+    s.flash = message + " Errores: " + s.errors + " de " + allowance + ".";
+    if (s.errors >= allowance) lose(s, "Se agotó el margen de errores.");
   }
 
   function checkWin(s) {
@@ -217,7 +221,7 @@
     summary: "Una persona ve la bomba y el resto tiene páginas del manual. Hablen rápido o vuelan todos.",
     rules: [
       "Una persona es el Técnico y mira la bomba. Las demás son ingenieras: cada una tiene páginas distintas del manual y el celu muestra una sola pestaña por vez. Hay que hablar, dictar datos y pasarse el aparato.",
-      "La bomba tiene 5 módulos (cables, símbolos, perilla, botón y código) y 5 minutos. Las reglas se cruzan: casi siempre una página manda a otra que tiene otra persona. Tres errores y explota.",
+      "Hay cinco acertijos en el tablero. Las páginas del manual se cruzan. Antes de arrancar se anuncia el límite de errores.",
       "Si desactivan todo, el equipo suma 500 puntos + 2 por segundo sobrante − 50 por error. Ganan o pierden todos juntos."
     ],
     options: [{ name: "time", legend: "Dificultad", default: 300, choices: [{ value: 300, label: "5 minutos" }, { value: 180, label: "Experto · 3 minutos" }] }],
@@ -228,8 +232,10 @@
       const r = Kit.rng(s);
       s.tech = Kit.int(r, players.length);
       s.errors = 0;
-      s.total = opts.time === 180 ? 180 : 300;
-      s.bomb = makeBomb(r, Kit.others(players.length, s.tech));
+      const [allowance, adjustment] = Kit.scenario(s, "protocolo-de-partida", [[2, 3], [0, 15, 30, 45]]);
+      s.allowance = allowance;
+      s.total = (opts.time === 180 ? 180 : 300) - adjustment;
+      s.bomb = makeBomb(s, r, Kit.others(players.length, s.tech));
       s.phase = "brief";
       s.tab = "bomba";
       s.until = 0;
@@ -244,7 +250,7 @@
         const engineers = Kit.others(n, s.tech);
         return {
           title: "Técnico: " + s.players[s.tech], tag: "Briefing",
-          body: `${Kit.callout("Protocolo", "Primero dicten los datos globales: número de serie, baterías e indicadores. Después ataquen módulo por módulo.")}
+          body: `${Kit.callout("Protocolo", s.total + " segundos. La partida termina al llegar a " + (s.allowance ?? 3) + " errores. Dicten los datos globales y consulten las páginas del tablero.")}
             <ul class="panel-lines">${engineers.map(e => `<li>${Kit.esc(s.players[e])}: ${s.bomb.pages.filter(p => p.owner === e).length} páginas del manual (${s.bomb.pages.filter(p => p.owner === e).map(p => p.id).join(", ")})</li>`).join("")}</ul>
             ${Kit.helper("El reloj arranca al tocar el botón. Solo el Técnico debe mirar la pestaña Bomba; cada ingeniera, solo la suya.")}<div>${Kit.btn("¡Arrancar la cuenta!", "start")}</div>`
         };
@@ -254,7 +260,7 @@
         .concat(Kit.others(n, s.tech).map(e => Kit.btn("Manual · " + s.players[e], "tab", e, s.tab === String(e) ? "dark" : "outline")));
       const content = s.tab === "bomba" ? bombTab(s) : manualTab(s, Number(s.tab));
       return {
-        title: s.tab === "bomba" ? "Panel de la bomba" : "Manual de " + s.players[Number(s.tab)], tag: "Módulos desactivados " + s.bomb.solved.filter(Boolean).length + " de 5 · errores " + s.errors + " de 3", wide: true,
+        title: s.tab === "bomba" ? "Panel de la bomba" : "Manual de " + s.players[Number(s.tab)], tag: "Módulos desactivados " + s.bomb.solved.filter(Boolean).length + " de 5 · errores " + s.errors + " de " + (s.allowance ?? 3), wide: true,
         body: `<p class="big-number"><span data-until="${s.until}" data-expire="boom">${Math.floor(Math.max(0, left) / 60000)}:${String(Math.ceil(Math.max(0, left) / 1000) % 60).padStart(2, "0")}</span></p>
           ${s.flash ? Kit.alert(s.flash) : ""}<div class="dialog-actions">${tabs.join("")}</div>${content}`
       };

@@ -27,6 +27,10 @@
       case "gt": return code[rule.i] > code[rule.j];
       case "sum": return code[rule.i] + code[rule.j] === rule.v;
       case "gv": return code[rule.i] > rule.v;
+      case "difference": return Math.abs(code[rule.i] - code[rule.j]) === rule.v;
+      case "rest": return (code[rule.i] + 2 * code[rule.j]) % 5 === rule.v;
+      case "outside": return code[rule.i] < code[rule.j] && code[rule.j] < code[rule.k];
+      case "exact": return code[rule.i] === rule.v;
       default: return true;
     }
   }
@@ -37,11 +41,15 @@
     par: "El dígito de la posición " + (rule.i + 1) + " es " + (rule.even ? "par" : "impar") + ".",
     gt: "El dígito de la posición " + (rule.i + 1) + " es mayor que el de la posición " + (rule.j + 1) + ".",
     sum: "Los dígitos de las posiciones " + (rule.i + 1) + " y " + (rule.j + 1) + " suman " + rule.v + ".",
-    gv: "El dígito de la posición " + (rule.i + 1) + " es mayor que " + rule.v + "."
+    gv: "El dígito de la posición " + (rule.i + 1) + " es mayor que " + rule.v + ".",
+    difference: "La distancia entre los dígitos de las posiciones " + (rule.i + 1) + " y " + (rule.j + 1) + " es " + rule.v + ".",
+    rest: "La posición " + (rule.i + 1) + " más el doble de la posición " + (rule.j + 1) + " deja resto " + rule.v + " al dividir la suma por 5.",
+    outside: "Los dígitos en las posiciones " + [rule.i + 1, rule.j + 1, rule.k + 1].join(" → ") + " están de menor a mayor.",
+    exact: "El dígito de la posición " + (rule.i + 1) + " es " + rule.v + "."
   })[rule.t];
 
   function makeRule(code, r) {
-    const kind = Kit.int(r, 6);
+    const kind = Kit.int(r, 9);
     const i = Kit.int(r, CODE_LEN);
     let j = Kit.int(r, CODE_LEN - 1);
     if (j >= i) j++;
@@ -50,6 +58,13 @@
     if (kind === 2) return { t: "par", i, even: code[i] % 2 === 0 };
     if (kind === 3) return code[i] > code[j] ? { t: "gt", i, j } : { t: "gt", i: j, j: i };
     if (kind === 4) return { t: "sum", i: Math.min(i, j), j: Math.max(i, j), v: code[i] + code[j] };
+    if (kind === 6) return { t: "difference", i: Math.min(i, j), j: Math.max(i, j), v: Math.abs(code[i] - code[j]) };
+    if (kind === 7) return { t: "rest", i, j, v: (code[i] + 2 * code[j]) % 5 };
+    if (kind === 8) {
+      const k = Kit.pick(code.flatMap((_, index) => index === i || index === j ? [] : [index]), r);
+      const [left, mid, right] = [i, j, k].sort((x, y) => code[x] - code[y]);
+      return { t: "outside", i: left, j: mid, k: right };
+    }
     if (code[i] === 0) return { t: "par", i, even: true };
     return { t: "gv", i, v: Math.max(0, code[i] - 1 - Kit.int(r, Math.min(3, code[i]))) };
   }
@@ -73,6 +88,14 @@
       seen.add(textOf(best));
       rules.push(best);
       cand = cand.filter(c => holds(best, c));
+    }
+    if (cand.length > 1) {
+      code.forEach((v, i) => {
+        if (cand.length > 1 && cand.some(item => item[i] !== v)) {
+          rules.push({ t: "exact", i, v });
+          cand = cand.filter(item => item[i] === v);
+        }
+      });
     }
     return rules;
   }
@@ -162,7 +185,7 @@
       const s = Kit.base(this, players, opts, seed);
       const r = Kit.rng(s);
       const n = players.length;
-      s.code = Kit.shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], r).slice(0, CODE_LEN);
+      s.code = Kit.codeFromSeries(s, CODE_LEN);
       const rules = Kit.shuffle(makeRules(s.code, n, r), r);
       s.rules = players.map(() => []);
       rules.forEach((rule, index) => s.rules[index % n].push(textOf(rule)));

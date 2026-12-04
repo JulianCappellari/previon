@@ -2,8 +2,9 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { CATALOG, BANK } = require("../data");
+const { CATALOG, BANK, CODE_CLUE_RULES } = require("../data");
 const engine = require("../engine");
+const Kit = require("../kit");
 
 const names = ["Ana", "Bruno", "Cami", "Dani", "Eva", "Fran", "Gabi", "Hugo"];
 
@@ -37,15 +38,17 @@ test("todos los códigos tienen una solución y la tercera pista reduce las posi
   const pool = Array.from({ length: 1000 }, (_, index) => String(index).padStart(3, "0"))
     .filter(code => new Set(code).size === 3);
 
-  for (const { answer, kind } of BANK.codigo) {
+  for (const { answer, kind, rules } of BANK.codigo) {
     const [a, b, c] = [...answer].map(Number);
-    const constraints = {
+    const constraints = rules ? rules.map(name => (...code) =>
+      CODE_CLUE_RULES[name].value(a, b, c) === CODE_CLUE_RULES[name].value(...code)) : {
       offset: [(x, y, z) => a + b + c === x + y + z, (x, y) => b - a === y - x, (_, y, z) => c - b === z - y],
       product: [(x, y, z) => a + b + c === x + y + z, (x, _, z) => a * c === x * z, (x, _, z) => (a < c) === (x < z)],
+      weighted: [(x, y, z) => 2 * a + b + 2 * c === 2 * x + y + 2 * z, (x, y, z) => a + b + c === x + y + z, (x, _, z) => a - c === x - z],
       pairs: [(x, y) => a + b === x + y, (_, y, z) => b + c === y + z, (x, _, z) => a + c === x + z]
     }[kind];
     const candidates = pool.filter(code => constraints.slice(0, 2).every(rule => rule(...[...code].map(Number))));
-    assert.ok(candidates.length >= 2, answer);
+    assert.ok(candidates.length >= (rules ? 3 : 2), answer);
     assert.deepEqual(candidates.filter(code => constraints[2](...[...code].map(Number))), [answer]);
   }
 });
@@ -124,6 +127,16 @@ test("Efecto Dominó reparte el protagonismo y evita el voto propio", () => {
     engine.nextRound(game);
   }
   assert.deepEqual(roles, names.map(() => 3));
+});
+
+test("Minuto 90 conserva sus condiciones y aplica el premio de la fecha tras recargar", () => {
+  const config = CATALOG.find(game => game.id === "futbol");
+  const game = JSON.parse(JSON.stringify(engine.create(config, names.slice(0, 3), 5, BANK, Math.random, { kit: Kit, seed: 827 })));
+  assert.equal(new Set(game.penalties.map(profile => JSON.stringify(profile))).size, 5);
+  assert.equal(game.penalties.length, 5);
+  const profile = engine.penaltyProfile(game);
+  const { detail } = submitRound(game, (_, seat) => ({ shot: seat === 1 ? 0 : 2, save: 0, boost: seat === 0 ? "shot" : "none" }));
+  assert.deepEqual(detail.map(row => row.reward), [profile.goals[2] * 2, profile.save, profile.goals[2]]);
 });
 
 test("Doble Lectura controla longitud, tildes y el premio al autor", () => {

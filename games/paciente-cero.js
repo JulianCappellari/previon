@@ -3,6 +3,9 @@
 /* Paciente Cero: contagio con traidores que se propaga con los brindis reales de la noche. */
 (() => {
   const ROUNDS = 3, RATE = 0.5, FALSE_NEG = 0.2;
+  const scenarioRates = [0.35, 0.45, 0.55, 0.65].flatMap(rate => [0.1, 0.15, 0.2, 0.25].map(error => [rate, error]));
+  const roundRates = s => s.rates?.[s.round] || [RATE, FALSE_NEG];
+  const canCheck = s => s.tests[s.cursor] && (!s.windows || s.windows.includes(s.round));
 
   Kit.register({
     id: "paciente-cero", title: "Paciente Cero", category: "Experimental", color: "#d9f5e3", glyph: "🦠",
@@ -10,15 +13,16 @@
     summary: "Un contagio se propaga con los brindis reales de la noche. Se deduce quién es el Paciente Cero a partir del registro público.",
     rules: [
       "Un jugador al azar es el Paciente Cero y lo sabe. Durante la noche la gente brinda de verdad (con lo que tenga en el vaso, agua incluida: el alcohol es opcional). Cada tanto la mesa registra en el celu qué pares brindaron.",
-      "Cada brindis entre una persona infectada y una sana contagia con 50 % de probabilidad. Cada tanda hay un momento en que cada persona mira su estado en privado (si está infectada pasa al equipo infectado) y puede usar su único test sobre otra persona: el resultado es privado y tiene 20 % de falsos negativos.",
-      "El registro de brindis es público, pero nunca quién está infectado. Después de 3 tandas, todos votan quién fue el Paciente Cero. Si lo encuentran (mayoría) ganan los sanos; si no, o si los infectados superan los dos tercios, ganan los infectados. El equipo perdedor «toma» (castigo configurable)."
+      "Cada tanda anuncia las probabilidades ficticias del juego. Cada persona mira su estado en privado y puede gastar un único test en una de las dos tandas habilitadas.",
+      "El registro es público y los estados son privados. Después de tres tandas voten quién fue el Paciente Cero. Ganan los sanos si lo identifican por mayoría y los infectados no superan los dos tercios."
     ],
     fmt: v => v + " pts",
 
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
-      const r = Kit.rng(s);
-      s.p0 = Kit.int(r, players.length);
+      s.p0 = Kit.take(s, "roles-iniciales-" + players.length, Kit.seats(s));
+      s.rates = Kit.draw(s, "condiciones", scenarioRates, ROUNDS);
+      s.windows = Kit.take(s, "ventanas-de-consulta", [[0, 1], [0, 2], [1, 2]]);
       s.inf = players.map((_, i) => i === s.p0);
       s.log = []; s.tests = players.map(() => true); s.testLog = [];
       s.round = 0; s.phase = "log"; s.cursor = 0;
@@ -27,18 +31,21 @@
 
     view(s) {
       const n = s.players.length, progress = { cur: Math.min(s.round + 1, ROUNDS), total: ROUNDS, label: "Tanda" };
+      const [rate, error] = roundRates(s);
       const sel = (name, label) => `<label class="field">${Kit.esc(label)}<select name="${name}">${s.players.map((p, i) => `<option value="${i}">${Kit.esc(p)}</option>`).join("")}</select></label>`;
       const logHtml = s.log.length ? `<ol>${s.log.map(l => `<li>${Kit.esc(l)}</li>`).join("")}</ol>` : Kit.helper("Todavía no hay brindis registrados.");
       if (s.phase === "log") {
-        return { title: "Registro de brindis", tag: "Tanda " + (s.round + 1), progress, body: `<h2>Registro público</h2>${logHtml}${Kit.helper("Registren cada brindis real. Cuando termine la tanda, cierren el registro.")}${Kit.form("toast", sel("a", "Brindó…") + sel("b", "…con"), "Registrar brindis", Kit.btn("Cerrar tanda", "close", "", "outline"))}` };
+        return { title: "Registro de brindis", tag: "Tanda " + (s.round + 1), progress, body: `<h2>Registro público</h2>${logHtml}${Kit.helper("En el juego, un contacto transmite con " + Math.round(rate * 100) + " % de probabilidad y el test tiene " + Math.round(error * 100) + " % de falsos negativos.")}${Kit.form("toast", sel("a", "Brindó…") + sel("b", "…con"), "Registrar brindis", Kit.btn("Cerrar tanda", "close", "", "outline"))}` };
       }
       if (s.phase === "check") {
         const seat = s.cursor;
-        return { title: s.players[seat], tag: "Tu estado", progress, private: seat, body: `${Kit.callout("Estado", s.inf[seat] ? "Estás INFECTADO." : "Estás sano.")}${s.tests[seat] ? Kit.form("test", `<label class="field">Usar tu test sobre<select name="t"><option value="-1">No usar ahora</option>${s.players.map((p, i) => i !== seat ? `<option value="${i}">${Kit.esc(p)}</option>` : "").join("")}</select></label>`, "Confirmar") : `<div>${Kit.btn("Entendido", "ack")}</div>`}` };
+        return { title: s.players[seat], tag: "Tu estado", progress, private: seat, body: `${Kit.callout("Estado", s.inf[seat] ? "Estás INFECTADO." : "Estás sano.")}
+          ${s.windows ? Kit.helper("Tandas para usar tu único test · " + s.windows.map(i => i + 1).join(" y ") + ".") : ""}
+          ${canCheck(s) ? Kit.form("test", `<label class="field">Usar tu test sobre<select name="t"><option value="-1">No usar ahora</option>${s.players.map((p, i) => i !== seat ? `<option value="${i}">${Kit.esc(p)}</option>` : "").join("")}</select></label>`, "Confirmar") : `<div>${Kit.btn("Entendido", "ack")}</div>`}` };
       }
       if (s.phase === "testres") {
         const seat = s.cursor;
-        return { title: s.players[seat], tag: "Resultado del test", progress, private: seat, body: `${Kit.callout("Test sobre " + s.players[s.tgt], s.testResult ? "POSITIVO" : "NEGATIVO")}${Kit.helper("El test tiene un 20 % de falsos negativos.")}<div>${Kit.btn("Entendido", "ack")}</div>` };
+        return { title: s.players[seat], tag: "Resultado del test", progress, private: seat, body: `${Kit.callout("Test sobre " + s.players[s.tgt], s.testResult ? "POSITIVO" : "NEGATIVO")}${Kit.helper("En esta tanda, el test tiene " + Math.round(error * 100) + " % de falsos negativos.")}<div>${Kit.btn("Entendido", "ack")}</div>` };
       }
       const seat = s.cursor;
       return { title: s.players[seat], tag: "¿Quién fue el Paciente Cero?", private: seat, body: `<h2>Registro público</h2>${logHtml}${Kit.form("vote", Kit.choices("p", "Tu voto", s.players.map((p, i) => ({ value: i, label: p })).filter(o => o.value !== seat), undefined, false), "Votar")}` };
@@ -50,7 +57,7 @@
         const a = Number(v.a), b = Number(v.b);
         if (!(a >= 0 && a < n && b >= 0 && b < n) || a === b) return "Elegí dos personas distintas.";
         s.log.push("Tanda " + (s.round + 1) + ": " + s.players[a] + " brindó con " + s.players[b]);
-        if (s.inf[a] !== s.inf[b] && Kit.rng(s)() < RATE) { s.inf[s.inf[a] ? b : a] = true; }
+        if (s.inf[a] !== s.inf[b] && Kit.rng(s)() < roundRates(s)[0]) { s.inf[s.inf[a] ? b : a] = true; }
         s.step++;
         return "";
       }
@@ -64,11 +71,12 @@
       };
       if (s.phase === "check" && (name === "ack" || name === "test")) {
         if (name === "test") {
+          if (!canCheck(s)) return "El test no está disponible.";
           const t = Number(v.t);
           if (t === -1) { next(); return ""; }
           if (!(t >= 0 && t < n) || t === s.cursor) return "Elegí a alguien más.";
           s.tests[s.cursor] = false; s.tgt = t;
-          s.testResult = s.inf[t] && Kit.rng(s)() >= FALSE_NEG;
+          s.testResult = s.inf[t] && Kit.rng(s)() >= roundRates(s)[1];
           s.step++;
           s.phase = "testres";
           return "";
@@ -99,7 +107,7 @@
     auto(s, r) {
       const n = s.players.length;
       if (s.phase === "log") { if (r() < 0.5 && s.log.length < 12) { const a = Kit.int(r, n); return ["toast", { a: String(a), b: String((a + 1 + Kit.int(r, n - 1)) % n) }]; } return ["close", ""]; }
-      if (s.phase === "check") return s.tests[s.cursor] && r() < 0.5 ? ["test", { t: String(Kit.pick(Kit.others(n, s.cursor), r)) }] : s.tests[s.cursor] ? ["test", { t: "-1" }] : ["ack", ""];
+      if (s.phase === "check") return canCheck(s) ? ["test", { t: r() < 0.5 ? String(Kit.pick(Kit.others(n, s.cursor), r)) : "-1" }] : ["ack", ""];
       if (s.phase === "testres") return ["ack", ""];
       return ["vote", { p: String(Kit.pick(Kit.others(n, s.cursor), r)) }];
     }

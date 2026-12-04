@@ -9,7 +9,9 @@
   const womens = "https://www.fifa.com/es/tournaments/womens/womensworldcup/articles/copa-mundial-femenina-de-la-fifa-campeonas";
 
   function startCards(s, cards, cap = cards.length) {
-    s.deck = shuffle(cards, rng(s)).slice(0, cap);
+    s.drawChannel = "version-" + (s.opts.edition || 0);
+    s.deck = Kit.planDraw(s, s.drawChannel, cards, cap, card => card.club || card.groups || card);
+    Kit.showDraw(s, s.drawChannel, 0);
     s.round = 0; s.cursor = 0; s.phase = "intro"; s.answers = []; s.gains = [];
   }
   function cardTurn(s, { title, intro, reveal, fields, score, auto, result, settle }) {
@@ -23,6 +25,7 @@
       buttons: [s.round + 1 === s.deck.length ? "Resultado final" : "Siguiente tarjeta"],
       choose() {
         if (++s.round === s.deck.length) { s.done = true; return; }
+        Kit.showDraw(s, s.drawChannel, s.round);
         s.cursor = 0; s.phase = "intro"; s.answers = []; s.gains = [];
       }
     };
@@ -65,7 +68,14 @@
       ["País del club"]]
   ];
   add("un-caso-alcanza", "abierto", "Respuesta abierta", {
-    start: s => startCards(s, counterexamples),
+    start(s) {
+      const derived = (Kit.footballInferences?.("un-caso-alcanza") || []).map(card => {
+        const [person, nation] = card.parts.map(part => part.options[part.correct]);
+        return [card.title, card.intro.replace("ninguna de estas personas", "nadie del banco de trayectorias"),
+          [[person, [norm(person)], [norm(nation)]]], card.explanation, card.url, ["Selección como prueba"]];
+      });
+      startCards(s, [...counterexamples, ...derived], 3);
+    },
     screen(s) {
       const [title, detail, accepted, fact, link, proof] = s.deck[s.round];
       return cardTurn(s, {
@@ -96,22 +106,33 @@
     [["Manchester United", "Liverpool", "Aston Villa", "Marsella"], ["Borussia Dortmund", "Juventus", "Porto", "Atlético de Madrid"],
       ["Botafogo", "Flamengo", "River Plate", "Boca Juniors"], ["Al Hilal", "Wydad", "Seattle Sounders", "Al Ain"]]
   ];
+  const mixedGrids = gridRules.map((_, i) => {
+    const [first, second] = grids.map(board => board[i]);
+    const pairsOf = group => group.flatMap((name, k) => group.slice(k + 1).map(other => [name, other]));
+    return pairsOf(first).flatMap(a => pairsOf(second).map(b => [...a, ...b])).filter(group => new Set(group).size === 4);
+  });
   add("conexiones-plantel", "grilla", "Grilla de 16", {
     start(s) {
-      startCards(s, grids.map(groups => ({
-        groups, items: shuffle(groups.flatMap((group, index) => group.map(name => ({ group: index, name }))), rng(s))
-      })));
+      const boards = Array.from({ length: 2 }, () => {
+        const groups = Kit.scenario(s, "combinaciones-de-grilla", mixedGrids);
+        return { groups, items: shuffle(groups.flatMap((group, index) => group.map(name => ({ group: index, name }))), rng(s)) };
+      });
+      startCards(s, boards, 2);
+      s.requiredRows = Kit.draw(s, "vinculos-decisivos", [0, 1, 2, 3], 2);
     },
     screen(s) {
       const { items, groups } = s.deck[s.round];
+      const essential = s.requiredRows?.[s.round];
       return cardTurn(s, {
-        title: "Cuatro grupos de cuatro", intro: helper("Asigná cada club a un vínculo, con exactamente cuatro por vínculo. Algunos clubes caben en dos grupos."),
+        title: "Cuatro grupos de cuatro", intro: helper("Asigná cuatro clubes por vínculo. Algunos caben en dos." +
+          (essential === undefined ? "" : " Vínculo decisivo · " + gridRules[essential] + ". Si falla, el resto vale como máximo un punto por grupo.")),
         fields: items.map(({ name }, i) => pickField("club" + i, name, gridRules, true)),
         reveal: () => list(groups.map((group, i) => gridRules[i] + " · " + group.join(", "))) + source(champions, "Campeones de UEFA") + source(clubs2025, "Participantes de FIFA"),
         score(values) {
           const picked = Object.values(values);
           if (gridRules.some((_, group) => picked.filter(i => i === group).length !== 4)) return "Cada vínculo tiene que quedar con exactamente cuatro clubes.";
-          return gridRules.reduce((sum, _, group) => sum + (items.every((item, i) => item.group !== group || picked[i] === group) ? 2 : 0), 0);
+          const correct = gridRules.map((_, group) => items.every((item, i) => item.group !== group || picked[i] === group));
+          return correct.filter(Boolean).length * (essential === undefined || correct[essential] ? 2 : 1);
         },
         auto: () => ["form", Object.fromEntries(items.map(({ group }, i) => ["club" + i, group]))]
       });
@@ -131,15 +152,17 @@
     return Math.round(12742 * Math.asin(Math.sqrt(Math.min(1, path))));
   }
   add("mapa-futbolero", "ciudades", "Ciudades y distancia", {
-    start: s => startCards(s, places.map(([club, options, link]) => ({
-      club, actual: options[0], options: shuffle(options, rng(s)), link
-    }))),
+    start(s) {
+      startCards(s, places.map(([club, options, link]) => ({ club, actual: options[0], options: shuffle(options, rng(s)), link })));
+      s.radii = Kit.draw(s, "radios-del-mapa", [[40, 140, 500], [60, 180, 800], [80, 220, 900], [100, 260, 1000], [50, 160, 650]], s.deck.length);
+    },
     screen(s) {
       const { club, options, actual, link } = s.deck[s.round];
-      const points = km => km <= 100 ? 3 : km <= 300 ? 2 : km <= 1000 ? 1 : 0;
+      const [first, second, third] = s.radii?.[s.round] || [100, 300, 1000];
+      const points = km => km <= first ? 3 : km <= second ? 2 : km <= third ? 1 : 0;
       return cardTurn(s, {
         title: "¿Dónde juega " + club + "?",
-        intro: helper("Marcá la ciudad. La distancia en línea recta entre centros da 3 puntos hasta 100 km, 2 hasta 300 km y 1 hasta 1.000 km."),
+        intro: helper("Marcá la ciudad. La distancia en línea recta entre centros da 3 puntos hasta " + first + " km, 2 hasta " + second + " km y 1 hasta " + third + " km."),
         fields: [pickField("city", "Elegí una ciudad", options.map(([city]) => city))],
         reveal: () => callout("Ciudad del club", actual[0]) + list(options.map(city => city[0] + " · " + distance(actual, city) + " km")) + source(link),
         score: ({ city }) => points(distance(actual, options[city])),
@@ -154,12 +177,17 @@
     ["Clubes ingleses que ganaron la Champions o Copa de Europa hasta 2023/24", ["Liverpool", "Manchester United", "Chelsea", "Nottingham Forest", "Aston Villa", "Manchester City"], champions]
   ];
   add("mano-a-mano-futbol", "paralelo", "Toda la mesa en paralelo", {
-    start: s => startCards(s, parallel),
+    start(s) {
+      startCards(s, parallel);
+      s.vetoes = s.deck.map(([challenge, bank]) => Kit.draw(s, "nombres-quemados-" + challenge, bank, 2));
+    },
     screen(s) {
-      const [challenge, bank, url] = s.deck[s.round];
+      const [challenge, known, url] = s.deck[s.round];
+      const burned = s.vetoes?.[s.round] || [];
+      const bank = known.filter(name => !burned.includes(name));
       const aliases = { "man united": "manchester united", "man city": "manchester city", "man utd": "manchester united", eeuu: "estados unidos", usa: "estados unidos" };
       return cardTurn(s, {
-        title: challenge, intro: helper("Escriban 45 segundos a la vez en papel o en sus dispositivos. Después carguen sus listas por turno.") + Kit.timer(45),
+        title: challenge, intro: helper("Escriban a la vez y después carguen sus listas." + (burned.length ? " Fuera del juego · " + burned.join(", ") + "." : "")) + Kit.timer(40),
         fields: [textField("entries", "Separá nombres con comas", 260)],
         reveal: () => list(bank) + source(url),
         score(values) {
@@ -176,4 +204,5 @@
       });
     }
   });
+  Kit.variant("conexiones-plantel", "rutas-desvios", "Rutas y desvíos", Kit.footballRouteEdition);
 })();

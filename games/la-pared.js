@@ -2,7 +2,30 @@
 
 /* La Pared: cadena de compañeros de equipo con mentiras y desafíos. Sin base de datos: el grupo decide (con 30 s para googlear) si un vínculo es real. */
 (() => {
-  const STARTERS = ["Juan Román Riquelme", "Lionel Messi", "Diego Maradona", "Gabriel Batistuta", "Javier Zanetti", "Carlos Tevez", "Ángel Di María", "Pablo Aimar"];
+  const STARTERS = [...new Set(["Juan Román Riquelme", "Lionel Messi", "Diego Maradona", "Gabriel Batistuta", "Javier Zanetti", "Carlos Tevez", "Ángel Di María", "Pablo Aimar",
+    "Xavi", "Andrés Iniesta", "Ronaldinho", "Neymar", "Luis Suárez", "Leandro Paredes", "Iker Casillas", "Cristiano Ronaldo", "Gianluigi Buffon", "Javier Mascherano",
+    "Roberto Baggio", "Paolo Maldini", "Francesco Totti", "Alessandro Del Piero", "Andrea Pirlo", "Thierry Henry",
+    "Zinedine Zidane", "Kylian Mbappé", "Karim Benzema", "Antoine Griezmann", "Franck Ribéry", "Eric Cantona",
+    "Michel Platini", "Johan Cruyff", "Dennis Bergkamp", "Robin van Persie", "Arjen Robben", "Franz Beckenbauer",
+    "Lothar Matthäus", "Miroslav Klose", "Thomas Müller", "Manuel Neuer", "Toni Kroos", "Mesut Özil",
+    "Xavi", "Carles Puyol", "Sergio Ramos", "Sergio Busquets", "Gerard Piqué", "Fernando Torres",
+    "David Villa", "Raúl", "Luis Figo", "Cristiano Ronaldo", "Rui Costa", "Pepe",
+    "Luka Modrić", "Ivan Rakitić", "Mario Mandžukić", "Zlatan Ibrahimović", "Henrik Larsson", "Didier Drogba",
+    "Samuel Eto'o", "Yaya Touré", "Sadio Mané", "Mohamed Salah", "Riyad Mahrez", "Son Heung-min",
+    "Hidetoshi Nakata", "Park Ji-sung", "Kaká", "Ronaldo Nazário", "Rivaldo", "Roberto Carlos",
+    "Cafu", "Romário", "Bebeto", "Dani Alves", "Marcelo", "Thiago Silva",
+    "Casemiro", "Philippe Coutinho", "Robinho", "Pelé", "Sócrates", "Zico",
+    "Alfredo Di Stéfano", "Ferenc Puskás", "Eusébio", "Lev Yashin", "Bobby Charlton", "George Best",
+    "David Beckham", "Steven Gerrard", "Frank Lampard", "John Terry", "Wayne Rooney", "Paul Scholes",
+    "Ryan Giggs", "Gary Lineker", "Harry Kane", "Gareth Bale", "Eden Hazard", "Kevin De Bruyne",
+    "Romelu Lukaku", "Vincent Kompany", "Luis Suárez", "Edinson Cavani", "Diego Forlán", "Diego Godín",
+    "Radamel Falcao", "James Rodríguez", "Carlos Valderrama", "Alexis Sánchez", "Arturo Vidal", "Iván Zamorano",
+    "Sergio Agüero", "Hernán Crespo", "Claudio Caniggia", "Mario Kempes", "Daniel Passarella", "Juan Sebastián Verón",
+    "Walter Samuel", "Esteban Cambiasso", "Diego Milito", "Paulo Dybala", "Emiliano Martínez", "Enzo Fernández",
+    "Julián Álvarez", "Rodrigo De Paul", "Lautaro Martínez", "Éver Banega", "Fernando Redondo", "Robert Lewandowski",
+    "Erling Haaland", "Gianluigi Buffon", "Samir Handanović", "Petr Čech", "Peter Schmeichel", "Edwin van der Sar"])];
+  const rules = ["Presentá un ejemplo de esa época junto con el vínculo.", "Nombrá club o selección y la temporada aproximada.", "Si se disputó por club, da el nombre de otro compañero de ese plantel.",
+    "Cuando un vínculo no convenza, explicá quién de los dos llegó antes a ese plantel.", "Elegí un compañero recordado por otra posición y explicá el vínculo."];
   const TURNS_PER_PLAYER = 2;
 
   Kit.register({
@@ -18,8 +41,8 @@
 
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
-      const r = Kit.rng(s);
-      s.chain = [Kit.pick(STARTERS, r)];
+      s.chain = [Kit.take(s, "comienzos", STARTERS)];
+      s.rule = Kit.take(s, "prueba-del-vinculo", rules);
       s.links = []; s.turn = 0; s.total = players.length * TURNS_PER_PLAYER;
       s.phase = "name"; s.who = null;
       return s;
@@ -33,7 +56,7 @@
       if (s.phase === "name") {
         return {
           title: s.players[seat], tag: "Tu pase", progress,
-          body: `${chain}${Kit.callout("Compañero de " + last, "Nombrá a alguien que jugó con " + last + ".")}${Kit.timer(10, "Pensar")}
+          body: `${chain}${Kit.callout("Compañero de " + last, "Nombrá a alguien que jugó con " + last + ".")}${s.rule ? Kit.helper(s.rule) : ""}${Kit.timer(10, "Pensar")}
             ${Kit.form("name", Kit.field("p", "Jugador que nombrás") + Kit.field("l", "Vínculo (club y época, o Selección)"), "Pasar")}`
         };
       }

@@ -8,7 +8,7 @@
     ["¿Cuántos lados tiene un hexágono?", ["5", "6", "7", "8"], 1],
     ["¿Qué selección ganó el Mundial de 2022?", ["Francia", "Argentina", "Croacia", "Brasil"], 1],
     ["¿Cuál es el símbolo químico del sodio?", ["So", "Na", "Sd", "S"], 1],
-    ["¿En qué continente está Egipto?", ["Asia", "África", "Europa", "Oceanía"], 1],
+    ["¿En qué continente está la mayor parte de Egipto?", ["Asia", "África", "Europa", "Oceanía"], 1],
     ["¿Quién pintó la Mona Lisa?", ["Miguel Ángel", "Rafael", "Leonardo da Vinci", "Botticelli"], 2],
     ["¿Cuál es la capital de Canadá?", ["Toronto", "Vancouver", "Ottawa", "Montreal"], 2],
     ["¿Qué gas es el más abundante en el aire?", ["Oxígeno", "Nitrógeno", "Dióxido de carbono", "Helio"], 1],
@@ -38,11 +38,49 @@
   const alive = s => s.players.map((_, i) => i).filter(i => !s.out[i]);
   const ghosts = s => s.players.map((_, i) => i).filter(i => s.out[i]);
   const ok = (given, accepted) => accepted.includes(Kit.norm(given).replace(/[^a-z0-9 ]/g, ""));
+  const questionFor = s => s.question || MC[s.q];
+  const trials = [
+    (all, per, first) => [
+      "El fondo entrega " + per + " fichas a cada una de " + all + " personas. Después, " + (all - 1) +
+        " personas aportan " + first + " fichas cada una desde sus reservas. ¿Cuánto da entregadas menos recibidas?",
+      all * per - (all - 1) * first
+    ],
+    (all, per, first) => [
+      "Hay " + all + " minutos para una ronda. Usan " + first + " minutos para leer las reglas. Cada partida tarda " + per +
+        " minutos. Sólo necesitan una pausa de un minuto entre dos partidas. ¿Cuántas partidas completas entran?",
+      Math.floor((all - first + 1) / (per + 1))
+    ],
+    (all, per, first) => [
+      "Arrancás con " + all + " fichas. Gastás un tercio de lo que tenés, redondeado hacia abajo. Después ganás " + per +
+        " fichas y gastás " + first + ". ¿Cuántas quedan?",
+      all - Math.floor(all / 3) + per - first
+    ],
+    (all, per, first) => [
+      "Un torneo tiene " + all + " participantes. En cada tanda completa entran " + per +
+        ". Se suman " + first + " suplentes nuevos y se anotan los que quedaron afuera de las tandas originales. ¿Cuántas personas pasan a la tanda extra?",
+      all % per + first
+    ],
+    (all, per, first) => [
+      "Se imprimen " + all + " tarjetas por equipo para " + per + " equipos. Se anulan " + first +
+        " por equipo y se imprimen " + first + " de reemplazo para toda la mesa. ¿Cuántas quedan?",
+      (all - first) * per + first
+    ],
+    (all, per, first) => [
+      "Dos turnos de " + all + " minutos se superponen durante " + first +
+        " minutos. Después de los dos turnos hay una pausa de " + per + " minutos. ¿Cuánto transcurre en total?",
+      2 * all - first + per
+    ]
+  ];
 
   function nextQuestion(s) {
-    const r = Kit.rng(s);
-    if (s.deck.length === 0) s.deck = Kit.shuffle([...Array(MC.length).keys()], r);
-    s.q = s.deck.shift();
+    const [kind, all, per, first] = Kit.scenario(s, "problemas", [
+      trials.map((_, i) => i), Array.from({ length: 24 }, (_, i) => 12 + i), [3, 4, 5, 6, 7, 8, 9], [2, 3, 4, 5, 6],
+    ]);
+    const [prompt, actual] = trials[kind](all, per, first);
+    const candidates = kind === 0 ? [actual, actual - first, actual + first, actual - per, actual + per, actual + all, actual - all, actual - 1, actual + 1] :
+      [actual, actual + 1, Math.max(0, actual - 1), actual + 2, Math.max(0, actual - 2), actual + 3, actual + 4, actual + 5];
+    const answers = Kit.shuffle([...new Set(candidates)].slice(0, s.round >= 4 ? 8 : 7).map(String), Kit.rng(s));
+    s.question = [prompt, answers, answers.indexOf(String(actual))];
     s.curses = s.players.map(() => []);
     s.curseBy = s.players.map(() => null);
     s.wrong = [];
@@ -63,8 +101,7 @@
   }
 
   function pickOpen(s) {
-    const r = Kit.rng(s);
-    return Kit.int(r, OPEN.length);
+    return Kit.drawIndexes(s, "resurreccion", OPEN, 1)[0];
   }
 
   function finish(s, A) {
@@ -106,8 +143,6 @@
 
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
-      const r = Kit.rng(s);
-      s.deck = Kit.shuffle([...Array(MC.length).keys()], r);
       s.out = players.map(() => false);
       s.round = 0; s.resurrected = false;
       nextRound(s);
@@ -128,7 +163,7 @@
       }
       if (s.phase === "answer") {
         const seat = s.cursor, c = s.curses[seat];
-        const q = MC[s.q];
+        const q = questionFor(s);
         const txt = `<div style="${c.includes("espejo") ? "transform:scaleX(-1);" : ""}${c.includes("niebla") ? "opacity:0;animation:pvin .1s 3s forwards;" : ""}">${Kit.callout("Pregunta", q[0])}</div>`;
         const opts = q[1].map((o, i) => `<div>${Kit.btn(o, "ans", i, "outline")}</div>`).join("");
         return {
@@ -138,7 +173,7 @@
       }
       if (s.phase === "result") {
         return {
-          title: "Fin de la ronda " + s.round, tag: "Respuesta: " + MC[s.q][1][MC[s.q][2]], progress,
+          title: "Fin de la ronda " + s.round, tag: "Respuesta: " + questionFor(s)[1][questionFor(s)[2]], progress,
           body: `${Kit.helper(s.info)}${status}<div>${Kit.btn("Siguiente", "next")}</div>`
         };
       }
@@ -170,7 +205,7 @@
       }
       if (s.phase === "answer" && (name === "ans" || name === "late")) {
         const seat = s.cursor;
-        const right = name === "ans" && Number(v) === MC[s.q][2];
+        const right = name === "ans" && Number(v) === questionFor(s)[2];
         if (!right) s.wrong.push(seat);
         const A = alive(s);
         const nxt = A[A.indexOf(seat) + 1];
@@ -199,7 +234,7 @@
           const [a, b] = A;
           if (s.duel.ans[a] !== s.duel.ans[b]) { s.out[s.duel.ans[a] ? b : a] = true; finish(s, alive(s)); }
           else if (++s.duel.n >= 3) finish(s, A);
-          else { s.duelQ = (s.duelQ + 1) % OPEN.length; s.duel.ans = {}; s.cursor = 0; }
+          else { s.duelQ = pickOpen(s); s.duel.ans = {}; s.cursor = 0; }
         }
         return "";
       }
@@ -212,7 +247,7 @@
 
     auto(s, r) {
       if (s.phase === "curse") return ["curse", { c: Kit.pick(CURSES, r).v, t: String(Kit.pick(alive(s), r)) }];
-      if (s.phase === "answer") return r() < 0.1 ? ["late", ""] : ["ans", Kit.int(r, 4)];
+      if (s.phase === "answer") return r() < 0.1 ? ["late", ""] : ["ans", Kit.int(r, questionFor(s)[1].length)];
       if (s.phase === "result") return ["next", ""];
       if (s.phase === "res") return ["resans", { a: r() < 0.3 ? OPEN[s.resQ][1][0] : "no se" }];
       return ["duelans", { a: r() < 0.5 ? OPEN[s.duelQ][1][0] : "no se" }];

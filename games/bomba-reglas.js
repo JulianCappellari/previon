@@ -13,7 +13,7 @@
   ];
   const TASKS = ["Nombrá 3 cosas frías.", "Nombrá 3 comidas que empiecen con M.", "Nombrá 3 equipos de fútbol argentinos.", "Nombrá 3 cosas que se rompen.",
     "Nombrá 3 animales con cuatro patas.", "Nombrá 3 cosas rojas.", "Nombrá 3 películas de dibujos.", "Nombrá 3 lugares donde hay que hacer fila.",
-    "Nombrá 3 cosas que hay en una cocina.", "Nombrá 3 palabras que rimen con «ación».", "Nombrá 3 países de Sudamérica.", "Nombrá 3 cosas que suenan."];
+    "Nombrá 3 cosas que hay en una cocina.", "Nombrá 3 palabras que rimen con «ación».", "Nombrá 3 países de Sudamérica.", "Nombrá 3 cosas que suenan.", "Nombrá 3 cosas que se pueden abrir y cerrar.", "Nombrá 3 jugadores que hayan ganado un Mundial.", "Nombrá 3 cosas que se usan en el baño.", "Nombrá 3 ríos del mundo.", "Nombrá 3 cosas que empiecen con la letra T.", "Nombrá 3 profesiones que usen uniforme.", "Nombrá 3 marcas de gaseosas.", "Nombrá 3 cosas que huelen fuerte.", "Nombrá 3 canciones de rock nacional.", "Nombrá 3 cosas que se pueden doblar.", "Nombrá 3 instrumentos musicales de viento.", "Nombrá 3 ciudades de España.", "Nombrá 3 animales que viven en el agua.", "Nombrá 3 cosas que se llevan en una mochila escolar.", "Nombrá 3 comidas que se comen con la mano.", "Nombrá 3 deportes que no usen pelota.", "Nombrá 3 cosas que hay en una plaza.", "Nombrá 3 palabras de cuatro letras que terminen en A.", "Nombrá 3 cosas que se enchufan.", "Nombrá 3 directores técnicos de la Selección Argentina.", "Nombrá 3 cosas que se guardan bajo llave.", "Nombrá 3 estadios de fútbol famosos.", "Nombrá 3 capitales de Europa.", "Nombrá 3 cosas que se usan para escribir."];
 
   function giveRule(state, seat) {
     const used = state.rules.flat();
@@ -31,7 +31,7 @@
     if (!s.opts.keep) s.rules = s.players.map(() => []);
     s.passes = 0;
     giveRule(s, s.holder);
-    s.task = Kit.pick(TASKS, r);
+    s.task = Kit.take(s, "tareas", TASKS);
   }
 
   const lifeLine = s => Kit.helper("Vidas: " + s.players.map((name, i) => name + " " + "★".repeat(s.lives[i]) + "☆".repeat(3 - s.lives[i])).join(" · "));

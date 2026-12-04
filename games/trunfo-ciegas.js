@@ -16,27 +16,33 @@
     ["Thierry Henry", "Delantero", 1977, 188, 1, 0]
   ];
   const STATS = [
-    { k: 2, n: "Año de nacimiento (gana el más joven)", hi: true }, { k: 3, n: "Altura en cm", hi: true },
+    { k: 2, n: "Año de nacimiento", hi: true }, { k: 3, n: "Altura en cm", hi: true },
     { k: 4, n: "Copas del Mundo ganadas", hi: true }, { k: 5, n: "Balones de Oro", hi: true }
   ];
   const BATTLES = 10, PER = 4;
 
   function draftPack(s, r) {
-    s.pack = Kit.sample(s.pool, Math.min(5, s.pool.length), r);
+    s.pack = Kit.draw(s, "jugadores-del-draft", s.pool, Math.min(6, s.pool.length), i => P[i][0]);
   }
 
   function startBattle(s) {
     s.active = s.bat % s.players.length;
     while (s.hands[s.active].length === 0) s.active = (s.active + 1) % s.players.length;
     s.phase = "lead"; s.plays = {}; s.dbl = {}; s.order = []; s.cursor = 0;
+    if (s.rulesOfBattle) s.trump = s.rulesOfBattle[s.bat];
   }
 
-  const val = (c, st) => st.k === 2 ? 3000 - P[c][2] : P[c][st.k];
+  const val = (s, c, st) => {
+    if (!s.trump) return st.k === 2 ? 3000 - P[c][2] : P[c][st.k];
+    return (s.trump[0] ? -1 : 1) * P[c][st.k];
+  };
+  const statsFor = s => STATS.flatMap((stat, i) => s.trump?.[1] === i ? [] : [{ value: i, label: stat.n }]);
+  const ruleLine = s => s.trump ? Kit.helper("Gana el valor " + (s.trump[0] ? "más bajo" : "más alto") + ". Estadística vetada · " + STATS[s.trump[1]].n + ".") : "";
 
   function resolve(s) {
     const st = STATS[s.stat];
     const seats = Object.keys(s.plays).map(Number);
-    const vals = seats.map(i => val(s.plays[i], st));
+    const vals = seats.map(i => val(s, s.plays[i], st));
     const best = Math.max(...vals);
     const top = seats.filter((_, k) => vals[k] === best);
     const cards = seats.map(i => s.plays[i]);
@@ -61,7 +67,7 @@
     summary: "Supertrunfo con las estadísticas ocultas: draft de futbolistas por nombre y batalla donde gana el que sabe de fútbol.",
     rules: [
       "Draft: la app muestra 5 futbolistas (nombre y posición, sin números) y cada persona elige uno por turno hasta tener 4 cartas.",
-      "Batalla: quien lidera elige una de sus cartas y una estadística (año de nacimiento —gana el más joven—, altura, Copas del Mundo o Balones de Oro). Los demás juegan en secreto una carta según lo que creen saber, y pueden marcar ¡Doblo!.",
+      "En cada batalla se anuncia una estadística vetada y si gana el valor mayor o menor. Quien lidera elige una carta y una de las estadísticas disponibles. Los demás juegan en secreto.",
       "Se revelan los números y la carta más alta se lleva todas las cartas jugadas. Con ¡Doblo!, quien gana se lleva una carta extra de cada perdedor, y quien dobla y pierde entrega una carta extra. 10 batallas: gana quien tenga más cartas. Datos aproximados a diciembre de 2024: verificar con fuente."
     ],
     fmt: v => v + " cartas",
@@ -71,6 +77,7 @@
       const r = Kit.rng(s);
       s.pool = Kit.shuffle([...Array(P.length).keys()], r);
       s.hands = players.map(() => []);
+      s.rulesOfBattle = Array.from({ length: BATTLES }, () => Kit.scenario(s, "condiciones-de-batalla", [[0, 1], [0, 1, 2, 3]]));
       s.draftPick = 0; s.bat = 0;
       draftPack(s, r);
       s.phase = "draft";
@@ -93,14 +100,14 @@
         const a = s.active;
         return {
           title: s.players[a], tag: "Liderás la batalla", progress,
-          body: `${Kit.helper("Manos: " + s.players.map((_, i) => handTxt(i)).join(" · "))}${Kit.form("lead", Kit.choices("c", "Tu carta", s.hands[a].map(c => ({ value: c, label: P[c][0] })), undefined, false) + Kit.choices("st", "Estadística", STATS.map((x, i) => ({ value: i, label: x.n })), undefined, false), "Lanzar")}`
+          body: `${ruleLine(s)}${Kit.helper("Manos: " + s.players.map((_, i) => handTxt(i)).join(" · "))}${Kit.form("lead", Kit.choices("c", "Tu carta", s.hands[a].map(c => ({ value: c, label: P[c][0] })), undefined, false) + Kit.choices("st", "Estadística", statsFor(s), undefined, false), "Lanzar")}`
         };
       }
       if (s.phase === "follow") {
         const seat = s.order[s.cursor];
         return {
           title: s.players[seat], tag: "Jugá una carta · " + STATS[s.stat].n, progress, private: seat,
-          body: `${Kit.form("follow", Kit.choices("c", "Tu carta", s.hands[seat].map(c => ({ value: c, label: P[c][0] })), undefined, false) + Kit.checks("d", "¡Doblo!", [{ value: "1", label: "Doblar la apuesta" }]), "Jugar")}`
+          body: `${ruleLine(s)}${Kit.form("follow", Kit.choices("c", "Tu carta", s.hands[seat].map(c => ({ value: c, label: P[c][0] })), undefined, false) + Kit.checks("d", "¡Doblo!", [{ value: "1", label: "Doblar la apuesta" }]), "Jugar")}`
         };
       }
       const st = STATS[s.stat];
@@ -126,7 +133,7 @@
       }
       if (s.phase === "lead" && name === "lead") {
         const c = Number(v.c), st = Number(v.st);
-        if (!s.hands[s.active].includes(c) || !(st >= 0 && st < STATS.length)) return "Elegí carta y estadística.";
+        if (!s.hands[s.active].includes(c) || !statsFor(s).some(option => option.value === st)) return "Elegí una carta y una estadística disponible.";
         s.plays[s.active] = c; s.stat = st;
         s.order = s.players.map((_, i) => i).filter(i => i !== s.active && s.hands[i].length);
         s.cursor = 0;
@@ -156,7 +163,7 @@
 
     auto(s, r) {
       if (s.phase === "draft") return ["draft", { c: String(Kit.pick(s.pack, r)) }];
-      if (s.phase === "lead") return ["lead", { c: String(Kit.pick(s.hands[s.active], r)), st: String(Kit.int(r, STATS.length)) }];
+      if (s.phase === "lead") return ["lead", { c: String(Kit.pick(s.hands[s.active], r)), st: String(Kit.pick(statsFor(s), r).value) }];
       if (s.phase === "follow") { const seat = s.order[s.cursor]; return ["follow", { c: String(Kit.pick(s.hands[seat], r)), d: r() < 0.2 ? ["1"] : [] }]; }
       return ["next", ""];
     }

@@ -37,8 +37,8 @@ const CATALOG = [
     summary: "Pateá un penal, atajá otro y elegí cuándo jugar tu única ficha doble.",
     rules: [
       "Cada fecha elegís en privado cómo patear y cómo atajar. Los rivales rotan entre fechas.",
-      "Un tiro a un palo se ataja tirándose a ese lado. La vaselina se ataja aguantando en el medio. Izquierda y derecha se ven desde quien patea.",
-      "Gol vale 1 punto y atajada vale 2. Una sola vez por partido podés doblar lo que ganes en el tiro o en la atajada de esa fecha."
+      "Elegí entre palo, vaselina o ángulo. Para atajar podés cubrir un costado, el medio, los dos ángulos o los dos palos. Izquierda y derecha se ven desde quien patea.",
+      "Cada fecha anuncia qué tiros pagan más y cuánto vale atajar. Una sola vez por partido podés doblar tu propio tiro o atajada."
     ]
   },
   {
@@ -47,17 +47,17 @@ const CATALOG = [
     summary: "Negociá un acuerdo con la mesa. Después decidí en secreto cuánto te conviene cumplirlo.",
     rules: [
       "Lean el dilema y negocien en voz alta. Después cada persona confirma en secreto si cumple el acuerdo o busca ventaja.",
-      "Si todos cumplen, cada uno suma 2. Si aprovecha hasta la mitad de la mesa, quienes aprovechan suman 3 y el resto 0.",
-      "Si aprovecha más de la mitad, quienes lo intentaron pierden 1 y quienes cumplieron suman 1."
+      "Cada contrato anuncia el cupo y los pagos. Cumplir todos tiene un premio distinto al de aprovechar sin desbordar el cupo.",
+      "Si demasiados buscan ventaja, pagan la penalidad y cobra el resto. Lean los valores antes de negociar."
     ]
   },
   {
     id: "lectura", title: "Doble Lectura", category: "Creatividad", color: "#f4cce1", cover: "#f8c3df",
     min: 3, time: "8–15 min", image: "lectura.webp",
-    summary: "Una frase de seis palabras tiene que delatar tu intención y dejar lugar a otra lectura.",
+    summary: "Una frase corta tiene que delatar tu intención y dejar lugar a otra lectura.",
     rules: [
-      "En cada ronda, una persona recibe una de tres intenciones en secreto. Escribe una frase de exactamente seis palabras evitando las palabras bloqueadas.",
-      "Los demás leen la frase y eligen cuál de las tres intenciones creen que le tocó. Cada acierto vale 2 puntos.",
+      "En cada ronda, una persona recibe una intención en secreto. Escribe una frase con la longitud y el signo final indicados, evitando las palabras bloqueadas.",
+      "Los demás comparan la frase con cinco lecturas plausibles y eligen cuál creen que le tocó. Cada acierto vale 2 puntos.",
       "Quien escribió suma 3 si convence a parte de la mesa, 1 si aciertan todos y 0 si nadie acierta. Todos escriben una vez."
     ]
   }
@@ -150,8 +150,179 @@ const INTENT_CARDS = [
   { setting: "El anfitrión ofrece mostrar un video.", options: ["Ya lo viste y lo querés comentar", "Preferís guardar el tema para después", "Querés que lo vea una persona puntual"], banned: ["video", "comentar", "después", "visto"] }
 ];
 
-const BANK = {
-  domino: DOMINO_CARDS, codigo: CODE_CARDS, subasta: AUCTION_CARDS, pacto: PACT_CARDS, lectura: INTENT_CARDS
+const placesForStories = [
+  "una terminal de micros", "una biblioteca de barrio", "el último vagón del tren", "una feria que está cerrando",
+  "el depósito de un teatro", "el vestuario de un club", "una guardia de veterinaria", "la cocina de un hotel",
+  "un taller de bicicletas", "la terraza de un edificio", "un cine que acaba de apagar las luces", "una panadería de madrugada",
+  "un kiosco junto a la ruta", "una heladería que está por cerrar", "un mercado bajo techo", "una casa en plena mudanza"
+];
+const oddObjects = [
+  "una valija que contesta preguntas por escrito", "un reloj que adelanta cuando alguien miente", "un mapa que dibuja las decisiones del grupo",
+  "una caja que trae los objetos perdidos de mañana", "una entrada para una función que nunca se estrenó", "un paraguas que devuelve recuerdos",
+  "un cuaderno que completa frases ajenas", "una radio que relata lo que todavía no pasó",
+  "una brújula que apunta a lo último que alguien escondió", "un espejo que refleja la escena de hace cinco minutos",
+  "un mostrador que cambia de lugar cada vez que alguien le da la espalda", "un premio grabado con el nombre de alguien que todavía no compitió"
+];
+const endings = [
+  "La causa ya estaba visible en la primera escena. Cerrá usando ese detalle.",
+  "Dos personas se quedan con versiones distintas y las dos tienen que ser compatibles.",
+  "El objeto ayuda a alguien por primera vez justo cuando deja de funcionar.",
+  "Resuelvan el conflicto con una decisión. El objeto no puede solucionarlo solo.",
+  "Hagan que cumplirse una promesa del comienzo tenga un costo inesperado para alguien más.",
+  "Cierren desde la perspectiva de quien no vio el objeto. Mostrálo entendiendo lo que pasó a partir de dos consecuencias."
+];
+const storyCases = placesForStories.flatMap((place, i) => oddObjects.map((object, j) => ({
+  old: i < 12 && j < 8,
+  card: {
+  scene: "En " + place + ", aparece " + object + ". Quedan diez minutos antes de que llegue quien lo dejó.",
+  twists: [
+    "Presentá dos personas que quieran el objeto por motivos incompatibles.",
+    "Una persona reconoce el objeto y cambia de plan. Que ese cambio tenga una consecuencia para la otra.",
+    endings[(i + j) % (i < 12 && j < 8 ? 4 : endings.length)]
+  ]
+  }
+})));
+const generatedDomino = [...storyCases.filter(row => row.old), ...storyCases.filter(row => !row.old)].map(row => row.card);
+
+const digits = Array.from({ length: 10 }, (_, i) => i);
+const generatedCodes = digits.flatMap(a => digits.filter(b => b !== a).flatMap(b =>
+  digits.filter(c => c !== a && c !== b).map(c => ({
+    answer: "" + a + b + c,
+    kind: "weighted",
+    clues: [
+      "El primero y el último cuentan doble. Con ese peso, la suma vale " + (2 * a + b + 2 * c) + ".",
+      "Cada dígito contado una vez da una suma de " + (a + b + c) + ".",
+      "El primero es " + Math.abs(a - c) + (a > c ? " mayor" : " menor") + " que el último."
+    ]
+  }))
+)).filter(card => CODE_CARDS.every(old => old.answer !== card.answer));
+
+const CODE_CLUE_RULES = {
+  sum: { value: (a, b, c) => a + b + c, label: "La suma de los tres dígitos vale " },
+  extremes: { value: (a, _, c) => a * c, label: "El producto del primero y el último vale " },
+  centralOffset: { value: (a, b) => a - b, label: "El primero menos el del medio da " },
+  lastOffset: { value: (_, b, c) => b - c, label: "El del medio menos el último da " },
+  length: { value: (a, b, c) => Math.max(a, b, c) - Math.min(a, b, c), label: "La diferencia entre el mayor y el menor vale " },
+  inside: { value: (a, b, c) => Math.abs(a - b) + Math.abs(b - c), label: "La suma de las diferencias absolutas entre vecinos vale " },
+  weight: { value: (a, b, c) => a + 3 * b + c, label: "Si el del medio cuenta triple, la suma vale " },
+  near: { value: (a, b, c) => Number(Math.abs(a - b) < Math.abs(c - b)), label: "Vale 1 si el primero está más cerca del dígito del medio que el último, o 0 en los demás casos. Acá vale " },
+  remainder: { value: (a, b, c) => (100 * a + 10 * b + c) % 9, label: "El número completo dividido por 9 deja resto " },
+  movement: { value: (a, b, c) => Math.abs(a - b) - Math.abs(b - c), label: "La distancia del primero al segundo menos la del segundo al tercero da " },
+  ends: { value: (a, _, c) => a + c, label: "Los dígitos de ambos extremos suman " },
+  turns: { value: (a, b, c) => (a > b) + (b > c), label: "Contá las veces que un dígito es mayor que el siguiente. La cantidad es " },
+  squares: { value: (a, b, c) => (a * a + b * b + c * c) % 10, label: "Cada dígito multiplicado por sí mismo y luego sumado deja como última cifra " },
+  weightedEnds: { value: (a, b, c) => 3 * a + b - 2 * c, label: "El triple del primero más el del medio menos el doble del último da " }
 };
 
-if (typeof module !== "undefined") module.exports = { CATALOG, BANK };
+function deductionCodes(pool) {
+  const layouts = [
+    ["length", "sum", "centralOffset"], ["inside", "lastOffset", "extremes"],
+    ["extremes", "length", "lastOffset"], ["weight", "near", "centralOffset"],
+    ["sum", "inside", "centralOffset"], ["inside", "weight", "centralOffset"],
+    ["near", "extremes", "weight"], ["length", "weight", "lastOffset"],
+    ["turns", "movement", "weightedEnds"], ["remainder", "ends", "weightedEnds"],
+    ["squares", "lastOffset", "weightedEnds"], ["ends", "remainder", "movement"],
+    ["movement", "turns", "weightedEnds"], ["squares", "turns", "weightedEnds"],
+    ["remainder", "movement", "weight"], ["squares", "ends", "centralOffset"]
+  ];
+  return layouts.flatMap(rules => {
+    const candidates = pool.map(({ answer }) => {
+      const code = [...answer].map(Number);
+      return { answer, values: rules.map(rule => CODE_CLUE_RULES[rule].value(...code)) };
+    });
+    const counts = [new Map(), new Map(), new Map()];
+    candidates.forEach(({ values }) => counts.forEach((table, index) => {
+      const key = values.slice(0, index + 1).join(",");
+      table.set(key, (table.get(key) || 0) + 1);
+    }));
+    return candidates.filter(({ values }) => counts[0].get(String(values[0])) >= 8 &&
+      counts[1].get(values.slice(0, 2).join(",")) >= 3 && counts[2].get(values.join(",")) === 1
+    ).map(({ answer, values }) => ({
+      answer, kind: "deduction", rules,
+      clues: rules.map((rule, index) => CODE_CLUE_RULES[rule].label + values[index] + ".")
+    }));
+  });
+}
+
+const codeBank = [...CODE_CARDS, ...generatedCodes];
+
+const estimatesBySetup = Array.from({ length: 32 }, (_, i) => {
+  const people = 12 + i, rounds = 3 + i % 11, extra = 3 + i % 5;
+  const total = people * rounds * (rounds - 1) / 2;
+  const totalRoute = people * rounds * extra + total;
+  return [
+    { question: people + " personas registran " + extra + " cartas en la primera vuelta. En cada una de las " + (rounds - 1) +
+      " vueltas siguientes cada persona registra una carta más que en la vuelta anterior. ¿Cuántas cartas se registran en total?",
+      answer: totalRoute, unit: "cartas", margins: [1, Math.ceil(totalRoute * .03), Math.ceil(totalRoute * .1)],
+      why: "Las primeras " + extra + " cartas por vuelta aportan " + (people * rounds * extra) + ". El crecimiento de 0 a " + (rounds - 1) + " aporta " + total + "." },
+    { question: "Una liga reparte " + people + " equipos en dos zonas de " + Math.floor(people / 2) + " y " + Math.ceil(people / 2) +
+      " equipos. En cada zona todos juegan contra todos una sola vez. Después se juegan " + extra + " cruces entre zonas. ¿Cuántos partidos hay?",
+      answer: Math.floor(people / 2) * (Math.floor(people / 2) - 1) / 2 + Math.ceil(people / 2) * (Math.ceil(people / 2) - 1) / 2 + extra,
+      unit: "partidos", margins: [1, 4, 10], why: "En una zona de n equipos hay n × (n − 1) ÷ 2 cruces distintos. Sumá las dos zonas y los " + extra + " cruces adicionales." },
+    { question: "En una feria hay " + people + " puestos. Cada uno encarga " + rounds +
+      " cajas de 24 vasos. De cada caja se reservan " + extra + " vasos. Después los vasos disponibles pasan a paquetes completos de 8. ¿Cuántos paquetes completos quedan si pueden mezclar puestos?",
+      answer: Math.floor(people * rounds * (24 - extra) / 8), unit: "paquetes", margins: [1, 5, 15],
+      why: "Hay " + people * rounds + " cajas con " + (24 - extra) + " vasos aprovechables cada una. Dividí el total por 8 y descartá el resto." },
+    { question: "Un mural ficticio tiene " + people + " filas de " + (rounds + 4) +
+      " baldosas. Cambian todas las baldosas del borde y, además, " + extra + " del centro. ¿Cuántas baldosas reemplazan?",
+      answer: 2 * (people + rounds + 4) - 4 + extra, unit: "baldosas", margins: [0, 3, 8],
+      why: "Sumá dos filas y dos columnas, restá las cuatro esquinas contadas dos veces y agregá las " + extra + " baldosas interiores." }
+  ];
+});
+const estimateCards = [...estimatesBySetup.flatMap(cards => cards.slice(0, 2)), ...estimatesBySetup.flatMap(cards => cards.slice(2))];
+
+const pactContracts = [
+  ["Cupo exclusivo", 3, 4, -3, 2],
+  ["Cupo compartido", 2, 3, -2, 1],
+  ["Oferta de la casa", 4, 5, -4, 2],
+  ["Cierre sin margen", 5, 4, -3, 1],
+  ["Garantía colectiva", 3, 6, -5, 3],
+  ["Premio concentrado", 2, 7, -6, 1],
+  ["Rescate ventajoso", 2, 5, -3, 4],
+  ["Mayoría tentadora", 3, 5, -5, 2],
+  ["Cupo con prima", 4, 7, -6, 2],
+  ["Rescate en cadena", 3, 6, -4, 5],
+  ["Decisión cara", 5, 8, -6, 3],
+  ["Ventaja estrecha", 5, 6, -7, 4]
+];
+const pactVariants = PACT_CARDS.map(card => pactContracts.map(([label, together, steal, penalty, rescue], i) => ({
+  ...card, title: card.title + " · " + label, contract: { ratio: [3, 2, 4, 6, 5, 7, 4, 2, 3, 2, 5, 6][i], together, steal, penalty, rescue }
+})));
+const generatedPacts = [...pactVariants.flatMap(cards => cards.slice(0, 4)), ...pactVariants.flatMap(cards => cards.slice(4))];
+
+const closeIntent = [
+  ["Querés que se vayan primero los demás", "Estás buscando una forma de quedarte un rato más"],
+  ["Querés pedir aparte algo para compartir", "Querés cambiar el lugar del pedido sin cambiar el plato"],
+  ["Querés elegir cuál de varias fotos se guarda", "Querés que alguien más salga en el centro"],
+  ["Querés que suenen dos temas seguidos del mismo artista", "Querés que el próximo tema lo proponga otra persona"],
+  ["Querés separar a la dupla que siempre juega junta", "Querés que los equipos se armen por sorteo"],
+  ["Querés que abran el paquete a solas", "Querés convencerlos de que abran el paquete en grupo"],
+  ["Querés que alguien te acompañe a revisar la llave", "Querés que todos se queden quietos hasta entender qué pasó"],
+  ["Querés esperar a alguien que todavía no llegó", "Querés cambiar de puerta de acceso"],
+  ["Querés guardar el lugar para quien se acaba de levantar", "Querés sentarte donde puedas escuchar mejor"],
+  ["Querés cambiar de juego sin decirlo de frente", "Querés que repartan otra vez antes de empezar"],
+  ["Querés que nadie se levante todavía", "Querés avisar que estabas esperando una visita"],
+  ["Querés saltar hasta un momento preciso", "Querés bajar el sonido y que lo expliquen en vivo"]
+];
+const generatedIntents = INTENT_CARDS.map((card, i) => ({
+  ...card, options: [...card.options, ...closeIntent[i]]
+}));
+
+const newIntents = [
+  { setting: "La mesa tiene que decidir si seguir jugando.", options: ["Querés seguir jugando pero cambiar de compañero", "Querés pedir un descanso y retomar con el mismo equipo", "Querés que la ronda que ya empezó cuente como la última", "Querés cambiar de juego sin cerrar el que está a medias", "Querés terminar a la par de otra mesa"], banned: ["compañero", "descanso", "última", "juego"] },
+  { setting: "Van a volver juntos de una salida.", options: ["Querés que hagan una parada intermedia", "Querés bajarte antes y caminar el resto", "Querés esperar una persona que todavía está adentro", "Querés pasar a buscar algo que olvidaste", "Querés saber si alguien más va para tu lado"], banned: ["bajarte", "parada", "olvidaste", "adentro"] },
+  { setting: "Dos personas trajeron el mismo postre.", options: ["Querés guardar uno entero para mañana", "Querés probar ambos y comparar cómo los prepararon", "Querés servir uno y que el otro se lleve a otra mesa", "Querés averiguar si uno tiene un ingrediente distinto", "Querés sumar un tercer postre para que nadie tenga que elegir"], banned: ["postre", "guardar", "ingrediente", "comparar"] },
+  { setting: "Están buscando dónde parar en un viaje.", options: ["Querés ver el paisaje aunque implique un desvío", "Querés estirar las piernas cerca de la ruta", "Querés que cambien de conductor", "Querés aprovechar para hacer una compra corta", "Querés preguntar qué camino recomiendan en un comercio"], banned: ["paisaje", "ruta", "conductor", "compra"] },
+  { setting: "Ya quedó cerrado el reparto de tareas.", options: ["Querés intercambiar dos turnos", "Querés compartir tu parte con alguien que está libre", "Querés saber si la última tarea puede esperar al día siguiente", "Querés pedir que expliquen el criterio para repartir", "Querés hacer una parte extra para quedar libre más tarde"], banned: ["turnos", "repartir", "tarea", "criterio"] },
+  { setting: "A una persona le ofrecen subir al escenario.", options: ["Querés acompañarla para que se anime", "Querés que pregunte cuánto dura antes de aceptar", "Querés saber si puede cederle el lugar a otra persona", "Querés pedir que arranque después de que llegue un amigo", "Querés que acepte pero que no diga tu nombre"], banned: ["escenario", "dura", "nombre", "acompañarla"] }
+];
+
+const BANK = {
+  domino: [...DOMINO_CARDS, ...generatedDomino],
+  codigo: [...codeBank, ...deductionCodes(codeBank)],
+  subasta: [...AUCTION_CARDS, ...estimateCards],
+  pacto: [...PACT_CARDS, ...generatedPacts],
+  lectura: [...INTENT_CARDS, ...generatedIntents, ...newIntents]
+};
+
+if (typeof module !== "undefined") module.exports = { CATALOG, BANK, CODE_CLUE_RULES };

@@ -5,21 +5,26 @@
   const ROUNDS = 5;
   const RES = ["Litio", "Energía", "Software", "Logística", "Acero", "Datos"];
   const PER_ROUND = 3;
+  const termsOf = s => s.terms || [PER_ROUND, 80, 100];
   const reqText = need => need.map((q, i) => (q ? q + " " + RES[i] : "")).filter(Boolean).join(", ");
   const resOptions = RES.map((name, i) => ({ value: i, label: name }));
 
-  function makeProject(r) {
-    const kinds = Kit.sample([0, 1, 2, 3, 4, 5], 3, r);
-    const need = [0, 0, 0, 0, 0, 0];
-    kinds.forEach(i => { need[i] = 1 + Kit.int(r, 3); });
-    const total = need.reduce((a, b) => a + b, 0);
-    return { need, pts: Math.min(250, 150 + 20 * (total - 3)) };
+  function availableProjects(materials) {
+    const costs = Array.from({ length: 27 }, (_, i) => [1 + i % 3, 1 + Math.floor(i / 3) % 3, 1 + Math.floor(i / 9)]);
+    return materials.flatMap((a, i) => materials.slice(i + 1).flatMap((b, j) =>
+      materials.slice(i + j + 2).flatMap(c => costs.map(quantities => {
+        const kinds = [a, b, c];
+        const need = RES.map((_, resource) => quantities[kinds.indexOf(resource)] ?? 0);
+        const total = quantities.reduce((sum, count) => sum + count, 0);
+        return { need, pts: Math.min(250, 150 + 20 * (total - 3)) };
+      }))));
   }
 
   const canBuild = (inv, need) => need.every((q, i) => inv[i] >= q);
 
   function startRound(s) {
-    s.players.forEach((_, seat) => { s.inv[seat][s.prod[seat]] += PER_ROUND; });
+    const [production] = termsOf(s);
+    s.players.forEach((_, seat) => { s.inv[seat][s.prod[seat]] += production; });
     s.phase = "negotiate";
     s.cursor = 0;
     s.report = { defaults: [], builds: [], patent: null };
@@ -35,9 +40,10 @@
         c.ok = true;
       } else {
         c.ok = false;
-        s.scores[c.from] -= 80;
+        const fine = termsOf(s)[1];
+        s.scores[c.from] -= fine;
         s.blocked[c.from] = s.round + 1;
-        s.report.defaults.push(s.players[c.from] + " no pudo entregar " + c.qty + " " + RES[c.res] + " a " + s.players[c.to] + " (−80).");
+        s.report.defaults.push(s.players[c.from] + " no pudo entregar " + c.qty + " " + RES[c.res] + " a " + s.players[c.to] + " (−" + fine + ").");
       }
     });
   }
@@ -57,9 +63,9 @@
     min: 4, max: 9, time: "25–30 min", device: "1 celu que se pasa",
     summary: "Sin dinero: solo trueques y contratos futuros que la app ejecuta sola. Prometé, cumplí… o pagá el default.",
     rules: [
-      "Cada persona tiene una fábrica que produce 3 unidades por ronda de un solo recurso y dos proyectos secretos que necesitan otros recursos. Nadie produce lo que necesita: hay que negociar.",
-      "Los pactos se registran en la app: quién entrega, a quién, qué recurso, cuántas unidades y en qué ronda. Si la entrega es ahora, se ejecuta al instante. Si es futura, la app la ejecuta sola en esa ronda: quien no tiene los recursos cae en default (−80 y no puede firmar pactos la ronda siguiente).",
-      "Cada ronda: producción, negociación, construcción de proyectos (+150 a +250) y subasta de una patente (+100) con los recursos sobrantes como moneda. En la ronda 5 solo valen trueques inmediatos. Son 5 rondas."
+      "Cada persona fabrica un recurso y tiene dos proyectos secretos. La partida anuncia la producción, la multa por incumplir y el premio de cada patente.",
+      "Los pactos se registran en la app. Las entregas futuras se liquidan en la ronda acordada. Quien incumple pierde puntos y no puede firmar en la ronda siguiente.",
+      "Cada ronda produce, negocia, construye y subasta una patente con recursos sobrantes. En la quinta ronda solo valen trueques inmediatos."
     ],
     fmt: value => value + " pts",
 
@@ -69,8 +75,10 @@
       const n = players.length;
       const order = Kit.shuffle([0, 1, 2, 3, 4, 5], r);
       s.prod = players.map((_, i) => order[i % RES.length]);
+      s.terms = Kit.scenario(s, "produccion-y-penalidad", [[2, 3, 4], [80, 100, 120], [80, 110, 140, 160]]);
       s.inv = players.map(() => RES.map(() => 0));
-      s.projects = players.map(() => [makeProject(r), makeProject(r)]);
+      const tickets = Kit.draw(s, "proyectos", availableProjects([...new Set(s.prod)]), n * 2);
+      s.projects = players.map((_, i) => tickets.slice(i * 2, i * 2 + 2));
       s.contracts = [];
       s.blocked = players.map(() => -1);
       s.round = 0;
@@ -86,7 +94,7 @@
         const list = s.contracts.length ? `<ul class="panel-lines">${s.contracts.map(c => `<li>${Kit.esc(s.players[c.from])} → ${Kit.esc(s.players[c.to])}: ${c.qty} ${RES[c.res]} en la ronda ${c.due + 1}${c.done ? (c.ok ? " ✔" : " ✘ default") : ""}</li>`).join("")}</ul>` : "";
         return {
           title: "Rueda de negociación", tag: "Producción: " + s.players.map((name, i) => name + " (" + RES[s.prod[i]] + ")").join(" · "), progress,
-          body: `${Kit.timer(120, "Negociar")}${list}
+          body: `${Kit.helper("Producción por ronda · " + termsOf(s)[0] + ". Incumplir · −" + termsOf(s)[1] + ". Patente · +" + termsOf(s)[2] + ".")}${Kit.timer(120, "Negociar")}${list}
             <details open><summary>Registrar un pacto</summary>${Kit.form("pact", `${Kit.choices("from", "Quién entrega", names)}${Kit.choices("to", "A quién", names)}${Kit.choices("res", "Recurso", resOptions)}
               ${Kit.choices("qty", "Cantidad", [1, 2, 3, 4].map(v => ({ value: v, label: String(v) })))}${Kit.choices("due", "Ronda de entrega", Array.from({ length: ROUNDS - s.round }, (_, k) => ({ value: s.round + k, label: k === 0 ? "Ahora (ronda " + (s.round + 1) + ")" : "Ronda " + (s.round + k + 1) })))}`, "Firmar pacto")}</details>
             <details><summary>Ver mi inventario (privado)</summary>${Kit.form("peek", Kit.choices("who", "Quién mira", names), "Mostrar")}</details>
@@ -110,7 +118,7 @@
         const seat = s.cursor;
         const left = s.inv[seat].reduce((a, b) => a + b, 0);
         return {
-          title: s.players[seat], tag: "Subasta de patente (+100 pts)", progress, private: seat,
+          title: s.players[seat], tag: "Subasta de patente · +" + termsOf(s)[2], progress, private: seat,
           body: Kit.form("bid", Kit.field("units", "Unidades que ofrecés (tenés " + left + ")", `type="number" inputmode="numeric" min="0" max="${left}" value="0" required`), "Ofrecer")
         };
       }
@@ -119,7 +127,7 @@
         title: "Cierre de la ronda " + (s.round + 1), tag: "Resumen", progress,
         body: `${rep.defaults.length ? `<ul class="panel-lines">${rep.defaults.map(t => `<li class="alert-line">${Kit.esc(t)}</li>`).join("")}</ul>` : Kit.helper("No hubo defaults.")}
           ${rep.builds.length ? `<ul class="panel-lines">${rep.builds.map(t => `<li>${Kit.esc(t)}</li>`).join("")}</ul>` : Kit.helper("Nadie construyó proyectos.")}
-          ${Kit.helper(rep.patent ? "La patente fue para " + s.players[rep.patent] + " (+100)." : "Nadie ganó la patente.")}${Kit.ranking(s.players, s.scores)}
+          ${Kit.helper(rep.patent != null ? "La patente fue para " + s.players[rep.patent] + " (+" + termsOf(s)[2] + ")." : "Nadie ganó la patente.")}${Kit.ranking(s.players, s.scores)}
           <div>${Kit.btn(s.round + 1 === ROUNDS ? "Ver resultado final" : "Siguiente ronda", "next")}</div>`
       };
     },
@@ -181,7 +189,7 @@
             const tied = s.bids.map((b, i) => (b === top ? i : -1)).filter(i => i >= 0);
             const w = Kit.pick(tied, Kit.rng(s));
             takeUnits(s.inv[w], top);
-            s.scores[w] += 100;
+            s.scores[w] += termsOf(s)[2];
             s.report.patent = w;
           }
           s.phase = "result";

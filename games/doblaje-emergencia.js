@@ -3,16 +3,26 @@
 /* Doblaje de Emergencia: dos actores improvisan y los directores les mandan giros secretos al celu. */
 (() => {
   const PLACES = ["una verdulería", "una entrevista de trabajo", "una sala de espera del dentista", "un ascensor trabado", "un casamiento", "una remisería de madrugada",
-    "un kiosco a las 3 a. m.", "una reunión de consorcio", "un colectivo lleno", "un cumpleaños infantil"];
+    "un kiosco a las 3 a. m.", "una reunión de consorcio", "un colectivo lleno", "un cumpleaños infantil",
+    "un cine donde se atrasó la función", "una estación con un anuncio incompleto", "una feria que está cerrando", "el depósito de un teatro",
+    "una terraza durante un corte de luz", "un club antes de una final", "un taller con una sola herramienta", "un restaurante que perdió las reservas", "una peluquería con turno atrasado", "una pileta de natación vacía", "un aeropuerto en plena demora", "una farmacia de turno", "un velorio con anécdotas", "un taller mecánico a las 8 a. m.", "una fila de banco a punto de cerrar", "una carnicería con una sola fila", "un cine en pleno estreno", "un tren detenido en medio del campo", "una cancha de padel con luz apagada", "un hospital en la guardia", "una biblioteca con una gotera", "un parque de diversiones cerrando"];
   const RELATIONS = ["Ex pareja que se cruza por casualidad", "Jefe y empleado nuevo", "Hermanos que no se hablan", "Vecinos que se odian",
-    "Suegra y yerno", "Desconocidos que descubren que se llaman igual", "Socios de un negocio que está por quebrar", "Amigos que no se ven hace 20 años"];
+    "Suegra y yerno", "Desconocidos que descubren que se llaman igual", "Socios de un negocio que está por quebrar", "Amigos que no se ven hace 20 años",
+    "Discípula y mentor que ya no coinciden", "Dos amigos que se prestaron el mismo objeto", "Rivales que tienen que compartir el resultado de una decisión",
+    "Dos hermanos convencidos de que la idea fue de ellos", "Una visitante que sabe un dato que el anfitrión intenta esconder", "Vecinos que se pusieron de acuerdo sin querer", "Cuñados que se ven solo en fiestas", "Compañeros de trabajo que compiten por un ascenso", "Dos exparejas que comparten mascota", "Padre e hijo que se quieren pero no se hablan", "Amigos que se deben una disculpa", "Vecinos de piso que comparten una pared fina", "Entrenador y capitán que discrepan en la táctica", "Una pareja que decide qué contarle a la familia", "Primos que heredaron algo juntos", "Dos desconocidos que se confunden de identidad", "Mozo y cliente que ya se conocen", "Dos hermanas que organizan algo en secreto"];
   const TWISTS = ["Modo telenovela turca dramática.", "Sospechás que la otra persona es un espía.", "Te acabás de enamorar perdidamente.", "Hablás como un locutor deportivo.",
     "Estás por darle una noticia terrible, pero no podés decirla.", "Sos un fantasma y nadie debe notarlo.", "Todo lo que escuchás te parece sumamente gracioso.", "Tenés mucho miedo de la otra persona.",
     "Hablás en forma de rima.", "Creés que estás en una película de acción.", "Tenés un secreto enorme y lo vas soltando de a poco.", "Sos extremadamente educado, casi servil.",
-    "Te quedaste sin voz y solo susurrás.", "Estás convencido de que sos famoso."];
+    "Te quedaste sin voz y solo susurrás.", "Estás convencido de que sos famoso.",
+    "Interpretá la última frase del otro como una promesa y actuá como si la hubiera hecho.",
+    "Volvé a un detalle de la primera mitad y convertí eso en el problema central.",
+    "Proponé un plan nuevo que conserve todo lo que ya prometiste.",
+    "Defendé el punto de vista de alguien que todavía no entró en escena.",
+    "Descubrís que una parte de lo que diste por sentado dependía de la otra persona.",
+    "Cambiale el significado a un objeto que ya apareció sin introducir otro."]
   const MISSIONS = ["Decir la frase «¡qué lindo día para una excursión!».", "Lograr que la otra persona te dé algo imaginario.", "Hacer que la otra persona diga tu nombre en voz alta.",
     "Terminar la escena abrazados.", "Mencionar un animal exótico sin que parezca forzado.", "Lograr que el otro aplauda.", "Mencionar la palabra «paraguas» tres veces.",
-    "Hacer una pregunta que el otro no pueda responder.", "Terminar la escena con una promesa solemne.", "Hacer que la otra persona se siente.", "Decir un número de teléfono inventado.", "Despedirte con una reverencia."];
+    "Hacer una pregunta que el otro no pueda responder.", "Terminar la escena con una promesa solemne.", "Hacer que la otra persona se siente.", "Decir un número de teléfono inventado.", "Despedirte con una reverencia.", "Pedir un favor sin decir la palabra «por favor».", "Lograr que la otra persona cante una estrofa.", "Usar la frase «no me lo van a creer» sin exagerar.", "Terminar la escena con un brindis.", "Hacer que el otro cierre los ojos.", "Decir tu edad inventada tres veces.", "Terminar la escena dando la mano.", "Mencionar una fruta sin que suene fuera de lugar.", "Pedirle una opinión al otro sobre un secreto.", "Hacer que la otra persona repita una frase tuya.", "Terminar la escena mirando al público en silencio.", "Hacer que el otro cuente hasta tres.", "Nombrar a un famoso inventado.", "Lograr que la otra persona te abrace."];
 
   const ROUNDS_MAX = 4;
   const roundsFor = n => Math.min(ROUNDS_MAX, Math.ceil(n / 2));
@@ -21,9 +31,9 @@
     const r = Kit.rng(s);
     const n = s.players.length;
     s.pair = [(2 * s.round) % n, (2 * s.round + 1) % n];
-    s.place = Kit.pick(PLACES, r);
-    s.relation = Kit.pick(RELATIONS, r);
-    s.missions = Kit.sample(MISSIONS, 2, r);
+    s.place = Kit.take(s, "lugares", PLACES);
+    s.relation = Kit.take(s, "relaciones", RELATIONS);
+    s.missions = Kit.draw(s, "misiones", MISSIONS, 2);
     s.twistSet = [];
     s.inj = 0;
     s.cursor = 0;
@@ -107,7 +117,7 @@
         if (s.cursor >= 2) s.phase = "scene";
       } else if (name === "twist-open" && s.phase === "scene") {
         const r = Kit.rng(s);
-        s.options = Kit.sample(TWISTS.map((_, i) => i).filter(i => !s.twistSet.includes(i)), 3, r);
+        s.options = Kit.draw(s, "giros", TWISTS.map((_, i) => i).filter(i => !s.twistSet.includes(i)), 3, i => TWISTS[i]);
         s.opShow = true;
         s.phase = "twist";
       } else if (name === "twist" && s.phase === "twist") {

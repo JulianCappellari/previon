@@ -19,16 +19,33 @@
     { t: "Cae la comunicación con la base vecina.", a: ["Improvisar antena con chatarra", [0, -8, 0]], b: ["Esperar a que pase la interferencia", [-6, 0, -6]] },
     { t: "El reactor hace un ruido extraño.", a: ["Apagarlo un rato", [-12, 6, 0]], b: ["Dejarlo funcionando", [0, -10, 0]] },
     { t: "Una cocina improvisada hace humo.", a: ["Ventilar abriendo una compuerta", [-10, 0, 0]], b: ["Aguantar el humo", [0, 0, -10]] },
-    { t: "El equipo está muy desanimado.", a: ["Una noche de descanso", [0, -8, 8]], b: ["Seguir al ritmo actual", [0, 0, -8]] }
+    { t: "El equipo está muy desanimado.", a: ["Una noche de descanso", [0, -8, 8]], b: ["Seguir al ritmo actual", [0, 0, -8]] },
+    { t: "Una grieta nueva aparece en el techo del dormitorio.", a: ["Sellarla con lo que haya", [-6, -4, 0]], b: ["Mudar a todos a la sala común", [-10, 0, -4]] },
+    { t: "La nieve tapa la entrada principal.", a: ["Palear entre todos", [0, -4, -8]], b: ["Salir por la compuerta de emergencia", [-8, -6, 0]] },
+    { t: "Se descompone la comida enlatada de un estante.", a: ["Descartarla y racionar", [0, 0, -10]], b: ["Comerla igual y arriesgarse", [0, 0, -14]] },
+    { t: "Un cable pelado hace chispas junto al tablero.", a: ["Cortar la energía y repararlo", [-4, -10, 0]], b: ["Aislarlo con cinta y seguir", [0, -6, -6]] },
+    { t: "La estufa principal se apaga de golpe.", a: ["Reencenderla gastando combustible", [6, -12, 0]], b: ["Abrigarse y esperar", [-12, 0, -4]] },
+    { t: "Alguien se tuerce un tobillo al volver del depósito.", a: ["Parar el trabajo y cuidarlo", [0, -4, 8]], b: ["Ajustar un vendaje y continuar", [0, 0, -10]] },
+    { t: "Una tormenta eléctrica interfiere con los instrumentos.", a: ["Desconectar todo hasta que pase", [0, -8, 0]], b: ["Arriesgarse y seguir midiendo", [0, -2, -8]] },
+    { t: "El agua de la cocina se congela en las cañerías.", a: ["Calentar las cañerías con energía", [-4, -8, 0]], b: ["Derretir nieve a mano", [0, 0, -8]] },
+    { t: "Una discusión estalla por el reparto de tareas.", a: ["Hacer una reunión larga", [0, -4, 6]], b: ["Imponer turnos y seguir", [0, 0, -10]] },
+    { t: "El tanque de combustible auxiliar tiene una pérdida lenta.", a: ["Trasvasarlo ahora", [-6, -6, 0]], b: ["Dejar que se agote", [0, -14, 0]] },
+    { t: "Un golpe de viento se lleva parte del techo del depósito.", a: ["Salir a asegurarlo", [0, -4, -10]], b: ["Mover las provisiones adentro", [-8, -4, 0]] },
+    { t: "La luz del día apenas dura unas horas y el ánimo cae.", a: ["Encender luces extra", [0, -10, 6]], b: ["Aguantar a oscuras", [0, 0, -10]] },
+    { t: "El filtro del aire de la sala común se obstruye.", a: ["Limpiarlo y perder calor al abrir", [-8, 0, 4]], b: ["Dejarlo así unas horas", [0, 0, -12]] },
+    { t: "Se descarga la batería del radio de emergencia.", a: ["Recargarla con el generador", [0, -12, 0]], b: ["Usar la radio solo dos minutos por día", [-6, 0, -6]] }
   ];
 
   const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
+  const planOf = s => s.plan || { drain: 8, repair: 5, reserve: 1 };
 
   function startDay(s) {
     s.phase = "intro";
     s.cursor = 0;
     s.choices = [];
     s.crisis = null;
+    const [drain, repair, reserve] = Kit.scenario(s, "consumo-y-reserva", [[8, 10, 12], [5, 7, 9], [1, 8, 12]]);
+    s.plan = { drain, repair, reserve };
   }
 
   function resolveDay(s) {
@@ -38,7 +55,8 @@
     const count = id => picks.filter(p => p.id === id).length;
     const roleOf = seat => s.roles[seat];
     let heat = s.m.heat - (8 + (w === 1 ? 4 : w === 2 ? 14 : 0));
-    let energy = s.m.energy - 8;
+    const plan = planOf(s);
+    let energy = s.m.energy - plan.drain;
     let health = s.m.health;
     let ant = s.m.ant;
     const tended = count("tend") > 0;
@@ -50,16 +68,16 @@
         const risk = w === 2 ? (tended ? 6 : 14) : w === 1 ? 4 : 0;
         health -= risk;
       } else if (p.id === "reactor") heat += 12;
-      else if (p.id === "repair") { ant += role === 1 ? 28 : 14; energy -= 5; }
+      else if (p.id === "repair") { ant += role === 1 ? 28 : 14; energy -= plan.repair; }
       else if (p.id === "tend") health += role === 2 ? 14 : 6;
     });
     if (heat < 20) health -= 5;
     s.m = { heat: clamp(heat), energy: clamp(energy), health: clamp(health), ant: clamp(ant) };
     log.push(WEATHER[w] + ". Salieron " + count("out") + ", reactor " + count("reactor") + ", antena " + count("repair") + ", atención " + count("tend") + ".");
     s.dayLog = log;
-    if (s.m.ant >= 100) { end(s, true); return; }
     if (s.m.heat <= 0 || s.m.energy <= 0 || s.m.health <= 0) { end(s, false); return; }
-    s.crisis = Kit.pick(CRISES, Kit.rng(s));
+    if (s.m.ant >= 100 && s.m.energy >= plan.reserve) { end(s, true); return; }
+    s.crisis = Kit.take(s, "crisis", CRISES);
     s.phase = "crisis";
   }
 
@@ -79,7 +97,7 @@
     summary: "Seis días de tormenta polar: reparen la antena sin que se agoten el calor, la energía ni la salud del equipo.",
     rules: [
       "El equipo es cooperativo. Hay que dejar la antena al 100 % antes de terminar el día 6 sin que Calor, Energía o Salud lleguen a 0. Cada persona tiene un rol: Meteorólogo (ve el clima del día), Ingeniero (repara el doble), Médico (cura más), Logístico (trae más combustible) y Comandante (elige dos acciones). Si hay más de cinco personas, el resto son técnicos sin habilidad especial.",
-      "Cada día el Meteorólogo ve en privado el clima (salvo en un día de tormenta electromagnética), el equipo debate 90 segundos y cada persona elige en secreto: salir al exterior, mantener el reactor, reparar la antena o atender al equipo. El clima desgasta los medidores y salir con ventisca hiere a quien sale.",
+      "Cada día se anuncia el consumo, el costo de cada reparación y la reserva para transmitir. El Meteorólogo puede compartir el clima. El equipo debate y cada persona elige su acción en secreto.",
       "Cada noche hay una crisis y hay que sacrificar un recurso para salvar otro. El puntaje es compartido: 200 más el promedio de medidores y 50 por cada día ahorrado. Si pierden, el puntaje es el avance de la antena."
     ],
     fmt: value => value + " pts",
@@ -101,6 +119,8 @@
     view(s) {
       const n = s.players.length;
       const progress = { cur: s.day + 1, total: DAYS, label: "Día" };
+      const plan = planOf(s);
+      const briefing = Kit.helper("Consumo diario · " + plan.drain + " de energía. Reparar · " + plan.repair + " de energía. Reserva para transmitir · " + plan.reserve + ".");
       const roleName = seat => (s.roles[seat] < 5 ? ROLES[s.roles[seat]] : "Técnico");
       if (s.phase === "intro") {
         return {
@@ -115,7 +135,7 @@
         return { title: s.players[seat], tag: "Pronóstico privado del Meteorólogo", progress, private: seat, body: `${Kit.callout("Informe", text)}${Kit.helper("Podés compartirlo con el equipo… o no.")}<div>${Kit.btn("Entendido", "ack")}</div>` };
       }
       if (s.phase === "debate") {
-        return { title: "Debate del equipo", tag: "Día " + (s.day + 1), progress, body: `${meters(s)}${Kit.timer(90, "Debatir")}<div>${Kit.btn("Asignar tareas", "assign-start")}</div>` };
+        return { title: "Debate del equipo", tag: "Día " + (s.day + 1), progress, body: `${meters(s)}${briefing}${Kit.timer(90, "Debatir")}<div>${Kit.btn("Asignar tareas", "assign-start")}</div>` };
       }
       if (s.phase === "assign") {
         const seat = s.cursor;

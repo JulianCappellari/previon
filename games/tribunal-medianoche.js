@@ -5,7 +5,19 @@
   const CASES = [
     { title: "El robo del trofeo de oro durante el casamiento del embajador", place: "el salón principal", item: "la vitrina del trofeo" },
     { title: "El envenenamiento de la salsa picante del chef antes de la final gastronómica", place: "la cocina", item: "el frasco de especias" },
-    { title: "La desaparición de la caja fuerte del club de barrio", place: "la secretaría del club", item: "la caja fuerte" }
+    { title: "La desaparición de la caja fuerte del club de barrio", place: "la secretaría del club", item: "la caja fuerte" },
+    { title: "El robo de la cámara de un fotógrafo famoso durante la inauguración de una muestra", place: "la sala de exposiciones", item: "la vitrina de la cámara" },
+    { title: "El sabotaje a la torta de la boda del intendente", place: "la cocina del salón", item: "la heladera de la torta" },
+    { title: "La desaparición de la bandera ganada en el torneo escolar", place: "la sala de profesores", item: "el armario de trofeos" },
+    { title: "El apagón provocado en el estadio durante el clásico", place: "la sala de máquinas", item: "el tablero eléctrico" },
+    { title: "La pérdida del manuscrito de un escritor antes de la feria del libro", place: "la oficina de la editorial", item: "el cajón del escritorio" },
+    { title: "El cambio de etiquetas en las botellas de vino de la cena de gala", place: "la bodega", item: "el estante de las botellas" },
+    { title: "El robo de la recaudación de la kermés del colegio", place: "la tesorería", item: "la caja de metal" },
+    { title: "La rotura del reloj histórico de la plaza el día del aniversario", place: "la torre del reloj", item: "el mecanismo del reloj" },
+    { title: "La desaparición del disco de oro de una banda local", place: "el estudio de grabación", item: "la pared de los premios" },
+    { title: "El corte de la cinta de la carrera solidaria antes de la largada", place: "la línea de partida", item: "el rollo de cinta" },
+    { title: "El robo de la receta secreta del dulce de leche de la fábrica", place: "el laboratorio de la fábrica", item: "la caja de las recetas" },
+    { title: "La desaparición de las llaves del museo la noche antes de abrirlo", place: "la conserjería", item: "el tablero de llaves" }
   ];
   const TRUE_EV = ["Un registro de acceso muestra que {P} estuvo en {L} a la hora del hecho.", "Una prenda de {P} apareció cerca de {X}.", "Un mensaje de {P} dice: «Después hablamos de lo que pasó en {L}»."];
   const DECOY_EV = ["Un testigo vio a {P} discutiendo cerca de {L} horas antes.", "Un comprobante a nombre de {P} aparece en el expediente, con la fecha borrosa.", "{P} dijo no recordar dónde estaba esa noche."];
@@ -68,7 +80,7 @@
       s.defensor = order[2];
       s.witnesses = order.slice(3, 3 + wc);
       s.jury = order.slice(3 + wc);
-      s.caseIdx = Kit.int(r, CASES.length);
+      s.caseIdx = Kit.drawIndexes(s, "casos", CASES, 1)[0];
       s.culprit = r() < 0.5 ? s.accused : Kit.pick(s.witnesses, r);
       s.guilty = s.culprit === s.accused;
       s.tok = players.map(() => 0);

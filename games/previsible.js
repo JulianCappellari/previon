@@ -8,9 +8,35 @@
     ["Superpoder:", ["Volar", "Invisibilidad", "Leer mentes", "Viajar en el tiempo"]],
     ["Un domingo ideal es…", ["Dormir", "Asado con amigos", "Peli en casa", "Salir a caminar"]],
     ["Para una cena importante, llevás…", ["Vino", "Postre", "Flores", "Nada"]],
-    ["En un viaje en auto, ¿qué sos?", ["Copiloto", "Dueño del volante", "Durmiente", "DJ"]]
+    ["En un viaje en auto, ¿qué sos?", ["Copiloto", "Dueño del volante", "Durmiente", "DJ"]],
+    ["Un amigo cancela un plan hace cinco minutos. ¿Qué hacés primero?", ["Busco reemplazo", "Propongo otra fecha", "Me quedo y cocino", "Salgo igual"]],
+    ["En una discusión de dos amigos, ¿qué harías?", ["Pregunto por separado", "Pido que se escuchen", "Espero que se arreglen", "Cambio de tema"]],
+    ["¿Qué tarea agarrás cuando hay que ordenar?", ["Platos", "Mesa", "Piso", "Guardar sobras"]],
+    ["Si el grupo tiene una tarde libre, ¿qué proponés?", ["Algo al aire libre", "Un juego de mesa", "Ir a comer", "Visitar un lugar nuevo"]],
+    ["¿Qué perdonás más fácil en una juntada?", ["Una llegada tarde", "Que falte comida", "Una mala playlist", "Un cambio de lugar"]],
+    ["Un asado sin…", ["Chimichurri", "Ensalada", "Pan", "Vino"]],
+    ["Una salida con amigos:", ["Cine", "Bar", "Plaza", "Casa de alguien"]],
+    ["Un animal para ser:", ["Perro", "Gato", "Águila", "Delfín"]],
+    ["Si pudieras vivir en otra época:", ["Medieval", "Años 80", "Futuro", "Antigua Roma"]],
+    ["Un domingo ideal:", ["Siesta", "Fútbol", "Cocinar", "Salir de paseo"]],
+    ["Superhéroe favorito:", ["Batman", "Spider-Man", "Superman", "Mujer Maravilla"]],
+    ["Una bebida para brindar:", ["Fernet", "Cerveza", "Vino", "Champagne"]],
+    ["Un deporte para practicar:", ["Fútbol", "Tenis", "Natación", "Básquet"]],
+    ["Estación del año:", ["Verano", "Otoño", "Invierno", "Primavera"]],
+    ["Un viaje en tren por:", ["Europa", "Patagonia", "Japón", "Norteamérica"]],
+    ["Un postre irresistible:", ["Flan", "Chocotorta", "Helado", "Torta de chocolate"]],
+    ["Para no aburrirte:", ["Música", "Series", "Libros", "Videojuegos"]],
+    ["Un super sentido:", ["Vista", "Oído", "Olfato", "Tacto"]],
+    ["Mascota ideal:", ["Perro grande", "Gato", "Tortuga", "Pez"]],
+    ["Elegí un color:", ["Azul", "Rojo", "Verde", "Amarillo"]],
+    ["Una comida de madrugada:", ["Pizza", "Sándwich", "Medialunas", "Hamburguesa"]],
+    ["Una película para ver mil veces:", ["Comedia", "Terror", "Acción", "Animación"]],
+    ["Para perder el tiempo:", ["Redes", "Dormir", "Caminar", "Jugar a las cartas"]],
+    ["Una ciudad para visitar:", ["Roma", "Nueva York", "Tokio", "Río de Janeiro"]],
+    ["Un talento escondido:", ["Cantar", "Cocinar", "Dibujar", "Bailar"]]
   ];
   const ROUNDS = 4;
+  const aim = s => s.targets?.[s.round];
 
   Kit.register({
     id: "previsible", title: "Previsible", category: "Psicología", color: "#ffd9ec", glyph: "🔮",
@@ -18,14 +44,16 @@
     summary: "Ganás si algunos te predicen, pero no todos: hay que ser conocido sin ser transparente.",
     rules: [
       "En cada ronda hay una pregunta con cuatro opciones. Cada persona elige su respuesta y, además, predice lo que eligió cada una de las demás, todo en secreto.",
-      "Si entre 1 y (n − 2) personas acertaron tu elección, ganás 2 puntos. Si nadie te predijo o si todos te predijeron, ganás 0.",
+      "Cada ronda te pide una cantidad exacta de personas que deberían predecirte. Si clavás ese número, ganás 4 puntos. Si quedás a uno y todavía dividiste a la mesa, ganás 1.",
       "Cada predicción correcta que hacés suma 1 punto. Son 4 preguntas."
     ],
     fmt: v => v + " pts",
 
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
-      s.order = Kit.shuffle([...Array(PROMPTS.length).keys()], Kit.rng(s));
+      s.order = Kit.drawIndexes(s, "situaciones", PROMPTS, ROUNDS);
+      s.targets = Kit.draw(s, "objetivos-de-prediccion", Array.from({ length: players.length - 2 }, (_, i) => i + 1), Math.min(ROUNDS, players.length - 2));
+      if (s.targets.length < ROUNDS) s.targets = Array.from({ length: ROUNDS }, (_, i) => s.targets[i % s.targets.length]);
       s.round = 0; s.cursor = 0; s.picks = []; s.preds = [];
       return s;
     },
@@ -44,7 +72,7 @@
       const predicts = Kit.others(n, seat).map(i => `<label class="field">${Kit.esc("¿Qué eligió " + s.players[i] + "?")}<select name="p${i}">${opts.map((o, k) => `<option value="${k}">${Kit.esc(o)}</option>`).join("")}</select></label>`).join("");
       return {
         title: s.players[seat], tag: q, progress, private: seat,
-        body: Kit.form("turn", `${Kit.callout("Pregunta", q)}${field}${predicts}`, "Confirmar")
+        body: Kit.form("turn", `${Kit.callout("Pregunta", q)}${aim(s) ? Kit.helper("Para sumar 4, buscá que te acierten " + aim(s) + " de " + (n - 1) + " rivales.") : ""}${field}${predicts}`, "Confirmar")
       };
     },
 
@@ -59,7 +87,10 @@
         if (s.cursor >= n) {
           s.hits = s.players.map((_, i) => s.players.filter((__, j) => j !== i && s.preds[j][i] === s.picks[i]).length);
           s.players.forEach((_, i) => {
-            if (s.hits[i] >= 1 && s.hits[i] <= n - 2) s.scores[i] += 2;
+            const target = aim(s);
+            if (s.hits[i] >= 1 && s.hits[i] <= n - 2) {
+              s.scores[i] += target ? s.hits[i] === target ? 4 : Number(Math.abs(s.hits[i] - target) === 1) : 2;
+            }
             s.scores[i] += Kit.others(n, i).filter(j => s.preds[i][j] === s.picks[j]).length;
           });
           s.phase = "result";

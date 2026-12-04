@@ -41,9 +41,7 @@
   const fmtTime = ms => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
 
   function draw(s) {
-    const index = s.deck[s.pos % s.deck.length];
-    s.pos++;
-    return index;
+    return Kit.drawIndexes(s, "misiones", pool, 1)[0];
   }
 
   function lastPlace(s) {
@@ -66,7 +64,7 @@
     rules: [
       "Cada persona recibe en privado 2 micro-misiones (dar un pedido social a otra persona sin que lo note). Después el celu queda en el centro con el reloj de la partida.",
       "Cuando cumplís una, tocás «Cumplí una misión», elegís quién te la valida y esa persona responde Sí o No. Una misión leve vale +20 y una difícil +40. Después recibís una nueva en privado.",
-      "Desde el minuto 3, quien va último puede apretar EL INTERRUPTOR: la tabla se da vuelta y el último pasa a ser el primero. Se usa una sola vez y se desactiva en los últimos 20 segundos. Gana quien lidera al final."
+      "El Interruptor invierte el orden de la tabla. Sólo puede activarlo quien va último y dentro de la ventana anunciada. Gana quien lidera al final."
     ],
     options: [{ name: "mode", legend: "Modo", default: 360, choices: [{ value: 360, label: "6 minutos · 1 interruptor" }, { value: 600, label: "10 minutos · doble interruptor" }] }],
     fmt: value => value + " pts",
@@ -75,8 +73,8 @@
       const s = Kit.base(this, players, opts, seed);
       s.total = opts.mode === 600 ? 600 : 360;
       s.switches = opts.mode === 600 ? 2 : 1;
-      s.deck = Kit.shuffle(pool.map((_, i) => i), Kit.rng(s));
-      s.pos = 0;
+      const [start, end] = Kit.scenario(s, "ventanas-del-interruptor", [[135, 150, 165, 180, 195], [20, 30, 40, 50]]);
+      s.switchWindow = [start * 1000, end * 1000];
       s.m = players.map(() => [draw(s), draw(s)]);
       s.phase = "read";
       s.cursor = 0;
@@ -127,14 +125,15 @@
       const left = s.until - Date.now();
       const elapsed = s.total * 1000 - left;
       const losers = lastPlace(s);
-      const canSwitch = s.switches > 0 && elapsed >= 180000 && left > 20000;
+      const [start, end] = s.switchWindow || [180000, 20000];
+      const canSwitch = s.switches > 0 && elapsed >= start && left > end;
       return {
         title: "La mesa en carrera", tag: "Tiempo restante", wide: true,
         body: `<p class="big-number" aria-live="off"><span data-until="${s.until}" data-expire="time">${fmtTime(left)}</span></p>
           ${board(s)}${s.last ? Kit.callout("Último movimiento", s.last) : ""}
           <div class="dialog-actions">${Kit.btn("Cumplí una misión", "claim-open")}
           ${s.switches > 0 ? `<button class="button button-yellow" type="button" data-g="switch" data-v="" ${canSwitch ? "" : "disabled"}>EL INTERRUPTOR ${Kit.ARROW}</button>` : ""}</div>
-          ${s.switches > 0 ? Kit.helper(canSwitch ? "Solo puede apretarlo quien va último: " + losers.map(seat => s.players[seat]).join(" o ") + "." : "El Interruptor se habilita desde el minuto 3 y hasta 20 segundos antes del final.") : Kit.helper("El Interruptor ya se usó.")}
+          ${s.switches > 0 ? Kit.helper(canSwitch ? "Pueden activarlo " + losers.map(seat => s.players[seat]).join(" o ") + "." : "Ventana de activación · desde " + start / 1000 + " s de juego hasta que queden " + end / 1000 + " s.") : Kit.helper("El Interruptor ya se usó.")}
           <details><summary>Terminar la partida ahora</summary>${Kit.btn("Terminar ya", "time", "", "outline")}</details>`
       };
     },
@@ -170,7 +169,8 @@
       } else if (name === "ack2" && s.phase === "fresh") s.phase = "play";
       else if (name === "switch" && s.phase === "play") {
         const left = s.until - Date.now();
-        if (s.switches < 1 || s.total * 1000 - left < 180000 || left <= 20000) return "El Interruptor todavía no se puede usar.";
+        const [start, end] = s.switchWindow || [180000, 20000];
+        if (s.switches < 1 || s.total * 1000 - left < start || left <= end) return "El Interruptor está fuera de su ventana.";
         invert(s);
         s.switches--;
         s.last = "¡EL INTERRUPTOR! La tabla se dio vuelta.";

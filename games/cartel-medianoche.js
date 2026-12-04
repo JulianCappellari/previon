@@ -11,12 +11,27 @@
     { name: "Mercado flojo", demand: 0.7, tax: 0, text: "La demanda baja un 30 %." },
     { name: "Impuesto de lujo", demand: 1, tax: 0.1, text: "El fisco se queda con el 10 % de lo que vendas." }
   ];
+  for (const [name, cost] of [["Insumos baratos", 6], ["Proveedores caros", 16], ["Flete urgente", 22]]) {
+    for (const [demand, demandText] of [[0.8, "baja un 20 %"], [1.15, "sube un 15 %"], [1.4, "sube un 40 %"]]) {
+      for (const ceiling of [30, 40]) {
+        EVENTS.push({
+          name, cost, demand, ceiling, tax: ceiling === 40 ? 0.15 : 0,
+          text: "La demanda " + demandText + ". Producir cuesta $" + cost + " por unidad. " +
+            (ceiling === 30 ? "Nadie compra a $40." : "Se cobra un 15 % de cada venta.")
+        });
+      }
+    }
+  }
+  const costOf = s => s.event.cost ?? UNIT_COST;
+  const levy = s => s.waste ?? 0;
+  const wasteText = s => levy(s) ? " Retirar sobrantes cuesta $" + levy(s) + " por unidad sin vender." : "";
   const money = v => (v < 0 ? "−$" : "$") + Math.abs(v);
 
   function startRound(s) {
     const r = Kit.rng(s);
     const n = s.players.length;
-    s.event = Kit.pick(EVENTS, r);
+    s.event = Kit.take(s, "eventos", EVENTS);
+    s.waste = Kit.take(s, "costo-sobrantes", [0, 2, 4, 6, 8, 10]);
     const base = Math.round(n * (1.3 + r() * 0.9));
     s.demand = Math.max(3, Math.round(base * s.event.demand));
     s.phase = "demand";
@@ -30,6 +45,7 @@
     let demand = s.demand;
     const levels = [...new Set(s.sets.map(x => x.price))].sort((a, b) => a - b);
     for (const price of levels) {
+      if (price > (s.event.ceiling ?? 40)) break;
       const group = s.sets.map((x, i) => ({ i, units: x.units, price: x.price })).filter(x => x.price === price);
       const total = group.reduce((sum, x) => sum + x.units, 0);
       if (demand <= 0) break;
@@ -49,7 +65,7 @@
     const rows = s.sets.map((x, i) => {
       const revenue = sold[i] * x.price;
       const tax = Math.round(revenue * s.event.tax);
-      return { units: x.units, price: x.price, sold: sold[i], profit: revenue - tax - x.units * UNIT_COST };
+      return { units: x.units, price: x.price, sold: sold[i], profit: revenue - tax - x.units * costOf(s) - (x.units - sold[i]) * levy(s) };
     });
     rows.forEach((row, i) => { s.scores[i] += row.profit; });
     const prices = rows.map(row => row.price);
@@ -62,9 +78,9 @@
     min: 4, max: 10, time: "20–25 min", device: "1 celu",
     summary: "Todos venden el mismo elixir. Pacten un precio alto… y fíjense quién baja el suyo por abajo de la mesa.",
     rules: [
-      "Cada ronda el mercado compra una cantidad limitada de unidades. Tenés 60 segundos de cumbre para pactar precios y cuotas. Producir cada unidad cuesta $10.",
+      "Cada ronda el mercado compra una cantidad limitada de unidades. Tenés 60 segundos de cumbre para pactar precios y cuotas. Revisá el costo, el impuesto y el precio máximo que paga el público antes de ofertar.",
       "Después cada persona elige en secreto cuántas unidades produce (1 a 5) y a qué precio las vende ($10, $20, $30 o $40). El mercado compra primero al más barato, luego al siguiente, hasta agotar la demanda.",
-      "Lo que no se vende es plata perdida. Si dos venden al mismo precio y no alcanza, se reparte en proporción. Hay eventos de mercado: boom, mercado flojo e impuesto. Gana quien termina la ronda 6 con más plata."
+      "Toda unidad producida se paga. Puede haber un cargo adicional por lo que sobra. Si dos venden al mismo precio, se reparte en proporción. Por encima del precio máximo nadie compra. Gana quien termina la sexta ronda con más plata."
     ],
     fmt: money,
 
@@ -82,21 +98,21 @@
       if (s.phase === "demand") {
         return {
           title: "El mercado compra " + s.demand + " unidades", tag, progress,
-          body: `${Kit.callout(s.event.name, s.event.text)}${Kit.ranking(s.players, s.scores, money)}<div>${Kit.btn("Abrir la cumbre", "summit")}</div>`
+          body: `${Kit.callout(s.event.name, s.event.text + wasteText(s))}${Kit.ranking(s.players, s.scores, money)}<div>${Kit.btn("Abrir la cumbre", "summit")}</div>`
         };
       }
       if (s.phase === "summit") {
         return {
           title: "La cumbre del cártel", tag, progress,
-          body: `${Kit.callout("A pactar", "Demanda de hoy: " + s.demand + " unidades. Cada unidad cuesta $10 producirla. Vale prometer lo que quieran.")}${Kit.timer(60, "Iniciar cumbre")}<div>${Kit.btn("Pasar a fijar precios", "set-start")}</div>`
+          body: `${Kit.callout("Demanda acordada", s.demand + " unidades.")}${Kit.callout(s.event.name, s.event.text + wasteText(s))}${Kit.timer(60, "Iniciar cumbre")}<div>${Kit.btn("Pasar a fijar precios", "set-start")}</div>`
         };
       }
       if (s.phase === "set") {
         const seat = s.cursor;
         return {
           title: s.players[seat], tag: "Fijación secreta", progress, private: seat,
-          body: Kit.form("set", `${Kit.callout("Mercado", "Demanda " + s.demand + " · producir cuesta $10 por unidad.")}
-            ${Kit.choices("units", "Unidades a producir", [1, 2, 3, 4, 5].map(u => ({ value: u, label: u + (u === 1 ? " unidad" : " unidades"), hint: "Costo " + money(u * 10) })))}
+          body: Kit.form("set", `${Kit.callout("Mercado", "Demanda " + s.demand + " · costo " + money(costOf(s)) + " por unidad · máximo vendible " + money(s.event.ceiling ?? 40) + " · impuesto " + Math.round(s.event.tax * 100) + " %." + wasteText(s))}
+            ${Kit.choices("units", "Unidades a producir", [1, 2, 3, 4, 5].map(u => ({ value: u, label: u + (u === 1 ? " unidad" : " unidades"), hint: "Costo " + money(u * costOf(s)) })))}
             ${Kit.choices("price", "Precio de venta", PRICES.map(p => ({ value: p, label: "$" + p })))}`, "Confirmar")
         };
       }

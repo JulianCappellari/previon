@@ -2,8 +2,8 @@
 - Memory schema: 2.0
 - Updated: 2026-12-04 (America/Buenos_Aires)
 - Last agent: Codex
-- Branch/HEAD: Sin repositorio Git inicializado en el directorio provisto.
-- Evidence freshness: 97 fichas y PWA listas en PREVION-004, verificadas en Node y Chrome local. El diseño base y su excepción de paleta se registraron en PREVION-002.
+- Branch/HEAD: rama main. La actualización de PREVION-005 a PREVION-013 toma 2cccca6 como punto de partida. Consultar Git para verificar la revisión actual.
+- Evidence freshness: PREVION-013 verificó rutas y desvíos de fútbol, planificación exacta y un prototipo de emparejamiento. 193 pruebas. Paquete 8dfd27d92d1be0e0.
 
 ## Purpose and scope
 Previón reúne juegos presenciales de fútbol, lógica, conversación, creatividad y engaño para grupos de amigos. Cada ficha indica los tamaños compatibles. Un dispositivo compartido y texto en español rioplatense.

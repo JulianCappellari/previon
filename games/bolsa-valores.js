@@ -42,16 +42,24 @@
     { cat: "Deportes y fútbol", q: "¿Cuántos kilómetros mide una maratón?", a: 42.195, tol: 7, unit: "km" }
   ];
 
+  let bank;
+  const questionBank = () => bank ||= [...QUESTIONS, ...Kit.numericalCases("stocks")];
+
   const r2 = value => Math.round(value * 100) / 100;
   const M = value => "$" + String(r2(value)).replace(".", ",") + " M";
 
   function mults(s, round) {
     const last = round === s.rounds - 1;
-    return { first: last ? 3 : 2.2, second: last ? 1.8 : 1.4, loss: 0.4, crash: 2.5, monopoly: last ? 2.5 : 1.7 };
+    const [crash, loss, reserve] = s.market || [2.5, 0.4, 0.9];
+    return { first: last ? 3 : 2.2, second: last ? 1.8 : 1.4, loss, crash, reserve, monopoly: last ? 2.5 : 1.7 };
   }
+  const marketText = (s, m = mults(s, s.round)) => "Desplome ×" + m.crash + " · Capital quieto ×" + m.reserve + " · Fuera del podio ×" + m.loss;
 
   function nextQuestion(s) {
-    s.q = s.deck[s.pos++ % s.deck.length];
+    const questions = questionBank();
+    const rank = s.adaptive && Kit.numericalPriority(s);
+    s.q = Kit.draw(s, "preguntas", questions.map((_, i) => i), 1, i => questions[i],
+      rank ? i => rank(questions[i]) : undefined)[0];
   }
 
   function targetsOf(s, seat) {
@@ -59,10 +67,11 @@
   }
 
   function settle(s) {
-    const q = QUESTIONS[s.q];
+    const q = questionBank()[s.q];
     const m = mults(s, s.round);
     const n = s.players.length;
     const dist = s.ans.map(a => Math.abs(a - q.a));
+    if (s.adaptive) Kit.recordSkill(s, "estimacion/" + s.id, dist.filter(error => error <= q.tol).length, n);
     const order = dist.map((d, seat) => ({ d, seat })).sort((a, b) => a.d - b.d || a.seat - b.seat);
     const rank = Array(n);
     order.forEach((row, index) => { rank[row.seat] = index > 0 && row.d === order[index - 1].d ? rank[order[index - 1].seat] : index + 1; });
@@ -91,7 +100,7 @@
           if (key !== "self" && !crash && rank[target] === 1) commission[target] += 0.2 * amount * (mult - 1);
         }
       }
-      return total + Math.max(0, capital - invested) * 0.9;
+      return total + Math.max(0, capital - invested) * m.reserve;
     });
     s.result = {
       answer: q.a, crash, rows: s.players.map((_, seat) => ({
@@ -108,6 +117,7 @@
     s.cursor = 0;
     s.inv = [];
     s.ans = [];
+    s.market = Kit.scenario(s, "mercado", [[2, 2.5, 3, 3.5], [0.25, 0.4, 0.55], [0.75, 0.85, 0.9]]);
     nextQuestion(s);
   }
 
@@ -118,18 +128,17 @@
     rules: [
       "Cada ronda se anuncia solo el tema. Negocien en voz alta y después repartan en secreto tu capital entre vos, tus amigos, el Desplome y plata quieta.",
       "Se muestra la pregunta (un número) y todos responden en privado. El más cercano multiplica lo invertido en él ×2,2, el segundo ×1,4 y el resto pierde el 60 %. El primero cobra además una comisión del 20 % sobre lo que ganaron sus inversores.",
-      "Si ni la mejor respuesta entra en el margen, hay Desplome: quienes apostaron a él ×2,5. La plata sin invertir pierde el 10 %. Si casi toda la mesa se junta en la misma persona, su premio baja a ×1,7. En la última ronda los premios suben. Cada uno puede vetar un tema una vez."
+      "Si ni la mejor respuesta entra en el margen, hay Desplome. Antes de invertir se publican los multiplicadores del Desplome, del capital quieto y de quienes quedan fuera del podio. Si casi toda la mesa invierte en la misma persona, se reduce su premio."
     ],
     options: [{ name: "rounds", legend: "Duración", default: 7, choices: [{ value: 7, label: "7 rondas" }, { value: 4, label: "Express · 4 rondas" }] }],
     fmt: M,
 
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
+      s.adaptive = true;
       s.rounds = opts.rounds === 4 ? 4 : 7;
       s.scores = players.map(() => 10);
       s.veto = players.map(() => true);
-      s.deck = Kit.shuffle(QUESTIONS.map((_, i) => i), Kit.rng(s));
-      s.pos = 0;
       s.round = 0;
       startRound(s);
       return s;
@@ -137,7 +146,7 @@
 
     view(s) {
       const n = s.players.length;
-      const q = QUESTIONS[s.q];
+      const q = questionBank()[s.q];
       const progress = { cur: s.round + 1, total: s.rounds, label: "Ronda" };
       const last = s.round === s.rounds - 1;
       const tag = last ? "Ronda final · premios más grandes" : "Ronda " + (s.round + 1);
@@ -148,7 +157,7 @@
         return {
           title: "Tema: " + q.cat, tag, progress,
           body: `${Kit.callout("Mercado ciego", "Todavía no se ve la pregunta. Hagan lobby: ¿quién sabe de " + q.cat.toLowerCase() + "? ¿quién está tirando humo?")}
-            ${Kit.timer(25, "Iniciar lobby")}${board}
+            ${Kit.helper(marketText(s))}${Kit.timer(25, "Iniciar lobby")}${board}
             <div class="dialog-actions">${holders}</div>
             <div>${Kit.btn("Abrir la rueda", "open")}</div>`
         };
@@ -163,7 +172,7 @@
         return {
           title: s.players[seat], tag: "Tu cartera · " + q.cat, progress, private: seat,
           body: Kit.form("invest", `${Kit.callout("Capital líquido", M(cash))}
-            ${Kit.helper("Lo que no inviertas pierde el 10 % por inflación. El Desplome paga ×2,5 si ni la mejor respuesta entra en el margen.")}${fields}`, "Confirmar cartera")
+            ${Kit.helper(marketText(s))}${fields}`, "Confirmar cartera")
         };
       }
       if (s.phase === "question") {
@@ -184,7 +193,7 @@
       const res = s.result;
       return {
         title: res.crash ? "¡Desplome del mercado!" : "La respuesta era " + String(res.answer).replace(".", ","), tag: "Liquidación", progress,
-        body: `${Kit.helper(res.crash ? "Ni la mejor respuesta entró en el margen de ±" + q.tol + ". Las inversiones en personas perdieron y los que apostaron al Desplome multiplicaron ×2,5." : q.q)}
+        body: `${Kit.helper(res.crash ? "Ni la mejor respuesta entró en el margen de ±" + q.tol + ". Las inversiones en personas perdieron y el Desplome pagó ×" + mults(s, s.round).crash + "." : q.q)}
           <ul class="result-list">${s.players.map((name, seat) => {
             const row = res.rows[seat];
             return `<li><span><strong>${row.rank}° · ${Kit.esc(name)}</strong><small>Respondió ${String(row.ans).replace(".", ",")} · ${M(row.before)} → ${M(row.after)}${row.commission ? " (comisión " + M(row.commission) + ")" : ""}</small></span>
@@ -258,7 +267,10 @@
         return ["invest", data];
       }
       if (s.phase === "question") return ["answer-start", ""];
-      if (s.phase === "answer") return ["answer", { n: String(Math.round(QUESTIONS[s.q].a + (r() - 0.5) * QUESTIONS[s.q].tol * 4)) }];
+      if (s.phase === "answer") {
+        const q = questionBank()[s.q];
+        return ["answer", { n: String(Math.round(q.a + (r() - 0.5) * q.tol * 4)) }];
+      }
       return ["next", ""];
     }
   });

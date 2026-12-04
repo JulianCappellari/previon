@@ -14,7 +14,7 @@
     const picks = s.picks.slice();
     const present = picks.includes(s.needs[s.room]);
     const conflict = hasConflict(picks);
-    const delta = (present ? -5 : 25) + (conflict ? 20 : 0);
+    const delta = (present ? -5 : 25) + (conflict ? s.penalties?.[s.room] ?? 20 : 0);
     s.alert = clamp(s.alert + delta);
     s.roomLog = { present, conflict, delta };
     if (s.room === 3) s.loot = present ? 8 * s.players.length : 4 * s.players.length;
@@ -34,12 +34,13 @@
     const coverers = choice.filter(c => c === "cover").length;
     const trapped = new Set();
     cutters.forEach((cutter, k) => { if (grabbers[k] != null) trapped.add(grabbers[k]); else trapped.add(cutter); });
-    const alert = clamp(s.alert + 25 * grabbers.length - 5 * coverers);
+    const [grabCost, coverGain, bonusLimit] = s.vaultRules || [25, 5, 70];
+    const alert = clamp(s.alert + grabCost * grabbers.length - coverGain * coverers);
     s.finalAlert = alert;
     s.caught = alert >= 100;
     s.loadout = choice.map(c => (c === "grab" ? 2 * share : c === "cut" ? Math.floor(1.5 * share) : share));
     s.trapped = [...trapped];
-    s.scores = s.players.map((_, i) => (s.caught || trapped.has(i) ? 0 : 10 * s.loadout[i] + (alert < 70 ? 50 : 0)));
+    s.scores = s.players.map((_, i) => (s.caught || trapped.has(i) ? 0 : 10 * s.loadout[i] + (alert < bonusLimit ? 50 : 0)));
     end(s);
   }
 
@@ -50,7 +51,7 @@
     rules: [
       "Cada especialista tiene 3 herramientas (Silencioso, Explosivo, Distracción, Electrónico) y ve en privado qué herramienta exige una sola sala. Hay que hablar para juntar la información. La Alerta Policial arranca en 20 %.",
       "En cada sala se debate 60 segundos y cada persona elige su herramienta en secreto. Si alguien usa la que la sala exige, la Alerta baja 5; si no, sube 25. Si hay herramientas incompatibles (Silencioso con Explosivo, o Distracción con Electrónico), sube 20 más. A 100 % cae toda la banda.",
-      "En la bóveda cada persona elige en secreto: Cubrir (su parte justa y baja la Alerta 5), Acaparar (el doble, sube la Alerta 25) o Cortar el Puente (50 % extra y deja atrapado a alguien que acaparó; si nadie acaparó, queda atrapado quien cortó). Escape: 10 puntos por lingote, +50 si la Alerta final es menor a 70 %. Atrapados: 0."
+      "En la bóveda cada persona elige en secreto: Cubrir (su parte justa), Acaparar (el doble) o Cortar el Puente (50 % extra y deja atrapado a alguien que acaparó). Cada partida anuncia cómo cambian el nivel de alerta y el bono de escape."
     ],
     fmt: value => value + " pts",
 
@@ -60,7 +61,10 @@
       const n = players.length;
       s.roleOf = players.map((_, i) => ROLES[i % ROLES.length]);
       s.tools = players.map(() => { const out = Kit.int(r, 4); return [0, 1, 2, 3].filter(t => t !== out); });
-      s.needs = ROOMS.map(() => Kit.int(r, 4));
+      const available = [...new Set(s.tools.flat())];
+      s.needs = Kit.scenario(s, "herramientas-por-sala", ROOMS.map(() => available));
+      s.penalties = Kit.scenario(s, "alertas", ROOMS.map(() => [15, 20, 25, 30]));
+      s.vaultRules = Kit.scenario(s, "dilema-de-boveda", [[18, 24, 30, 36], [3, 5, 7], [60, 65, 70, 75]]);
       const offset = Kit.int(r, 4);
       s.view = players.map((_, i) => (offset + i) % 4);
       s.alert = 20;
@@ -73,7 +77,10 @@
     view(s) {
       const n = s.players.length;
       const progress = { cur: Math.min(s.room + 1, 4), total: 4, label: "Sala" };
-      const alertLine = Kit.helper("Alerta policial: " + s.alert + " %.");
+      const [grabCost, coverGain, bonusLimit] = s.vaultRules || [25, 5, 70];
+      const vault = ["vault-talk", "vault"].includes(s.phase) ? Kit.helper("Cubrir · alerta −" + coverGain + ". Acaparar · alerta +" + grabCost + ". Bono si la alerta termina bajo " + bonusLimit + " %.") : "";
+      const alertLine = vault + Kit.helper("Alerta policial: " + s.alert + " %." +
+        (s.phase === "plan" && s.penalties ? " Incompatibilidad en esta sala: +" + s.penalties[s.room] + " %." : ""));
       if (s.phase === "plan") {
         const seat = s.cursor;
         const room = s.view[seat];
@@ -112,7 +119,7 @@
       const seat = s.cursor;
       return {
         title: s.players[seat], tag: "Tu decisión en la bóveda", progress, private: seat,
-        body: Kit.form("vault", Kit.choices("c", "¿Qué hacés?", [{ value: "cover", label: "Cubrir", hint: "Parte justa, baja la Alerta" }, { value: "grab", label: "Acaparar", hint: "El doble, sube la Alerta" }, { value: "cut", label: "Cortar el Puente", hint: "50 % extra y atrapás a un acaparador" }], undefined, false), "Confirmar")
+        body: vault + Kit.form("vault", Kit.choices("c", "¿Qué hacés?", [{ value: "cover", label: "Cubrir", hint: "Parte justa, baja la Alerta" }, { value: "grab", label: "Acaparar", hint: "El doble, sube la Alerta" }, { value: "cut", label: "Cortar el Puente", hint: "50 % extra. Si nadie acaparó, quedás atrapado." }], undefined, false), "Confirmar")
       };
     },
 

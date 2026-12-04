@@ -34,7 +34,7 @@
     }
   ];
   const sabCount = n => (n >= 9 ? 3 : n >= 6 ? 2 : 1);
-  const dossierSize = n => Math.min(5, Math.max(3, n - 1));
+  const dossierSize = s => s.targetSize ?? Math.min(5, Math.max(3, s.players.length - 1));
   const handSize = n => (n <= 6 ? 5 : 4);
 
   function makeDeck(theme, r) {
@@ -89,7 +89,9 @@
       const s = Kit.base(this, players, opts, seed);
       const r = Kit.rng(s);
       const n = players.length;
-      const theme = Kit.pick(THEMES, r);
+      const theme = Kit.take(s, "temas", THEMES);
+      s.targetSize = Kit.take(s, "cupos-del-dossier-" + players.length,
+        Array.from({ length: Math.min(6, players.length - 1) - 2 }, (_, i) => i + 3));
       s.theme = theme.name;
       const deck = makeDeck(theme, r);
       const sabs = Kit.sample(players.map((_, i) => i), sabCount(n), r);
@@ -146,14 +148,14 @@
       }
       if (s.phase === "vote") {
         const seat = s.cursor;
-        const need = dossierSize(n);
+        const need = dossierSize(s);
         return {
           title: s.players[seat], tag: "Armado del dossier", progress, private: seat,
           body: Kit.form("vote", Kit.checks("pick", "Elegí exactamente " + need + " datos", s.order.map(i => ({ value: i, label: s.noms[i].t }))), "Votar")
         };
       }
       if (s.phase === "review") {
-        const need = dossierSize(n);
+        const need = dossierSize(s);
         const spare = s.spare;
         return {
           title: "Última revisión", tag: "Dossier provisorio", progress,
@@ -214,7 +216,7 @@
         }
       } else if (name === "vote" && s.phase === "vote") {
         const picks = [].concat(value.pick ?? []).map(Number);
-        const need = dossierSize(n);
+        const need = dossierSize(s);
         if (new Set(picks).size !== need || picks.some(i => !s.order.includes(i))) return "Elegí exactamente " + need + " datos.";
         picks.forEach(i => { s.tally[i]++; });
         s.cursor++;
@@ -254,7 +256,7 @@
       if (s.phase === "debate") return ["swap-start", ""];
       if (s.phase === "swap") return r() < 0.5 ? ["swap-skip", ""] : ["swap", { mine: String(Kit.int(r, s.hands[s.cursor].length)), who: String(Kit.pick(Kit.others(n, s.cursor), r)) }];
       if (s.phase === "nominate") return ["nominate", { c: String(Kit.int(r, s.hands[s.cursor].length)) }];
-      if (s.phase === "vote") return ["vote", { pick: Kit.sample(s.order, dossierSize(n), r).map(String) }];
+      if (s.phase === "vote") return ["vote", { pick: Kit.sample(s.order, dossierSize(s), r).map(String) }];
       if (s.phase === "review") return r() < 0.5 || s.spare == null ? ["keep", ""] : ["replace", String(Kit.int(r, s.dossier.length))];
       if (s.phase === "accuse") return ["accuse", { t: String(Kit.pick(Kit.others(n, s.cursor), r)) }];
       return ["finish", ""];

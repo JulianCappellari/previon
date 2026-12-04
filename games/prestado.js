@@ -3,6 +3,19 @@
 /* Prestado: contás tu anécdota, la de otra persona como si fuera tuya o una inventada, y el grupo adivina cuál es. */
 (() => {
   const SEEDS = ["Algo que te pasó en un aeropuerto", "Una vez que te perdiste", "Un papelón en un casamiento", "Una vez que conociste a alguien famoso", "Un viaje que salió mal", "Un malentendido con un vecino", "Un día de lluvia que nunca olvidás"];
+  const storyCues = [
+    "Un objeto cambió de dueño por una confusión", "Una persona que no estaba invitada terminó organizando todo",
+    "El plan cambió tres veces antes de que alguien avisara", "Dos personas escucharon la misma frase y entendieron algo distinto",
+    "Todas las personas sabían algo menos quien tenía que decidir", "Un favor fácil salió mucho más caro de lo esperado",
+    "Un mensaje llegó después de que ya habían resuelto el problema", "Una anécdota que se volvió graciosa recién al otro día"
+  ];
+  const checks = [
+    "Pregunten qué pasó inmediatamente antes y qué hizo el narrador justo después.",
+    "Pidan dos detalles que podría confirmar otra persona.",
+    "Pidan que cuente el mismo momento desde donde estaba otra persona.",
+    "Pregunten qué cosa cambió el plan y qué habría pasado sin ese cambio.",
+    "Pregunten qué parte del relato tartamudearía alguien que estuvo ahí y por qué."
+  ];
   const NA = 2;
   const KIND = ["Propia", "Prestada", "Inventada"];
 
@@ -18,8 +31,12 @@
     s.kind = kind; s.owner = -1; s.story = "";
     if (kind === 0) { const a = Kit.pick(own, r); s.owner = t; s.story = a.txt; s.burned[a.i + "-" + a.k] = true; }
     if (kind === 1) { const a = Kit.pick(others, r); s.owner = a.i; s.story = a.txt; s.burned[a.i + "-" + a.k] = true; }
-    if (kind === 2) s.story = Kit.pick(SEEDS, r);
-    s.votes = {}; s.voters = s.players.map((_, i) => i).filter(i => i !== t && i !== s.owner || (kind === 0 && false));
+    if (kind === 2) s.story = Kit.scenario(s, "historia-inventada", [[...SEEDS, ...storyCues], [
+      "Incluí un detalle que se entendió recién al final.", "Agregá a alguien que se acuerda de otra versión.",
+      "Ubicá dos cosas en el tiempo y explicá cuál pasó primero.", "Mencioná quién dejó confirmado el detalle más raro."
+    ]]).join(". ");
+    s.check = Kit.take(s, "detalle-a-discutir", checks);
+    s.votes = {};
     s.voters = s.players.map((_, i) => i).filter(i => i !== t && i !== (kind === 1 ? s.owner : -1));
     s.cursor = 0; s.phase = "tell";
   }
@@ -52,6 +69,7 @@
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
       s.anec = []; s.burned = {}; s.turn = 0; s.phase = "write"; s.cursor = 0;
+      s.spark = Kit.take(s, "arranque-de-mesa", storyCues);
       return s;
     },
 
@@ -61,7 +79,8 @@
         const seat = s.cursor;
         return {
           title: s.players[seat], tag: "Tus anécdotas", private: seat,
-          body: Kit.form("write", Kit.helper("Escribí " + NA + " anécdotas reales y raras, livianas, que no te incomode que otras personas cuenten.") + Array.from({ length: NA }, (_, i) => Kit.area("a" + i, "Anécdota " + (i + 1), "required")).join(""), "Guardar")
+          body: Kit.form("write", Kit.helper("Escribí " + NA + " anécdotas reales y raras, livianas, que no te incomode que otras personas cuenten.") +
+            (s.spark ? Kit.callout("Si te trabás, pensá en esto", s.spark) : "") + Array.from({ length: NA }, (_, i) => Kit.area("a" + i, "Anécdota " + (i + 1), "required")).join(""), "Guardar")
         };
       }
       const progress = { cur: Math.min(s.turn + 1, n), total: n, label: "Turno" };
@@ -74,7 +93,7 @@
         };
       }
       if (s.phase === "ask") {
-        return { title: "Interrogatorio", tag: s.players[t] + " cuenta y el grupo pregunta", progress, body: `${Kit.callout("A preguntar", "60 segundos para repreguntar detalles. Después votan en secreto.")}${Kit.timer(60, "Interrogar")}<div>${Kit.btn("A votar", "ask")}</div>` };
+        return { title: "Interrogatorio", tag: s.players[t] + " cuenta y el grupo pregunta", progress, body: `${Kit.callout("A preguntar", s.check || "60 segundos para repreguntar detalles. Después votan en secreto.")}${Kit.timer(60, "Interrogar")}<div>${Kit.btn("A votar", "ask")}</div>` };
       }
       if (s.phase === "vote") {
         const seat = s.voters[s.cursor];

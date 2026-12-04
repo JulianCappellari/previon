@@ -5,7 +5,7 @@
   const LOTS = [{ stars: 1 }, { stars: 2 }, { stars: 2 }, { stars: 3 }, { bomb: true, stars: 1 }, { stars: 3 }, { stars: 4 }, { bomb: true, stars: 2 }, { stars: 5 }, { stars: 6 }];
   const secs = ms => Math.max(0, Math.ceil(ms / 1000));
   const clock = ms => Math.floor(secs(ms) / 60) + ":" + String(secs(ms) % 60).padStart(2, "0");
-  const cost = lot => lot.stars * 4;
+  const cost = lot => lot.base ?? lot.stars * 4;
 
   function eligible(s) {
     return s.players.map((_, i) => i).filter(i => s.ms[i] > 0);
@@ -67,7 +67,7 @@
     summary: "Sin puntos ni monedas: tu moneda es tu propio reloj. Aguantá en la puja, pero cada segundo te sale caro.",
     rules: [
       "Todos arrancan con 5:00 de reloj de vida y 0 estrellas. Sale un lote por vez y los relojes de todos corren. El celu queda en el centro.",
-      "Para retirarte tocás tu botón PASAR y tu reloj se congela. El último que queda gana las estrellas y paga el tiempo que aguantó más el costo del lote. Los lotes «Bomba de tiempo» le sacan 30 s a un rival.",
+      "Al pasar, tu reloj se congela. Quien queda al final paga el tiempo que aguantó más el costo del lote. Los lotes con descuento al rival anuncian los segundos en juego antes de empezar.",
       "Si todos pasan antes de 3 segundos, el lote se descarta y todos pierden 10 s. Al final: estrellas + 1 por cada 30 s sobrantes. Quien llega a 0:00 pierde la mitad de sus estrellas."
     ],
     options: [{ name: "life", legend: "Modo", default: 300, choices: [{ value: 300, label: "5 minutos de vida" }, { value: 150, label: "Relámpago · 2:30" }] }],
@@ -78,7 +78,9 @@
       const life = opts.life === 150 ? 150 : 300;
       s.ms = players.map(() => life * 1000);
       s.stars = players.map(() => 0);
-      s.lots = LOTS;
+      s.lots = Kit.scenario(s, "costos-de-los-lotes", LOTS.map(lot =>
+        [2, 4, 6, 8].map(seconds => ({ ...lot, base: seconds * lot.stars,
+          ...(lot.bomb ? { impact: 12 + 3 * seconds } : {}) }))));
       s.lot = 0;
       s.t0 = 0;
       s.watch = null;
@@ -94,7 +96,7 @@
       if (s.phase === "ready") {
         return {
           title: lotName, tag: "Se abre un lote", progress, wide: true,
-          body: `<p class="helper">Cuesta ${cost(lot)} s de base. Al abrirlo, los relojes de todos con tiempo corren juntos.</p>
+          body: `<p class="helper">Cuesta ${cost(lot)} s de base. ${lot.bomb ? "Quien gane puede restarle " + (lot.impact ?? 30) + " s a un rival. " : ""}Los relojes corren juntos.</p>
             <ul class="result-list">${s.players.map((name, i) => `<li><span><strong>${Kit.esc(name)}</strong><small>${s.stars[i]} ★</small></span><span class="points">${s.ms[i] > 0 ? clock(s.ms[i]) : "0:00"}</span></li>`).join("")}</ul>
             <div>${Kit.btn("Abrir el lote", "open")}</div>`
         };
@@ -115,7 +117,7 @@
         const w = s.result.winner;
         return {
           title: "Bomba de tiempo", tag: s.players[w], progress,
-          body: `${Kit.callout("", s.result.text)}${Kit.form("bomb", Kit.choices("target", s.players[w] + " le resta 30 s a…", Kit.others(n, w).map(i => ({ value: i, label: s.players[i] + " (" + clock(s.ms[i]) + ")" }))), "Lanzar la bomba")}`
+          body: `${Kit.callout("", s.result.text)}${Kit.form("bomb", Kit.choices("target", s.players[w] + " le resta " + (lot.impact ?? 30) + " s a…", Kit.others(n, w).map(i => ({ value: i, label: s.players[i] + " (" + clock(s.ms[i]) + ")" }))), "Aplicar descuento")}`
         };
       }
       const r = s.result;
@@ -148,8 +150,9 @@
       } else if (name === "bomb" && s.phase === "bomb") {
         const target = Number(value.target);
         if (!(target >= 0 && target < n) || target === s.result.winner) return "Elegí a otro jugador.";
-        s.ms[target] = Math.max(0, s.ms[target] - 30000);
-        s.result.text += " " + s.players[target] + " pierde 30 s por la bomba.";
+        const impact = s.lots[s.lot].impact ?? 30;
+        s.ms[target] = Math.max(0, s.ms[target] - 1000 * impact);
+        s.result.text += " " + s.players[target] + " pierde " + impact + " s.";
         s.phase = "result";
       } else if (name === "next" && s.phase === "result") {
         s.lot++;

@@ -2,21 +2,31 @@
 
 /* Escena Oculta: dos actores improvisan con un objetivo secreto cada uno y el público apuesta a descubrirlo. */
 (() => {
-  const SITUATIONS = ["Una entrevista de trabajo", "Dos vecinos en el ascensor", "Un mozo y un cliente", "Una consulta en la farmacia", "Dos hinchas esperando el colectivo", "Un casting para una publicidad"];
+  const SITUATIONS = ["Una entrevista de trabajo", "Dos vecinos en el ascensor", "Un mozo y un cliente", "Una consulta en la farmacia", "Dos hinchas esperando el colectivo", "Un casting para una publicidad",
+    "Dos pasajeros que recibieron el mismo asiento", "Una persona pasa a buscar una torta que le hicieron con la inscripción equivocada",
+    "Dos integrantes del jurado desempatan un concurso sin ver a los concursantes", "Una guía turística descubre que un visitante conoce mejor el barrio",
+    "Dos personas reciben el mismo regalo y deciden intercambiarlo", "Una empleada quiere cerrar el negocio justo cuando entra un cliente de siempre",
+    "Una restauradora muestra dos fotos casi idénticas al dueño de una casa", "Dos amigos prueban por primera vez un juego que ninguno quiere admitir que no entiende", "Dos compañeros de trabajo descubren que ambos reservaron la misma sala", "Un técnico llega a arreglar algo que ya funciona", "Una pareja elige un restaurante después de que cierren la cocina", "Dos pasajeros discuten de quién es la maleta en la cinta", "Un cliente intenta devolver algo sin ticket", "Una abuela le pide ayuda a un desconocido con el celular", "Dos hermanos negocian quién maneja el viaje largo", "Un vendedor ambulante entra a un lugar donde no puede vender", "Dos vecinos se ponen de acuerdo para hacer una sorpresa", "Un entrenador le explica un cambio a un jugador que no quiere salir", "Una persona llega a una cita y no reconoce a quien la espera", "Dos músicos descubren que tocan la misma canción distinto", "Un invitado llega a una fiesta de disfraces sin disfraz", "Una turista pide indicaciones a alguien que también es turista"];
   const GOALS = [
     "Lograr que la otra persona te pida un favor", "Conseguir que la otra persona te felicite", "Hacer que la otra persona diga «imposible»",
     "Que la otra persona te cuente un secreto inventado", "Que la otra persona te pida disculpas", "Conseguir que la otra persona se ría",
     "Que la otra persona te dé un consejo", "Que la otra persona te pregunte la hora", "Que la otra persona te invite a algo",
     "Que la otra persona te diga que tenés razón", "Que la otra persona hable de su infancia", "Que la otra persona te haga una pregunta personal"
   ];
+  const motives = [
+    ["Que te ofrezca un plan B", "Que te pida que elijas entre dos planes", "Que te pregunte qué harías en su lugar", "Que te sugiera probar algo primero", "Que proponga anotar lo acordado", "Que sugiera posponer una decisión"],
+    ["Que se disculpe por haber llegado tarde", "Que reconozca que se confundió de persona", "Que diga que necesita más tiempo", "Que te pida que repitas una explicación", "Que admita que cambió de opinión", "Que diga qué dato le faltaba"],
+    ["Que te pregunte dónde aprendiste algo", "Que cuente cuándo aprendió algo parecido", "Que te recomiende con quién hablar", "Que te proponga practicar juntos", "Que te pida una demostración", "Que te dé un ejemplo propio"]
+  ].map(group => group.map(goal => GOALS.push(goal) - 1));
 
   function startRound(s) {
     const r = Kit.rng(s), n = s.players.length;
     s.a = s.round % n; s.b = (s.round + 1) % n;
-    s.sit = Kit.pick(SITUATIONS, r);
-    const pick = Kit.sample([...Array(GOALS.length).keys()], 8, r);
-    s.goals = [pick[0], pick[1]];
-    s.opts = [Kit.shuffle([pick[0], pick[2], pick[3], pick[4]], r), Kit.shuffle([pick[1], pick[5], pick[6], pick[7]], r)];
+    s.sit = Kit.take(s, "escenas", SITUATIONS);
+    const family = Kit.take(s, "familias-de-motivos", [0, 1, 2]);
+    const pick = Kit.drawIndexes(s, "motivos", GOALS, 2, motives[family]);
+    s.goals = pick;
+    s.opts = pick.map(goal => Kit.shuffle([goal, ...Kit.sample(motives[family].filter(id => id !== goal), 4, r)], r));
     s.aud = s.players.map((_, i) => i).filter(i => i !== s.a && i !== s.b);
     s.guess = {}; s.cursor = 0; s.phase = "goal"; s.stage = 0;
   }
@@ -27,7 +37,7 @@
     summary: "Dos actores improvisan una escena, cada uno con un objetivo secreto, y el público apuesta a descubrir cuál era.",
     rules: [
       "Cada ronda dos personas son actores: reciben en privado un objetivo secreto (conseguir algo de la otra persona sin decirlo) y una situación para improvisar durante 90 segundos. El resto es público.",
-      "Después el público elige en secreto, para cada actor, su objetivo entre cuatro opciones (una es la verdadera). El público suma 2 por cada objetivo acertado.",
+      "Después el público elige en secreto el objetivo de cada actor entre motivos parecidos. Cada acierto vale 2. Si ambos motivos coinciden con alguna señal de la escena, elegí el que mejor explica la actuación completa.",
       "Cada actor suma 1 por cada persona del público que no acertó su objetivo y 2 si consiguió cumplirlo (lo decide el grupo). Cada persona actúa al menos una vez."
     ],
     fmt: v => v + " pts",

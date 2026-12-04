@@ -2,17 +2,17 @@
 - From agent: Codex
 - To agent: any
 - Timestamp: 2026-12-04 (America/Buenos_Aires)
-- Branch / HEAD: El directorio no es un repositorio Git.
-- Active task ID: PREVION-004
-- Prompt ID: P-20261204-004
+- Branch / HEAD: Repositorio Git, HEAD 2cccca6 al iniciar, con trabajo previo sin commit.
+- Active task ID: PREVION-013
+- Prompt IDs: P-20261204-013
 - Status: DONE
-- Verified completed work: Catálogo de 97 fichas con preparación PWA, iconos y guía de instalación. Worker descarga compilaciones consistentes y aísla caché por ruta. La ventana instalada retoma partida y Copa. dist/ y previon-pwa.zip listos, versión 0a6dd09ee51d82ce.
-- Unfinished work and known failures: Falta publicar en un hosting elegido y verificar allí en teléfonos físicos. Balance presencial pendiente.
-- Tests: 130 pruebas Node. Chrome arrancó las 97 fichas y verificó flujo PWA en raíz y subcarpeta, offline, prode, actualización fallida y válida, sesión privada y 320/390/768/1024/1440 px. ZIP verificado byte a byte.
-- Decisions / invariants: Servir archivos de una misma compilación sin reescritura y por HTTPS. Una partida por pestaña o por instalación. El worker espera el cierre de las ventanas anteriores.
-- Next action: Alojar el contenido de dist/ cuando el usuario dé el destino. Tras cada cambio generar de nuevo con npm run build.
-- Read next: [Contexto](../PROJECT_CONTEXT.md), [checkpoint](../ACTIVE_TASK.md), [sesión](../sessions/2026-12/PREVION-004.md).
-- Confidence: Código, pruebas Node y navegador Chromium local verificados. Modo instalado emulado. Dispositivos físicos y hosting público pendientes.
+- Verified completed work: Búsqueda con vetos y caminos comprobables. 96 tarjetas de Rutas y desvíos. Nueva ficha Ensayo contrarreloj con 230 escenarios y motor exacto. Prototipo de emparejamiento para Reparto de emergencia. dist/ y previon-pwa.zip versión 8dfd27d92d1be0e0.
+- Unfinished work and known failures: Reparto de emergencia aún no se ubica en catálogo. Pendientes dificultad presencial y auditoría histórica de los vínculos de fútbol del banco.
+- Tests: 193 pruebas Node PASS. Chrome verificó Ensayo completo, variante offline y veto/atajo del Hilo Rojo en cinco anchos. ZIP cotejado contra los 98 archivos de dist y fuentes.
+- Decisions / invariants: Trayectorias y relaciones de compañeros conservan semánticas propias. Las tarjetas de ruta tienen un mínimo único en el banco. Los casos de planificación requieren una intervención óptima única. El reparto sigue como prototipo con motor comprobado.
+- Next action: Evaluar dificultad con una mesa real. Si se quiere llevar el reparto al catálogo, conectar el motor probado al traspaso y puntaje.
+- Read next: [Contexto](../PROJECT_CONTEXT.md), [checkpoint](../ACTIVE_TASK.md), [sesión](../sessions/2026-12/PREVION-013.md).
+- Confidence: Código, pruebas y navegador local verificados. Hosting público y balance presencial pendientes.
 
 
 ## 2026-12-04 — Catálogo maestro completo + Copa
@@ -39,3 +39,14 @@
 - Hecho: manifest.webmanifest, assets/icons (192/512/maskable/apple-touch), sw.js generado por `tools/build-sw.js` (precachea 84+ archivos, versión por hash), registro en app.js (solo http/https), meta tags en index.html, package.json con scripts build/test/serve. Verificado en navegador: SW activo, caché con index/juegos/iconos, manifest e iconos 200, sin overflow en 375 px, sin imágenes sin alt.
 - Otro agente/usuario agregó games/futbol-*.js y games/social-*.js (y Kit.flow) en paralelo; los 127 tests pasan con ellos. No los revisé.
 - Sin verificar: instalación real en un celular, Lighthouse, comportamiento con red lenta. Pendiente: grupos con nombre (liga por grupo).
+
+## 2026-12-04 — PREVION-007 (Claude Code): opciones confusas y banco casi infinito
+- Hecho y verificado: `Kit.footballWiden` arma 8 opciones plausibles por pregunta de entidades (clubes, clásicos, países, pasaportes), 47 clásicos, «Mesa de clásicos» con 8.616 tarjetas, más cracks, trayectorias y arranques de La Pared. 171 pruebas PASS; Chrome sin errores; dist y ZIP regenerados (2fe3c82ccbf2d0cb).
+- Sin verificar: dificultad percibida en partida real; los clásicos nuevos no tienen enlace de fuente.
+- Pendiente: bancos chicos de Farol (8), Coartada (10), El Relator (10), Titulares (12), Expedición (8), Tribunal (3). Detalle en sessions/2026-12/PREVION-007.md.
+- PREVION-007 segunda tanda: bancos chicos ampliados (Farol 20, Coartada 26, Relator 26, Titulares 36, Expedición 22, Tribunal 15). Build 80a58572b6cde910. Pendiente: playtest y verificar datos de Farol/Relator.
+- Tercera tanda (2026-12-04). Contrabando premisas 5→20 y palabras 12→36, Bomba de Reglas tareas 12→36, VAR en Cabina debates ~12→28 y criterios 10→18, Previsible situaciones 11→31, Doblaje de Emergencia lugares 18→32, relaciones 14→26, misiones 12→26, Último Vuelo eventos 6→14. 171 pruebas PASS. Sin cambios de reglas.
+- Cuarta tanda (2026-12-04). Diccionario 30→60 palabras, Escena Oculta 14→28 escenas, Infiltrado 14→28 pares, Censo 16→36 preguntas, Congreso 16→32 proyectos, leyes sugeridas +14. 171 pruebas PASS. Siguen chicos: Pacto de Caballeros (14 contratos), Hipótesis (18 reglas), Expediente (18 patrones), Rueda (10 rasgos).
+- Quinta tanda (2026-12-04). Hipótesis +~40 reglas nuevas de nivel 2 y 3 al final de la lista (índices previos intactos; 17 reglas iniciales distintas en 80 partidas). Pacto de Caballeros 14→26 contratos. Expediente y Rueda ya son combinatorios (patrones y atributos generados). 171 pruebas PASS.
+- Sexta tanda (2026-12-04), grafo de fútbol. `games/futbol-grafo.js` arma un grafo jugador–club–país desde las trayectorias (`Kit.footballCareers`) y los clubes con país (`Kit.footballClubCountry`). Genera 1.020 tarjetas en «Conexiones de plantel»: Intruso en la ruta (204), Eslabón entre dos clubes (276) y Club en común (480). La respuesta es única por construcción y los distractores se eligen por cercanía; hay prueba que lo verifica sobre las 1.020. Limitación: trabaja con los clubes principales y una tabla de cesiones (`extras`); las tarjetas lo avisan. 172 pruebas PASS, build f4c9ea4a82cd05ce. Próximo: extender el grafo a selecciones, torneos y rivalidades, y dificultad adaptativa por jugador.
+- Séptima tanda (2026-12-04), grafo extendido. `futbol-grafo.js` suma selecciones (futbolista→selección mayor, 53 jugadores), 22 Mundiales masculinos 1930–2022 (sede, campeón, subcampeón) y confederaciones. Nuevas tarjetas: Camiseta de X, Selección y club, Cinco camisetas, Una de otra confederación (+210 en «Conexiones de plantel»), Mundial AAAA y Final de X y Y (40 en «Archivo de selecciones») y Último título (8 de orden en «El orden»). Total del grafo 1.278. Mundial 1950 marcado como ronda final sin final. Se agregaron selecciones faltantes a `confederationOf`. 173 pruebas PASS, build ce975a67c58096cb. Pendiente: Mundial femenino y Eurocopa/Copa América al grafo; rivalidades como aristas; dificultad adaptativa por jugador.

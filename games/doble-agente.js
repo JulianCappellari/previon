@@ -5,7 +5,7 @@
   const OPS = 5;
   const WAKE = 2; // índice de ronda (0-based) en que despiertan: la ronda 3
   const SIDE = ["Interpol", "Sindicato"];
-  const teamSize = n => (n >= 8 ? 4 : 3);
+  const teamSize = s => s.teamSizes?.[s.op] ?? (s.players.length >= 8 ? 4 : 3);
 
   const sideOf = (s, seat, round) => {
     const role = s.roles[seat];
@@ -17,6 +17,7 @@
     s.team = [];
     s.rejects = s.rejects || 0;
     s.result = null;
+    s.shielded = s.protectedOperation === s.op;
   }
 
   function finishGame(s) {
@@ -38,7 +39,7 @@
     summary: "Interpol contra Sindicato, con agentes durmientes que cambian de bando en la ronda 3. ¿Quién sigue de tu lado?",
     rules: [
       "Cada persona recibe un bando secreto: Interpol o Sindicato. Dos personas son Agentes Durmientes: su bando se invierte automáticamente al comenzar la operación 3 y solo ellas lo saben.",
-      "Cada operación tiene un líder rotativo que propone un equipo. La mesa lo aprueba o lo rechaza hablando. Quienes integran el equipo eligen en secreto Cumplir o Sabotear: un solo sabotaje hace fracasar la operación.",
+      "Un líder rotativo propone el equipo y la mesa decide si aprueba. Cada integrante elige Cumplir o Sabotear. En mesas de siete o más, una operación anunciada tolera un sabotaje.",
       "Gana el bando que primero consigue 3 operaciones. Los integrantes finales del bando ganador suman 200. Un durmiente que ganó con su primer bando en las operaciones 1 y 2 y con el último al cierre suma 80 más. Cada persona tiene un escaneo para ver cómo votó otra persona en una operación ya jugada."
     ],
     fmt: value => value + " pts",
@@ -47,7 +48,10 @@
       const s = Kit.base(this, players, opts, seed);
       const r = Kit.rng(s);
       const n = players.length;
+      const sizes = n >= 8 ? [3, 4, 5] : [2, 3, 4];
+      s.teamSizes = Array.from({ length: OPS }, () => Kit.take(s, "equipos-por-operacion", sizes));
       const sleepers = n >= 6 ? 2 : 1;
+      s.protectedOperation = n >= 7 ? Kit.drawIndexes(s, "operacion-con-respaldo", [2, 3, 4], 1)[0] + 2 : -1;
       const pure = n - sleepers;
       const order = Kit.shuffle(Array.from({ length: n }, (_, i) => i), r);
       s.roles = Array(n);
@@ -92,10 +96,11 @@
         };
       }
       if (s.phase === "propose") {
-        const size = teamSize(n);
+        const size = teamSize(s);
         return {
           title: "Líder: " + s.players[leader], tag: "Operación " + (s.op + 1) + " · " + tag, progress,
-          body: Kit.form("team", `${Kit.checks("team", "Equipo de " + size + " personas", s.players.map((name, i) => ({ value: i, label: name })))}`, "Proponer equipo") +
+          body: (s.shielded ? Kit.helper("Operación con respaldo. Se necesitan dos sabotajes para frenarla.") : "") +
+            Kit.form("team", Kit.checks("team", "Equipo de " + size + " personas", s.players.map((name, i) => ({ value: i, label: name }))), "Proponer equipo") +
             (s.rejects ? Kit.helper("Rechazos seguidos: " + s.rejects + ". A los 3 el equipo se aprueba solo.") : "") +
             `<details><summary>Escaneo de lealtad (1 por persona)</summary>${Kit.form("scan", `${Kit.choices("who", "Quién escanea", s.players.map((name, i) => ({ value: i, label: name + (s.scan[i] ? "" : " (ya usó)") })))}
               ${Kit.choices("target", "A quién", s.players.map((name, i) => ({ value: i, label: name })))}${Kit.choices("op", "Operación pasada", s.history.map((_, i) => ({ value: i, label: "Operación " + (i + 1) })))}`, "Escanear")}</details>`
@@ -121,7 +126,7 @@
       const r = s.result;
       return {
         title: r.success ? "Operación exitosa" : "Operación saboteada", tag: "Operación " + (s.op + 1), progress,
-        body: `${Kit.helper(r.success ? "Nadie saboteó: punto para Interpol." : r.sabotages + (r.sabotages === 1 ? " sabotaje" : " sabotajes") + ": punto para el Sindicato.")}${Kit.helper("Equipo: " + r.team.map(i => s.players[i]).join(", "))}
+        body: `${Kit.helper(r.sabotages + (r.sabotages === 1 ? " sabotaje" : " sabotajes") + (r.success ? " · Punto para Interpol." : " · Punto para el Sindicato."))}${Kit.helper("Equipo: " + r.team.map(i => s.players[i]).join(", "))}
           <div>${Kit.btn(s.points[0] >= 3 || s.points[1] >= 3 || s.op + 1 >= OPS ? "Ver resultado final" : "Siguiente operación", "next")}</div>`
       };
     },
@@ -137,7 +142,7 @@
       } else if (name === "ack" && s.phase === "scanview") s.phase = "propose";
       else if (name === "team" && s.phase === "propose") {
         const team = [].concat(value.team ?? []).map(Number);
-        if (new Set(team).size !== teamSize(n) || team.some(i => !(i >= 0 && i < n))) return "Elegí exactamente " + teamSize(n) + " personas.";
+        if (new Set(team).size !== teamSize(s) || team.some(i => !Number.isInteger(i) || !(i >= 0 && i < n))) return "Elegí exactamente " + teamSize(s) + " personas.";
         s.team = team;
         s.phase = "approve";
       } else if (name === "scan" && s.phase === "propose") {
@@ -168,7 +173,7 @@
         s.cursor++;
         if (s.cursor >= s.team.length) {
           const sabotages = s.votes.filter(v => v === "sab").length;
-          const success = sabotages === 0;
+          const success = sabotages < (s.shielded ? 2 : 1);
           s.points[success ? 0 : 1]++;
           s.history.push({ team: s.team.slice(), votes: s.votes.slice(), winner: success ? 0 : 1 });
           s.result = { success, sabotages, team: s.team.slice() };
@@ -197,7 +202,7 @@
       if (s.phase === "propose") {
         const free = s.scan.map((ok, i) => (ok ? i : -1)).filter(i => i >= 0);
         if (s.history.length && free.length && r() < 0.25) return ["scan", { who: String(Kit.pick(free, r)), target: String(Kit.int(r, n)), op: "0" }];
-        return ["team", { team: Kit.sample(Array.from({ length: n }, (_, i) => String(i)), teamSize(n), r) }];
+        return ["team", { team: Kit.sample(Array.from({ length: n }, (_, i) => String(i)), teamSize(s), r) }];
       }
       if (s.phase === "approve") return [r() < 0.3 ? "reject" : "approve", ""];
       if (s.phase === "execute") return ["vote", { v: r() < 0.3 ? "sab" : "ok" }];

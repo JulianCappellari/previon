@@ -11,16 +11,29 @@
   const top = totals => totals.flatMap((total, i) => total === Math.max(...totals) ? [i] : []);
   Kit.social = { mode, nextButton, finishRound, counts, top };
 
+  const debateAngles = [
+    "Defiendan con un ejemplo concreto y respondan la objeción más fuerte.",
+    "Expliquen en qué situación cambiarían de opinión.",
+    "Expongan el mejor argumento del otro lado antes de defender el propio.",
+    "Marquen qué se pierde con su opción y expliquen por qué igual la eligen.",
+    "Imaginen una tercera opción. Expliquen por qué su lado sigue siendo preferible.",
+    "Comparen las consecuencias mañana y dentro de un año.",
+    "Repartan el costo de la decisión. ¿Quién pierde más y por qué debería aceptarlo?",
+    "Cambien a quién le toca decidir y expliquen si mantendrían su voto.",
+    "Den un ejemplo en el que los dos lados elegirían lo mismo y otro en el que se separarían."
+  ];
   function beginMinority(s) {
     s.cursor = 0; s.votes = []; s.revoted = []; s.phase = "vote";
     s.target = s.round % 2;
+    Kit.showDraw(s, "dilemas", s.round);
+    s.angle = Kit.take(s, "debate", debateAngles);
   }
   register(flow({
     id: "minoria-ruidosa", title: "Minoría Ruidosa", category: "Debate", glyph: "📣", color: "#ffc1a1",
     options: mode("Formato", "Minoría Ruidosa", "Oveja Negra"),
     summary: "Defendé el lado menos elegido e intentá que la mesa cambie de idea.",
     rules: ["Todos eligen en secreto y la mesa discute antes de volver a votar.", "Quien se mantiene del lado minoritario suma por cada persona que se suma a ese lado.", "En Oveja Negra hay un solo voto y la consigna indica qué lado puntúa."],
-    start(s) { s.round = 0; s.deck = shuffle(Kit.dilemmaOptions(), rng(s)).slice(0, 4); beginMinority(s); },
+    start(s) { s.round = 0; s.deck = Kit.planDraw(s, "dilemas", Kit.dilemmaOptions(), 4); beginMinority(s); },
     screen(s) {
       const dilemma = s.deck[s.round];
       const sheep = s.opts.mode === 1;
@@ -58,7 +71,7 @@
         const canRevote = !tied && totals.every(Boolean);
         return {
           title: "Que hable la minoría", tag: "Debate", body: text + callout("Primer voto", "A " + totals[0] + " · B " + totals[1]) +
-            (canRevote ? helper("Defiendan la opción " + (minority ? "B" : "A") + " durante 45 segundos.") + timer(45) : helper("Pueden charlar el dilema antes de pasar.")),
+            (canRevote ? helper("Defiendan la opción " + (minority ? "B" : "A") + " durante 45 segundos. " + (s.angle || "")) + timer(45) : helper("Pueden charlar el dilema antes de pasar.")),
           buttons: [canRevote ? "Volver a votar" : "Cerrar debate"], choose: canRevote ? debate : () => { s.phase = "result"; }
         };
       }
@@ -74,18 +87,35 @@
     "Inventá tres usos para una media sin pareja.",
     "Presentá una disculpa formal en nombre de un microondas que hace demasiado ruido.",
     "Explicá cómo organizarías un torneo de piedra, papel o tijera para cien personas.",
-    "Hacé un comentario deportivo sobre alguien eligiendo qué gusto de helado pedir."
+    "Hacé un comentario deportivo sobre alguien eligiendo qué gusto de helado pedir.",
+    "Presentá los resultados de una encuesta en la que todas las respuestas empataron.",
+    "Explicale a un turista por qué en tu barrio la panadería tiene una campana que nadie toca.",
+    "Proponé un negocio para alquilar cosas que la gente usa una sola vez al año.",
+    "Narrá la discusión de un comité que tiene que elegir el ruido oficial del barrio.",
+    "Defendé ante dos vecinos el uso de una plaza como biblioteca a cielo abierto.",
+    "Presentá un plan para que doce personas elijan una sola canción sin votar."
   ];
+  const conditions = ["Usá una comparación con algo de la mesa.", "Empezá con una objeción a tu propia idea.",
+    "Cerrá con una frase que retome la primera palabra que dijiste.", "Incluí un problema y dos soluciones opuestas.",
+    "Cambiá de opinión a mitad del reto sin contradecir lo que ya dijiste.", "Evitá las palabras «bueno» y «cosas».",
+    "Mostrá qué gana una persona y qué pierde otra con tu propuesta.", "Contá el final primero y después explicá qué lo provocó.",
+    "Incluí un número y justificá por qué lo elegiste.", "Proponé una solución que funcione durante un mes y otra para siempre."];
+  const chainCosts = ["Retomá en voz alta lo último que dijo quien te pasó el reto.", "Agregá una razón que todavía nadie usó.",
+    "Mostrá un problema nuevo que podría aparecer y resolvelo.", "Cerrá con una pregunta que se conteste con una decisión concreta."];
   function beginDare(s) {
     s.phase = s.opts.mode ? "predict" : "bid"; s.cursor = 0; s.bids = []; s.guesses = [];
     s.actor = s.round % s.players.length; s.chain = [s.actor]; s.level = 1; s.award = 0;
+    Kit.showDraw(s, "retos", s.round);
   }
   register(flow({
     id: "retos-negociados", title: "Retos Negociados", category: "Palabras y actuación", glyph: "🎭", color: "#e3c9fa",
     options: mode("Formato", "Puja", "Cadena"),
     summary: "Ofertá por un reto raro o hacelo circular y apostá hasta dónde llega.",
-    rules: ["Ofertá en secreto de 1 a 5 puntos o pasá. Gana la oferta más baja.", "La tribuna pronostica el desempeño antes de que el reto se intente.", "En Cadena, podés cumplir, cortar o pasárselo a alguien nuevo."],
-    start(s) { s.round = 0; s.wait = seats(s).map(() => 0); s.deck = shuffle(challenges, rng(s)).slice(0, 4); beginDare(s); },
+    rules: ["Ofertá en secreto de 1 a 5 puntos o pasá. Gana la oferta más baja.", "La tribuna pronostica el desempeño antes de que el reto se intente.", "En Cadena, podés cumplir, cortar o pasárselo a alguien nuevo. Cada pase agrega una condición."],
+    start(s) { s.round = 0; s.wait = seats(s).map(() => 0);
+      s.deck = Kit.planDraw(s, "retos", challenges.flatMap(challenge => conditions.map(condition => challenge + " " + condition)), 4);
+      s.costs = Kit.draw(s, "condiciones-cadena", chainCosts, 3);
+      beginDare(s); },
     screen(s) {
       const chain = Boolean(s.opts.mode), prompt = callout("Reto", s.deck[s.round]);
       const watchers = seats(s).filter(i => i !== s.actor);
@@ -114,7 +144,8 @@
       if (s.phase === "play") {
         const remaining = seats(s).filter(i => !s.chain.includes(i));
         return {
-          title: "Actúa " + s.players[s.actor], body: prompt + helper(chain ? "Nivel " + s.level + " · Pasar agrega cinco segundos al reto." : "Oferta ganadora de " + s.award + " puntos.") + timer(15 + 5 * s.level),
+          title: "Actúa " + s.players[s.actor], body: prompt + helper(chain ? "Nivel " + s.level + " · Pasar agrega otra condición y cinco segundos." : "Oferta ganadora de " + s.award + " puntos.") +
+            (chain && s.level > 1 ? list((s.costs || chainCosts).slice(0, s.level - 1)) : "") + timer(15 + 5 * s.level),
           fields: chain && remaining.length && s.chain.length < 4 ? [pickField("next", "¿A quién se lo pasás?", labels(s.players, remaining), true)] : undefined,
           submit: "Pasar a esa persona", accept({ next }) { s.actor = next; s.chain.push(next); s.level++; },
           buttons: ["Reto cumplido", chain ? "Cortar la cadena" : "Pasar o marcar incompleto"], choose: i => settle(i === 0)
@@ -139,9 +170,18 @@
     "¿Quién organizaría el mejor tour por su propio barrio?",
     "¿Quién cuidaría mejor una planta durante las vacaciones de otra persona?"
   ];
+  const similarSituations = [
+    ["¿Quién improvisaría mejor cuando se cancela la reserva?", "¿Quién movería el plan sin que nadie se enoje?", "¿Quién conseguiría lugar para una persona extra?", "¿Quién recordaría qué cosas se había comprometido a llevar cada uno?", "¿Quién resolvería un pedido que llegó incompleto?", "¿Quién convencería al grupo de cambiar el horario?"],
+    ["¿Quién le explicaría mejor un juego a alguien nuevo?", "¿Quién detectaría la primera contradicción en una regla?", "¿Quién elegiría la estrategia más rara que todavía puede ganar?", "¿Quién lograría que otro pruebe un juego que no le gusta?", "¿Quién encontraría antes un desempate que parezca justo?", "¿Quién recordaría qué dijo cada persona en la primera ronda?"],
+    ["¿Quién se acordaría de un detalle chico de una charla larga?", "¿Quién reconocería primero la voz de alguien por teléfono?", "¿Quién detectaría que dos amigos cuentan la misma historia?", "¿Quién podría reconstruir la ruta de un paseo de hace años?", "¿Quién reconocería un regalo por la manera en que lo envolvieron?", "¿Quién se acordaría de qué pasó antes de que llegaras?"],
+    ["¿Quién tendría la mejor excusa en una situación improvisada?", "¿Quién seguiría más tiempo el juego cuando cambia la consigna?", "¿Quién sería más convincente usando una voz prestada?", "¿Quién defendería mejor una postura que no comparte?", "¿Quién le encontraría un final a una historia que cambió tres veces?", "¿Quién inventaría una noticia absurda que parezca verdadera?"]
+  ];
   function beginTable(s) {
     s.lead = s.round % s.players.length; s.duo = [s.lead, (s.lead + 1) % s.players.length];
-    s.options = shuffle(situations, rng(s)).slice(0, 4); s.correct = Kit.int(rng(s), 4);
+    const source = Kit.take(s, "familias-de-situaciones", [situations, ...similarSituations]);
+    const prompt = Kit.take(s, "situaciones", source);
+    s.options = shuffle([prompt, ...Kit.sample(source.filter(item => item !== prompt), 5, rng(s))], rng(s));
+    s.correct = s.options.indexOf(prompt);
     s.votes = []; s.cursor = 0; s.phase = "vote"; s.guesses = [];
   }
   register(flow({
@@ -186,30 +226,45 @@
   }));
 
   const conversations = [
-    ["¿Qué plan barato repetirías cualquier finde?", "¿Qué comida te arregla un mal día?", "¿Qué lugar nos mostrarías de tu barrio?", "¿Qué te gustaba hacer en los recreos?"],
-    ["¿Qué costumbre de alguien del grupo te terminó gustando?", "¿Cuándo cambiaste de opinión gracias a un amigo?", "¿Qué aprendiste de un plan que salió mal?", "¿Qué gesto simple te alegró la semana?"],
-    ["¿Qué te gustaría que tus amigos te pregunten más seguido?", "¿Qué parte de tu vida te gustaría volver a disfrutar como antes?", "¿Qué aprendiste sobre pedir ayuda?", "¿Qué proyecto te daría ilusión compartir?"]
+    ["¿Qué plan barato repetirías cualquier finde?", "¿Qué comida te arregla un mal día?", "¿Qué lugar nos mostrarías de tu barrio?", "¿Qué te gustaba hacer en los recreos?",
+      "¿Qué mejora chica le harías a la próxima juntada?", "¿En qué actividad disfrutarías más enseñando que jugando?", "¿Qué escena de un viaje seguís contando?", "¿Qué objeto guardás aunque sea fácil de reemplazar?"],
+    ["¿Qué costumbre de alguien del grupo te terminó gustando?", "¿Cuándo cambiaste de opinión gracias a un amigo?", "¿Qué aprendiste de un plan que salió mal?", "¿Qué gesto simple te alegró la semana?",
+      "¿Qué consejo te sirvió recién la segunda vez que lo escuchaste?", "¿Cuándo te alegraste de haber llegado tarde a una decisión?", "¿Qué recuerdo comparten dos amigos pero cuentan distinto?", "¿Qué gesto te muestra que alguien escuchó de verdad?"],
+    ["¿Qué te gustaría que tus amigos te pregunten más seguido?", "¿Qué parte de tu vida te gustaría volver a disfrutar como antes?", "¿Qué aprendiste sobre pedir ayuda?", "¿Qué proyecto te daría ilusión compartir?",
+      "¿Qué conversación pospusiste y después te alegraste de tener?", "¿Qué cambio personal te costaría explicar con una anécdota?", "¿Qué límite te costó aprender a decir en voz alta?", "¿Qué parte de una decisión importante te gustaría revisar con alguien de confianza?"]
   ];
+  const followUps = [
+    "¿Qué detalle concreto te acordás primero?", "¿Qué habría contado alguien que también estaba ahí?",
+    "¿Cuál fue el momento que hizo que lo vieras distinto?", "¿Qué cambiaría si te pasara hoy?",
+    "¿Hay un ejemplo en el que responderías al revés?", "¿Qué parte de eso probarías durante una semana?"
+  ];
+  function beginTalk(s) {
+    s.phase = "choose";
+    s.prompts = Kit.draw(s, "preguntas-" + s.depth, conversations[s.depth], 3);
+  }
   register(flow({
     id: "ida-y-vuelta", title: "Ida y Vuelta", category: "Debate", glyph: "💬", color: "#c1e8c2", min: 2, unranked: true,
     summary: "Elegí una pregunta, respondela y abrí la conversación.",
     rules: ["El primero elige y responde una de tres preguntas.", "La otra persona puede responder, cambiar de pregunta o pasar.", "Acuerden juntos si suben, bajan o mantienen la profundidad."],
-    start(s) { s.round = 0; s.phase = "choose"; s.depth = 0; },
+    start(s) { s.round = 0; s.depth = 0; beginTalk(s); },
     screen(s) {
       const asker = s.round % s.players.length, partner = (asker + 1) % s.players.length;
       if (s.phase === "choose") {
-        const prompts = conversations[s.depth].filter((_, i) => i !== s.round % 4);
+        const prompts = s.prompts || conversations[s.depth].slice(0, 3);
         return { title: "Elige " + s.players[asker], tag: "Nivel " + (s.depth + 1), fields: [pickField("line", "Elegí una pregunta", prompts)],
-          accept({ line }) { s.prompt = prompts[line]; s.phase = "first"; } };
+          accept({ line }) { s.prompt = prompts[line]; s.followUp = Kit.take(s, "repreguntas", followUps); s.phase = "first"; } };
       }
       const question = callout("Pregunta", s.prompt);
       if (s.phase === "first") return { title: "Primero, " + s.players[asker], body: question, buttons: ["Darle la palabra a " + s.players[partner], "Pasar"], choose: i => { s.phase = i ? "close" : "reply"; } };
-      if (s.phase === "reply") return { title: "Ahora, " + s.players[partner], body: question, buttons: ["Cerrar esta charla", "Elegir otra pregunta", "Paso"], choose: i => { s.phase = i === 1 ? "choose" : "close"; } };
+      if (s.phase === "reply") return {
+        title: "Ahora, " + s.players[partner], body: question + (s.followUp ? callout("Repregunta opcional", s.followUp) : ""),
+        buttons: ["Cerrar esta charla", "Elegir otra pregunta", "Paso"], choose(i) { if (i === 1) beginTalk(s); else s.phase = "close"; }
+      };
       const levels = [s.depth, ...[s.depth - 1, s.depth + 1].filter(level => conversations[level])];
       return {
         title: "¿Con qué profundidad seguimos?", body: helper("Elijan nivel entre los dos."),
         fields: [pickField("level", "Próxima conversación", levels.map(level => ({ value: level, label: "Nivel " + (level + 1) })))],
-        accept({ level }) { s.depth = level; finishRound(s, s.players.length, () => { s.phase = "choose"; }); }
+        accept({ level }) { s.depth = level; finishRound(s, s.players.length, beginTalk); }
       };
     }
   }));

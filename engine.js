@@ -3,11 +3,47 @@
 const Previon = (() => {
   const shots = ["Al palo izquierdo", "Vaselina", "Al palo derecho"];
   const saves = ["Tirarme a la izquierda", "Aguantar en el medio", "Tirarme a la derecha"];
+  const expertShots = [...shots, "Fuerte al ángulo izquierdo", "Fuerte al ángulo derecho"];
+  const expertSaves = [...saves, "Cubrir los tiros altos", "Cubrir los tiros bajos"];
+  const expertStops = [[0, 3], [1], [2, 4], [3, 4], [0, 2]];
+  const penaltyProfiles = [
+    ["Pista rápida", [2, 1, 2, 1, 1]], ["Noche de vaselinas", [1, 3, 1, 2, 2]],
+    ["Palo izquierdo premiado", [3, 1, 1, 1, 2]], ["Palo derecho premiado", [1, 1, 3, 2, 1]],
+    ["Ángulo izquierdo premiado", [1, 2, 1, 3, 1]], ["Ángulo derecho premiado", [1, 2, 1, 1, 3]]
+  ].flatMap(([title, goals]) => [1, 2, 3].flatMap(save => [null, 0, 2].map(extra => ({ title, goals, save, extra }))));
+  const penaltyProfile = game => game.penalties?.[game.round];
   const risks = [
     { label: "Ajustado", hit: 5, miss: -2 },
     { label: "Medio", hit: 3, miss: -1 },
     { label: "Seguro", hit: 1, miss: 0 }
   ];
+  const narratives = [
+    "Una decisión del primer relato tiene una consecuencia en el tercero.",
+    "Cierren recuperando un detalle que parecía accidental cuando empezó la historia.",
+    "Cada narrador tiene que conservar el objetivo del personaje y cambiar su plan.",
+    "Dos personajes terminan con explicaciones diferentes que encajan con lo que pasó."
+  ];
+  const extraRules = {
+    domino: [narratives],
+    codigo: [[4, 5, 6], [1, 2]],
+    subasta: [[5, 6, 7], [2, 3, 4], [1, 2]],
+    lectura: [[4, 5, 6], ["?", ".", "!"]]
+  };
+  const roundRule = game => game.roundRules?.[game.round];
+  const codePoints = (game, clues) => roundRule(game) ? [roundRule(game)[0], roundRule(game)[1] + 1, 1][clues - 1] : 4 - clues;
+  const auctionRisk = game => {
+    const rule = roundRule(game);
+    return rule ? risks.map((risk, i) => i === 0 ? { ...risk, hit: rule[0], miss: -rule[1] } :
+      i === 1 ? { ...risk, miss: -rule[2] } : risk) : risks;
+  };
+  const phraseRule = game => {
+    const [length, end] = roundRule(game) || [6, ""];
+    return { length, end };
+  };
+  const shotCoverage = game => {
+    const extra = penaltyProfile(game)?.extra;
+    return expertStops.map((stops, i) => i === 1 && extra != null ? [...stops, extra] : stops);
+  };
 
   function normalize(value) {
     return value.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
@@ -35,15 +71,36 @@ const Previon = (() => {
     return cards;
   }
 
-  function create(config, players, roundChoice, bank, random = Math.random) {
+  function create(config, players, roundChoice, bank, random = Math.random, variation) {
     const error = validatePlayers(players, config.min);
     if (error) throw new Error(error);
     const rounds = config.id === "domino" || config.id === "lectura" ? players.length : roundChoice === 5 ? 5 : 3;
-    const deck = config.id === "futbol" ? [] : deckOrder(bank[config.id].length, random).slice(0, rounds);
+    const seeded = variation && { id: config.id, seed: variation.seed };
+    const expertFilter = { pacto: card => card.contract, lectura: card => card.options.length > 3 };
+    let deck = [];
+    let penalties;
+    if (seeded && config.id === "futbol") penalties = variation.kit.planDraw(seeded, "fechas", penaltyProfiles, rounds);
+    const rules = extraRules[config.id];
+    const roundRules = seeded && rules ? Array.from({ length: rounds }, () => variation.kit.scenario(seeded, "condiciones-de-ronda", rules)) : undefined;
+    if (config.id !== "futbol") {
+      const cards = bank[config.id];
+      const filter = expertFilter[config.id];
+      const indexes = cards.flatMap((card, index) => !filter || filter(card) ? [index] : []);
+      const canonical = config.id === "codigo" ? new Map(cards.filter(card => card.kind !== "deduction").map(card => [card.answer, card])) : null;
+      const target = canonical && seeded ? variation.kit.skillTier(seeded, "logica/codigo") : null;
+      const priority = target !== null ? index => {
+        const card = cards[index];
+        const level = card.kind === "deduction" ? card.rules.some(rule => ["squares", "remainder", "weightedEnds"].includes(rule)) ? 3 : 2 : 1;
+        return -Math.abs(target - level);
+      } : undefined;
+      deck = seeded ? variation.kit.planDraw(seeded, "cartas", indexes, rounds, index => canonical?.get(cards[index].answer) || cards[index], priority) :
+        deckOrder(cards.length, random).slice(0, rounds);
+    }
     if (config.id !== "futbol" && deck.length !== rounds) throw new Error("El mazo no alcanza para esta mesa.");
     return {
-      version: 1, id: config.id, players: players.map(name => name.trim()), rounds, deck,
-      secrets: config.id === "lectura" ? Array.from({ length: rounds }, () => Math.floor(random() * 3)) : [],
+      version: 1, id: config.id, players: players.map(name => name.trim()), rounds, deck, initialSeed: variation?.seed,
+      plannedDraws: seeded?.plannedDraws, penalties, roundRules,
+      secrets: config.id === "lectura" ? deck.map(index => Math.floor(random() * bank.lectura[index].options.length)) : [],
       round: 0, stage: "brief", segment: "", cursor: 0, clueCount: 1, phrase: "",
       scores: players.map(() => 0), boosts: players.map(() => true), answers: [], result: null
     };
@@ -78,6 +135,14 @@ const Previon = (() => {
     return { keeper: (seat + offset) % count, shooter: (seat - offset + count) % count };
   }
 
+  function pactContract(card, count) {
+    const contract = card.contract || { ratio: 2, together: 2, steal: 3, penalty: -1, rescue: 1 };
+    return { ...contract, cap: Math.max(1, Math.floor(count / contract.ratio)) };
+  }
+
+  const shotLabels = game => Number.isInteger(game.initialSeed) ? expertShots : shots;
+  const saveLabels = game => Number.isInteger(game.initialSeed) ? expertSaves : saves;
+
   function startRound(game) {
     if (game.stage !== "brief") return;
     game.segment = { domino: "story", lectura: "write" }[game.id] || "answer";
@@ -98,10 +163,12 @@ const Previon = (() => {
     return normalize(phrase).match(/\p{L}[\p{L}\p{N}]*|\p{N}+/gu) || [];
   }
 
-  function phraseError(phrase, card) {
+  function phraseError(phrase, card, game) {
     if (typeof phrase !== "string" || phrase.length > 100) return "Escribí una frase de hasta 100 caracteres.";
     const words = wordsIn(phrase);
-    if (words.length !== 6) return "La frase tiene que tener exactamente seis palabras.";
+    const { length, end } = phraseRule(game);
+    if (words.length !== length) return "La frase tiene que tener exactamente " + length + " palabras.";
+    if (end && phrase.trim().at(-1) !== end) return "Terminá la frase con «" + end + "».";
     const blocked = card.banned.find(word => words.includes(normalize(word)));
     return blocked ? "Cambiá la palabra bloqueada «" + blocked + "»." : "";
   }
@@ -121,7 +188,7 @@ const Previon = (() => {
       if (seat === answer || !storytellers(game).includes(answer)) return "Elegí a otra persona que haya narrado.";
       game.answers[seat] = answer;
     } else if (segment === "write") {
-      const error = phraseError(answer, card);
+      const error = phraseError(answer, card, game);
       if (error) return error;
       game.phrase = answer.trim().replace(/\s+/g, " ");
     } else if (segment === "guess") {
@@ -141,7 +208,7 @@ const Previon = (() => {
       if (!isOption(answer, card.choices.length)) return "Elegí una de las dos opciones.";
       game.answers[seat] = answer;
     } else if (id === "futbol") {
-      if (!isOption(answer?.shot, shots.length) || !isOption(answer?.save, saves.length)) {
+      if (!isOption(answer?.shot, shotLabels(game).length) || !isOption(answer?.save, saveLabels(game).length)) {
         return "Elegí una forma de patear y una de atajar.";
       }
       if (!["none", "shot", "save"].includes(answer.boost) || (answer.boost !== "none" && !game.boosts[seat])) {
@@ -176,21 +243,23 @@ const Previon = (() => {
         break;
       case "codigo":
         answers.forEach(({ guess, clues }, seat) => {
-          if (guess === card.answer) deltas[seat] = 4 - clues;
+          if (guess === card.answer) deltas[seat] = codePoints(game, clues);
         });
         break;
       case "subasta":
         answers.forEach(({ guess, risk }, seat) => {
-          const award = risks[risk];
+          const award = auctionRisk(game)[risk];
           deltas[seat] = Math.abs(guess - card.answer) <= card.margins[risk] ? award.hit : award.miss;
         });
         break;
       case "pacto": {
         const defectors = answers.filter(answer => answer === 1).length;
-        const overload = defectors > Math.floor(game.players.length / 2);
-        detail = { defectors, overload };
+        const contract = pactContract(card, game.players.length);
+        const overload = defectors > contract.cap;
+        detail = { defectors, overload, cap: contract.cap };
         answers.forEach((choice, seat) => {
-          deltas[seat] = defectors === 0 ? 2 : choice === 1 ? (overload ? -1 : 3) : (overload ? 1 : 0);
+          deltas[seat] = defectors === 0 ? contract.together : choice === 1 ?
+            (overload ? contract.penalty : contract.steal) : (overload ? contract.rescue : 0);
         });
         break;
       }
@@ -211,9 +280,11 @@ const Previon = (() => {
         detail = answers.map(({ shot, boost }, shooter) => {
           const { keeper } = opponents(game, shooter);
           const save = answers[keeper].save;
-          const blocked = shot === save;
+          const expert = Number.isInteger(game.initialSeed);
+          const blocked = expert ? shotCoverage(game)[save].includes(shot) : shot === save;
           const doubled = blocked ? answers[keeper].boost === "save" : boost === "shot";
-          const reward = (blocked ? 2 : 1) * (doubled ? 2 : 1);
+          const profile = penaltyProfile(game);
+          const reward = (blocked ? profile?.save ?? 2 : profile?.goals[shot] ?? (expert && shot >= 3 ? 2 : 1)) * (doubled ? 2 : 1);
           deltas[blocked ? keeper : shooter] += reward;
           return { shooter, keeper, shot, save, blocked, reward, doubled };
         });
@@ -242,7 +313,8 @@ const Previon = (() => {
 
   return {
     create, validatePlayers, getCard, seatOrder, storytellers, turnOrder, activePlayer, opponents,
-    startRound, reveal, askClue, wordsIn, submit, nextRound, standings, shots, saves, risks
+    startRound, reveal, askClue, wordsIn, submit, nextRound, standings, shots, saves, shotLabels, saveLabels, pactContract, penaltyProfile,
+    shotCoverage, roundRule, codePoints, auctionRisk, phraseRule, risks
   };
 })();
 

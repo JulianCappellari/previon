@@ -14,6 +14,8 @@
 const Kit = (() => {
   const games = {};
   const variants = {};
+  let drawStorage;
+  const drawsInMemory = new Map();
   const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
 
   const esc = value => String(value).replace(/[&<>"']/g, character => ({
@@ -45,8 +47,172 @@ const Kit = (() => {
 
   const sample = (list, count, r) => shuffle(list, r).slice(0, count);
 
+  function useDrawStorage(storage) {
+    drawStorage = storage;
+    drawsInMemory.clear();
+  }
+
+  function nextSeed(id, initial) {
+    const key = id + "/partida";
+    const previous = drawStorage?.read(key) ?? drawsInMemory.get(key);
+    const seed = Number.isInteger(previous) ? (previous + 0x9e3779b9) | 0 : initial() | 0;
+    drawsInMemory.set(key, seed);
+    drawStorage?.write(key, seed);
+    return seed;
+  }
+
+  function fingerprint(value) {
+    const serialized = typeof value === "string" ? value : JSON.stringify(value);
+    let first = 2166136261;
+    let second = 0x9e3779b9;
+    for (let i = 0; i < serialized.length; i++) {
+      const char = serialized.charCodeAt(i);
+      first = Math.imul(first ^ char, 16777619);
+      second = Math.imul(second ^ char, 1597334677);
+    }
+    return (first >>> 0).toString(36) + "." + (second >>> 0).toString(36);
+  }
+
+  function seenDraws(s, channel) {
+    const key = s.id + "/" + channel;
+    const saved = drawStorage?.read(key) ?? drawsInMemory.get(key);
+    return Array.isArray(saved) ? saved : s.contentSeen?.[channel] || [];
+  }
+
+  function rememberDraws(s, channel, ids) {
+    if (!ids.length) return;
+    const key = s.id + "/" + channel;
+    const chosen = new Set(ids);
+    const recent = seenDraws(s, channel).filter(id => !chosen.has(id)).concat(ids);
+    (s.contentSeen ||= {})[channel] = recent;
+    if (drawStorage) {
+      drawsInMemory.set(key, recent);
+      drawStorage.write(key, recent);
+    }
+  }
+
+  function orderedDraw(s, channel, pool, count, identify, priority) {
+    if (count <= 0 || !pool.length) return [];
+    const random = rng(s);
+    const seen = seenDraws(s, channel);
+    const age = new Map(seen.map((id, index) => [id, index]));
+    const entries = new Map();
+    for (const value of shuffle(pool, random)) {
+      const id = fingerprint(identify(value));
+      const rank = priority ? priority(value) : 0;
+      const existing = entries.get(id);
+      if (!existing || rank > existing.priority) entries.set(id, { id, value, priority: rank });
+    }
+    const sorted = [...entries.values()].sort((a, b) => (age.get(a.id) ?? -1) - (age.get(b.id) ?? -1) || b.priority - a.priority);
+    if (count >= sorted.length && sorted.every(item => age.has(item.id))) {
+      const shuffled = shuffle(sorted, random);
+      if (shuffled.length > 1 && shuffled[0].id === seen.at(-1)) [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+      return shuffled;
+    }
+    return sorted.slice(0, count);
+  }
+
+  function draw(s, channel, pool, count = 1, identify = value => value, priority) {
+    const selection = orderedDraw(s, channel, pool, count, identify, priority);
+    rememberDraws(s, channel, selection.map(item => item.id));
+    return selection.map(item => item.value);
+  }
+
+  function planDraw(s, channel, pool, count, identify = value => value, priority) {
+    const selection = orderedDraw(s, channel, pool, count, identify, priority);
+    (s.plannedDraws ||= {})[channel] = selection.map(item => item.id);
+    return selection.map(item => item.value);
+  }
+
+  function showDraw(s, channel, index) {
+    const slots = s.plannedDraws?.[channel];
+    if (!slots?.[index]) return;
+    rememberDraws(s, channel, [slots[index]]);
+    slots[index] = null;
+  }
+
+  const take = (s, channel, pool, identify) => draw(s, channel, pool, 1, identify)[0];
+  const indexBank = bank => bank.map((_, index) => index);
+  const drawIndexes = (s, channel, pool, count, indexes = indexBank(pool), identify = value => value) =>
+    draw(s, channel, indexes, count, index => identify(pool[index], index));
+  const planIndexes = (s, channel, pool, count, indexes = indexBank(pool), identify = value => value, priority) =>
+    planDraw(s, channel, indexes, count, index => identify(pool[index], index), priority && (index => priority(pool[index], index)));
+
+  function skillRead(s, domain) {
+    const key = "nivel-de-mesa/" + domain;
+    const saved = drawStorage?.read(key) ?? drawsInMemory.get(key) ?? s.skill?.[domain];
+    if (!Array.isArray(saved)) return [];
+    return saved.filter(value => Number.isFinite(value) && value >= 0 && value <= 1).slice(-12);
+  }
+
+  function skillTier(s, domain) {
+    const scores = skillRead(s, domain);
+    if (scores.length < 3) return 2;
+    const accuracy = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+    return accuracy >= 0.76 ? 3 : accuracy <= 0.34 ? 1 : 2;
+  }
+
+  function recordSkill(s, domain, hits, max) {
+    if (!Number.isFinite(hits) || !Number.isFinite(max) || max <= 0) return;
+    const marks = skillRead(s, domain).concat(Math.min(1, Math.max(0, hits / max))).slice(-12);
+    (s.skill ||= {})[domain] = marks;
+    if (drawStorage) {
+      const key = "nivel-de-mesa/" + domain;
+      drawsInMemory.set(key, marks);
+      drawStorage.write(key, marks);
+    }
+  }
+
+  function ticket(s, channel, size) {
+    const key = s.id + "/serie-" + channel;
+    const previous = drawStorage?.read(key) ?? drawsInMemory.get(key) ?? s.contentSeries?.[channel];
+    const gcd = (a, b) => b ? gcd(b, a % b) : a;
+    let step = Math.max(1, Math.floor(size * 0.6180339887));
+    while (gcd(step, size) !== 1) step++;
+    const value = Number.isInteger(previous) && previous >= 0 && previous < size ?
+      (previous + step) % size : int(rng(s), size);
+    (s.contentSeries ||= {})[channel] = value;
+    if (drawStorage) {
+      drawsInMemory.set(key, value);
+      drawStorage.write(key, value);
+    }
+    return value;
+  }
+
+  function scenario(s, channel, dimensions) {
+    let serial = ticket(s, channel, dimensions.reduce((size, pool) => size * pool.length, 1));
+    return dimensions.map(pool => {
+      const picked = pool[serial % pool.length];
+      serial = Math.floor(serial / pool.length);
+      return picked;
+    });
+  }
+
+  function codeFromSeries(s, length) {
+    const digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const size = Array.from({ length }, (_, i) => digits.length - i).reduce((total, radix) => total * radix, 1);
+    let serial = ticket(s, "clave-" + length, size);
+    return Array.from({ length }, () => {
+      const index = serial % digits.length;
+      serial = Math.floor(serial / digits.length);
+      return digits.splice(index, 1)[0];
+    });
+  }
+
   function register(def) {
-    games[def.id] = def;
+    games[def.id] = {
+      ...def,
+      create(...args) {
+        const state = def.create.apply(this, args);
+        Kit.tableConstraints?.prepare(state);
+        return state;
+      },
+      view(state) {
+        const page = def.view(state);
+        const constraint = Kit.tableConstraints?.view(state);
+        return constraint ? { ...page, body: constraint + page.body } : page;
+      }
+    };
     CATALOG.push({
       id: def.id, title: def.title, category: def.category, color: def.color, cover: def.cover || def.color,
       min: def.min, max: def.max || 8, time: def.time, glyph: def.glyph, summary: def.summary,
@@ -144,9 +310,24 @@ const Kit = (() => {
 
   const money = value => "$" + new Intl.NumberFormat("es-AR").format(Math.round(value * 100) / 100);
 
+  const families = new Map(Object.entries({
+    Caos: "Reflejos", Conocimiento: "Conocimiento", Cultura: "Conocimiento",
+    Creatividad: "Creatividad", Historias: "Creatividad", "Palabras y actuación": "Creatividad",
+    Debate: "Conversación", Psicología: "Conversación", Engaño: "Engaño",
+    Estrategia: "Estrategia", Fútbol: "Fútbol", Ingenio: "Lógica", "Lógica": "Lógica"
+  }));
+  const gameFamily = entry => families.get(entry.category) || entry.category;
+  const fitsTable = (entry, size) => !size || (size >= entry.min && size <= (entry.max || 8));
+
+  function gameMinutes(entry) {
+    const match = /^(\d+)(?:\s*[–-]\s*(\d+))?\s*min$/.exec(entry.time);
+    if (!match) return null;
+    return { min: Number(match[1]), max: Number(match[2] || match[1]) };
+  }
+
   function base(def, players, opts, seed) {
     return {
-      mod: true, v: 1, id: def.id, seed: seed | 0, players: players.map(name => name.trim()), opts: opts || {},
+      mod: true, v: 1, id: def.id, initialSeed: seed | 0, seed: seed | 0, players: players.map(name => name.trim()), opts: opts || {},
       scores: players.map(() => 0), done: false, revealed: false, step: 0
     };
   }
@@ -238,7 +419,8 @@ const Kit = (() => {
   return {
     games, register, variant, flow, esc, norm, rng, int, pick, shuffle, sample, btn, callout, helper, alert, choices, checks,
     field, area, form, timer, scoreList, ranking, standings, money, base, others, seats, labels, list, source,
-    pickField, numField, textField, ARROW
+    pickField, numField, textField, useDrawStorage, nextSeed, draw, take, drawIndexes, planDraw, planIndexes, showDraw, skillTier, recordSkill,
+    ticket, scenario, codeFromSeries, gameFamily, gameMinutes, fitsTable, ARROW
   };
 })();
 

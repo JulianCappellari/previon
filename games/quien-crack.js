@@ -14,7 +14,53 @@
     { name: "Ronaldinho", aka: ["ronaldinho gaucho", "gaucho"], clues: ["Brasil", "Mediapunta", "Años 80", "Se le agrega «Gaúcho»", "Grêmio, PSG, Barcelona y Milan", "Campeón del Mundo en 2002", "Ganó el Balón de Oro en 2005", "Su nombre empieza con R"] },
     { name: "Andrés Iniesta", aka: ["iniesta", "andres"], clues: ["España", "Mediocampista", "Años 80", "Nació en Fuentealbilla, un pueblo de Albacete", "Barcelona y Vissel Kobe", "Campeón del Mundo en 2010 y de las Eurocopas 2008 y 2012", "Marcó el gol de la final del Mundial 2010", "Su apellido empieza con I"] },
     { name: "Gabriel Batistuta", aka: ["batistuta", "batigol", "gabriel"], clues: ["Argentina", "Delantero", "Años 60", "Lo llamaban «Batigol»", "Newell's, River, Boca, Fiorentina, Roma e Inter", "Campeón de la Copa América 1991 y 1993", "Campeón de la Serie A con Roma en 2001", "Su apellido empieza con B"] },
-    { name: "Juan Román Riquelme", aka: ["riquelme", "roman", "juan roman"], clues: ["Argentina", "Enganche", "Años 70", "Ídolo de Boca Juniors que usó la camiseta número 10", "Boca Juniors, Barcelona, Villarreal y Argentinos Juniors", "Campeón de la Copa Libertadores con Boca en 2000, 2001 y 2007", "Medalla de oro olímpica en Pekín 2008", "Su apellido empieza con R"] }
+    { name: "Juan Román Riquelme", aka: ["riquelme", "roman", "juan roman"], clues: ["Argentina", "Enganche", "Años 70", "Ídolo de Boca Juniors que usó la camiseta número 10", "Boca Juniors, Barcelona, Villarreal y Argentinos Juniors", "Campeón de la Copa Libertadores con Boca en 2000, 2001 y 2007", "Medalla de oro olímpica en Pekín 2008", "Su apellido empieza con R"] },
+    { name: "Johan Cruyff", aka: ["cruyff", "johan"], clues: ["Países Bajos", "Delantero", "Años 40", "Lo llamaban «El Flaco» y usaba el número 14", "Ajax, Barcelona y Feyenoord, entre otros", "Ganó tres Copas de Europa seguidas con Ajax (1971–73) y tres Balones de Oro", "Una vuelta con engaño que lleva su nombre nació en el Mundial 1974", "Su apellido empieza con C"] },
+    { name: "Franz Beckenbauer", aka: ["beckenbauer", "franz", "kaiser"], clues: ["Alemania", "Defensor (líbero)", "Años 40", "Lo llamaban «Der Kaiser»", "Bayern Múnich, New York Cosmos y Hamburgo", "Campeón del Mundo como jugador en 1974 y como entrenador en 1990", "Ganó dos Balones de Oro como defensor (1972 y 1976)", "Su apellido empieza con B"] },
+    { name: "Michel Platini", aka: ["platini", "michel"], clues: ["Francia", "Mediocampista ofensivo", "Años 50", "Presidió la UEFA tras retirarse", "Nancy, Saint-Étienne y Juventus", "Campeón de la Eurocopa 1984", "Ganó el Balón de Oro tres años seguidos (1983, 1984 y 1985)", "Su apellido empieza con P"] },
+    { name: "Paolo Maldini", aka: ["maldini", "paolo"], clues: ["Italia", "Defensor", "Años 60", "Su padre Cesare también fue capitán del Milan", "Jugó toda su carrera en un solo club: Milan", "Ganó cinco Copas de Europa o Champions con el Milan", "Fue capitán del Milan entre 1997 y 2009", "Su apellido empieza con M"] },
+    { name: "Roberto Baggio", aka: ["baggio", "roberto"], clues: ["Italia", "Mediapunta", "Años 60", "Lo llamaban «Il Divin Codino» por su colita", "Fiorentina, Juventus, Milan, Bologna, Inter y Brescia", "Ganó el Balón de Oro en 1993", "Falló el último penal de la final del Mundial 1994", "Su apellido empieza con B"] },
+    { name: "Thierry Henry", aka: ["henry", "thierry"], clues: ["Francia", "Delantero", "Años 70", "Debutó como profesional en el Mónaco", "Mónaco, Juventus, Arsenal, Barcelona y New York Red Bulls", "Campeón del Mundo en 1998 y de la Eurocopa 2000", "Es el máximo goleador histórico de Arsenal", "Su apellido empieza con H"] },
+    { name: "Kaká", aka: ["kaka", "ricardo kaka"], clues: ["Brasil", "Mediocampista ofensivo", "Años 80", "Su nombre completo es Ricardo Izecson dos Santos Leite", "São Paulo, Milan, Real Madrid y Orlando City", "Campeón del Mundo en 2002 y Champions con Milan en 2007", "Ganó el Balón de Oro en 2007", "Su nombre artístico empieza con K"] },
+    { name: "Ronaldo Nazário", aka: ["ronaldo", "nazario", "el fenomeno", "fenomeno"], clues: ["Brasil", "Delantero", "Años 70", "Lo llamaban «El Fenómeno»", "Cruzeiro, PSV, Barcelona, Inter, Real Madrid, Milan y Corinthians", "Campeón del Mundo en 1994 y 2002", "Fue el goleador del Mundial 2002 con ocho tantos", "El nombre con el que se lo conoce empieza con R"] },
+    { name: "Dennis Bergkamp", aka: ["bergkamp", "dennis"], clues: ["Países Bajos", "Delantero", "Años 60", "Le tenía fobia a viajar en avión", "Ajax, Inter y Arsenal", "Ganó tres Premier League con Arsenal", "Su gol contra Argentina en el Mundial 1998 quedó como uno de los más recordados", "Su apellido empieza con B"] },
+    { name: "Eric Cantona", aka: ["cantona", "eric"], clues: ["Francia", "Delantero", "Años 60", "Nació en Marsella y también fue actor", "Auxerre, Marsella, Nîmes, Leeds y Manchester United", "Ganó cuatro Premier League con el Manchester United", "En 1995 le dio una patada voladora a un hincha rival", "Su apellido empieza con C"] },
+    { name: "Luis Suárez", aka: ["suarez", "luis suarez", "luisito"], clues: ["Uruguay", "Delantero", "Años 80", "Lo llaman «El Pistolero»", "Nacional, Groningen, Ajax, Liverpool, Barcelona y Atlético de Madrid, entre otros", "Campeón de la Copa América 2011", "Ganó dos veces la Bota de Oro europea", "Su apellido empieza con S"] },
+    { name: "Neymar", aka: ["neymar jr", "neymar junior", "ney"], clues: ["Brasil", "Delantero", "Años 90", "Su nombre completo es Neymar da Silva Santos Júnior", "Santos, Barcelona, PSG y Al Hilal", "Campeón de la Libertadores 2011 y de la Champions 2015", "Medalla de oro olímpica en Río 2016", "Su nombre empieza con N"] },
+    { name: "Kylian Mbappé", aka: ["mbappe", "kylian"], clues: ["Francia", "Delantero", "Años 90", "Creció en Bondy, en las afueras de París", "Mónaco, PSG y Real Madrid", "Campeón del Mundo en 2018", "Marcó tres goles en la final del Mundial 2022", "Su apellido empieza con M"] },
+    { name: "Erling Haaland", aka: ["haaland", "erling"], clues: ["Noruega", "Delantero", "Años 2000", "Su padre, Alf-Inge, también jugó en Premier League", "Bryne, Molde, Red Bull Salzburgo, Borussia Dortmund y Manchester City", "Campeón de la Champions League 2023 con Manchester City", "Anotó 36 goles en su primera temporada de Premier League", "Su apellido empieza con H"] },
+    { name: "Kevin De Bruyne", aka: ["de bruyne", "kevin", "debruyne"], clues: ["Bélgica", "Mediocampista ofensivo", "Años 90", "Su apellido lleva un «De» inicial", "Genk, Chelsea, Werder Bremen, Wolfsburgo y Manchester City", "Ganó varias Premier League y la Champions League 2023 con el Manchester City", "Es uno de los máximos asistidores de la historia de la Premier League", "Su apellido empieza con D"] },
+    { name: "Sergio Ramos", aka: ["ramos", "sergio"], clues: ["España", "Defensor", "Años 80", "Nació en Camas, Sevilla", "Sevilla, Real Madrid y PSG", "Campeón del Mundo en 2010 y de las Eurocopas 2008 y 2012", "Marcó de cabeza en el minuto 93 de la final de la Champions 2014", "Su apellido empieza con R"] },
+    { name: "Xavi Hernández", aka: ["xavi", "hernandez"], clues: ["España", "Mediocampista", "Años 80", "Nació en Terrassa", "Barcelona y Al Sadd", "Campeón del Mundo en 2010 y de las Eurocopas 2008 y 2012", "Fue elegido el mejor jugador de la Eurocopa 2008", "Se lo conoce por su nombre de pila: empieza con X"] },
+    { name: "Lothar Matthäus", aka: ["matthaus", "lothar", "matthäus"], clues: ["Alemania", "Mediocampista", "Años 60", "Jugó cinco Mundiales", "Borussia Mönchengladbach, Bayern Múnich, Inter y MetroStars", "Capitán de Alemania campeona del Mundo en 1990", "Ganó el Balón de Oro en 1990", "Su apellido empieza con M"] },
+    { name: "George Best", aka: ["best", "george"], clues: ["Irlanda del Norte", "Extremo", "Años 40", "Su fama fuera de la cancha igualaba a la de dentro", "Manchester United, entre otros", "Ganó la Copa de Europa 1968 con el Manchester United", "Nunca disputó un Mundial con su selección", "Su apellido empieza con B"] },
+    { name: "Bobby Charlton", aka: ["charlton", "bobby"], clues: ["Inglaterra", "Mediocampista", "Años 30", "Sobrevivió a la tragedia aérea de Múnich en 1958", "Manchester United", "Campeón del Mundo con Inglaterra en 1966", "Ganó la Copa de Europa 1968 con el Manchester United", "Su apellido empieza con C"] },
+    { name: "Gianluigi Buffon", aka: ["buffon", "gigi", "gianluigi"], clues: ["Italia", "Arquero", "Años 70", "Se lo conoce como «Gigi»", "Parma, Juventus y PSG", "Campeón del Mundo en 2006", "Integró cinco planteles mundialistas", "Su apellido empieza con B"] },
+    { name: "Lev Yashin", aka: ["yashin", "lev", "yashin lev"], clues: ["Unión Soviética", "Arquero", "Años 20", "Lo llamaban «La Araña Negra»", "Dinamo de Moscú", "Campeón olímpico en 1956 y de la primera Eurocopa en 1960", "Es el único arquero que ganó el Balón de Oro (1963)", "Su apellido empieza con Y"] },
+    { name: "Marta", aka: ["marta vieira da silva", "marta silva"], clues: ["Brasil", "Delantera", "Años 80", "Su nombre completo es Marta Vieira da Silva", "Vasco, Umeå, Los Angeles Sol, Santos, Orlando Pride, entre otros", "Fue elegida seis veces mejor jugadora del mundo por la FIFA", "Es la máxima goleadora histórica de los Mundiales (masculinos y femeninos)", "Se la conoce con un solo nombre: empieza con M"] },
+    { name: "Megan Rapinoe", aka: ["rapinoe", "megan"], clues: ["Estados Unidos", "Extremo", "Años 80", "Tiene una hermana melliza", "Seattle Reign (OL Reign) y Lyon, entre otros", "Campeona del Mundo en 2015 y 2019", "Ganó el Balón de Oro femenino en 2019", "Su apellido empieza con R"] },
+    { name: "Alexia Putellas", aka: ["putellas", "alexia"], clues: ["España", "Mediocampista", "Años 90", "Es capitana del Barcelona femenino", "Levante y Barcelona", "Campeona del Mundo en 2023 con España", "Ganó el Balón de Oro femenino en 2021 y 2022", "Su apellido empieza con P"] },
+    { name: "Aitana Bonmatí", aka: ["bonmati", "aitana"], clues: ["España", "Mediocampista", "Años 90", "Es catalana, de Sant Pere de Ribes", "Barcelona", "Campeona del Mundo en 2023 y mejor jugadora del torneo", "Ganó el Balón de Oro femenino en 2023 y 2024", "Su apellido empieza con B"] },
+    { name: "Sergio Agüero", aka: ["aguero", "kun", "sergio", "kun aguero"], clues: ["Argentina", "Delantero", "Años 80", "Lo llaman «Kun»", "Independiente, Atlético de Madrid, Manchester City y Barcelona", "Medalla de oro olímpica en Pekín 2008", "Marcó el gol del título de la Premier 2011/12 en el minuto 93:20", "Su apellido empieza con A"] },
+    { name: "Ángel Di María", aka: ["di maria", "angel di maria", "fideo", "angel"], clues: ["Argentina", "Extremo", "Años 80", "Lo llaman «Fideo»", "Rosario Central, Benfica, Real Madrid, Manchester United, PSG y Juventus, entre otros", "Campeón del Mundo en 2022 y de la Copa América 2021", "Marcó en las finales del Mundial 2022 y de la Copa América 2021", "Su apellido empieza con D"] },
+    { name: "Carlos Tevez", aka: ["tevez", "carlitos", "carlos"], clues: ["Argentina", "Delantero", "Años 80", "Lo llaman «El Apache»", "Boca Juniors, Corinthians, West Ham, Manchester United, Manchester City y Juventus", "Campeón de la Libertadores 2003 y medalla de oro olímpica en 2004", "Jugó en los dos clubes de Manchester", "Su apellido empieza con T"] },
+    { name: "Javier Zanetti", aka: ["zanetti", "pupi", "javier"], clues: ["Argentina", "Lateral y mediocampista", "Años 70", "Lo llaman «Pupi»", "Banfield e Inter", "Campeón del triplete con el Inter en 2010", "Es el jugador con más partidos en la historia del Inter", "Su apellido empieza con Z"] },
+    { name: "Emiliano Martínez", aka: ["dibu", "emiliano martinez", "martinez", "dibu martinez"], clues: ["Argentina", "Arquero", "Años 90", "Lo llaman «Dibu»", "Independiente, Arsenal y Aston Villa, entre otros", "Campeón del Mundo en 2022 y de la Copa América 2021 y 2024", "Ganó el Guante de Oro del Mundial 2022", "Su apellido empieza con M"] },
+    { name: "Julián Álvarez", aka: ["alvarez", "julian alvarez", "la arana", "julian"], clues: ["Argentina", "Delantero", "Años 2000", "Lo llaman «La Araña»", "River Plate y Manchester City, entre otros", "Campeón del Mundo en 2022", "Ganó el triplete (Premier, FA Cup y Champions) con Manchester City en 2023", "Su apellido empieza con Á"] },
+    { name: "Roberto Carlos", aka: ["roberto carlos"], clues: ["Brasil", "Lateral izquierdo", "Años 70", "Era famoso por su potencia de tiro", "União São João, Palmeiras, Inter, Real Madrid y Fenerbahçe, entre otros", "Campeón del Mundo en 2002", "Un tiro libre suyo contra Francia en 1997 curvó de forma insólita", "El nombre con el que se lo conoce empieza con R"] },
+    { name: "Cafu", aka: ["cafu", "marcos evangelista de morais"], clues: ["Brasil", "Lateral derecho", "Años 70", "Su nombre real es Marcos Evangelista de Morais", "São Paulo, Palmeiras, Roma y Milan, entre otros", "Campeón del Mundo en 1994 y 2002", "Jugó tres finales de Mundial seguidas", "Se lo conoce con un solo nombre: empieza con C"] },
+    { name: "Zlatan Ibrahimović", aka: ["zlatan", "ibrahimovic", "ibra"], clues: ["Suecia", "Delantero", "Años 80", "Habla de sí mismo en tercera persona", "Malmö, Ajax, Juventus, Inter, Barcelona, Milan, PSG, Manchester United y LA Galaxy", "Ganó ligas en varios países distintos", "Marcó una chilena desde fuera del área contra Inglaterra en 2012", "Su apellido empieza con I"] },
+    { name: "Samuel Eto'o", aka: ["etoo", "eto'o", "samuel"], clues: ["Camerún", "Delantero", "Años 80", "Fue presidente de la federación de su país", "Mallorca, Barcelona, Inter, Anzhi y Chelsea, entre otros", "Ganó la Champions con Barcelona (2006 y 2009) e Inter (2010)", "Medalla de oro olímpica en Sídney 2000", "Su apellido empieza con E"] },
+    { name: "Didier Drogba", aka: ["drogba", "didier"], clues: ["Costa de Marfil", "Delantero", "Años 70", "Tras clasificar a su selección al Mundial 2006 pidió la paz en su país", "Le Mans, Guingamp, Marsella, Chelsea y Galatasaray, entre otros", "Ganó la Champions League 2012 con el Chelsea", "Marcó el gol del empate y el penal decisivo en esa final", "Su apellido empieza con D"] },
+    { name: "Mohamed Salah", aka: ["salah", "mo salah", "mohamed"], clues: ["Egipto", "Extremo", "Años 90", "Es conocido como «El Rey Egipcio»", "El Mokawloon, Basilea, Chelsea, Fiorentina, Roma y Liverpool", "Ganó la Champions 2019 y la Premier League 2019/20 con Liverpool", "Fue goleador de la Premier League varias veces", "Su apellido empieza con S"] },
+    { name: "Son Heung-min", aka: ["son", "heung-min", "sonny"], clues: ["Corea del Sur", "Extremo", "Años 90", "Es el capitán de su selección", "Hamburgo, Bayer Leverkusen y Tottenham, entre otros", "Ganó la Bota de Oro de la Premier League 2021/22", "Fue el primer asiático en ganar ese premio", "Su apellido empieza con S"] },
+    { name: "Francesco Totti", aka: ["totti", "francesco"], clues: ["Italia", "Mediapunta", "Años 70", "Lo llaman «Il Capitano»", "Roma", "Campeón del Mundo en 2006", "Pateó un penal «cucchiaio» en la Eurocopa 2000", "Su apellido empieza con T"] },
+    { name: "Alessandro Del Piero", aka: ["del piero", "alessandro", "pinturicchio"], clues: ["Italia", "Delantero", "Años 70", "Lo llamaban «Pinturicchio»", "Padova, Juventus, Sídney FC y Delhi Dynamos", "Campeón del Mundo en 2006", "Siguió en la Juventus cuando descendió a la Serie B en 2006", "Su apellido empieza con D"] },
+    { name: "Andrea Pirlo", aka: ["pirlo", "andrea"], clues: ["Italia", "Mediocampista", "Años 70", "Lo llamaban «El Arquitecto»", "Brescia, Inter, Milan, Juventus y New York City FC", "Campeón del Mundo en 2006", "Ganó dos Champions con el Milan (2003 y 2007)", "Su apellido empieza con P"] },
+    { name: "Iker Casillas", aka: ["casillas", "iker"], clues: ["España", "Arquero", "Años 80", "Lo llamaban «San Iker»", "Real Madrid y Porto", "Campeón del Mundo en 2010 como capitán", "Ganó tres Champions League con el Real Madrid", "Su apellido empieza con C"] },
+    { name: "Carles Puyol", aka: ["puyol", "carles"], clues: ["España", "Defensor", "Años 70", "Se lo reconoce por su melena rizada", "Barcelona", "Campeón del Mundo en 2010", "Marcó de cabeza el gol que clasificó a España a la final de 2010", "Su apellido empieza con P"] },
+    { name: "Wayne Rooney", aka: ["rooney", "wayne"], clues: ["Inglaterra", "Delantero", "Años 80", "Debutó en Everton con 16 años", "Everton, Manchester United, DC United y Derby County", "Ganó cinco Premier League con el Manchester United", "Fue el máximo goleador histórico de Inglaterra durante años", "Su apellido empieza con R"] },
+    { name: "Steven Gerrard", aka: ["gerrard", "steven"], clues: ["Inglaterra", "Mediocampista", "Años 80", "Es de Huyton, cerca de Liverpool", "Liverpool y LA Galaxy", "Ganó la Champions de 2005 con Liverpool en Estambul", "Marcó en la final de 2005 cuando Liverpool remontó un 0-3", "Su apellido empieza con G"] }
   ];
   const ROUNDS = 5;
   const next = (s, seat) => (seat + 1) % s.players.length;
@@ -22,6 +68,8 @@
   function startRound(s) {
     s.crack = s.picks[s.round];
     s.opened = COSTS.map(() => false);
+    const [cheap, evidence, expensive] = Kit.scenario(s, "precio-de-pistas", [[5, 6, 7], [8, 10, 12], [14, 16, 18, 20]]);
+    s.prices = [cheap, cheap, evidence, evidence, expensive, expensive, evidence, expensive];
     s.pool = 100;
     s.turn = s.round % s.players.length;
     s.idle = 0;
@@ -33,7 +81,7 @@
 
   function open(s, index, toll) {
     s.opened[index] = true;
-    s.pool = Math.max(10, s.pool - COSTS[index]);
+    s.pool = Math.max(10, s.pool - (s.prices || COSTS)[index]);
     if (toll) { s.scores[s.turn] -= 5; s.last = s.turn; }
     s.idle = 0;
   }
@@ -55,7 +103,7 @@
       const s = Kit.base(this, players, opts, seed);
       s.scores = players.map(() => 50);
       s.token = players.map(() => true);
-      s.picks = Kit.sample(CRACKS.map((_, i) => i), ROUNDS, Kit.rng(s));
+      s.picks = Kit.drawIndexes(s, "jugadores", CRACKS, ROUNDS);
       s.round = 0;
       startRound(s);
       return s;
@@ -73,7 +121,7 @@
             ${Kit.ranking(s.players, s.scores)}<div>${Kit.btn(s.round + 1 === ROUNDS ? "Ver resultado final" : "Siguiente futbolista", "next")}</div>`
         };
       }
-      const rows = COSTS.map((cost, i) => s.opened[i]
+      const rows = (s.prices || COSTS).map((cost, i) => s.opened[i]
         ? `<li><span><strong>${LABELS[i]}</strong><small>${Kit.esc(crack.clues[i])}</small></span><span class="points">✔</span></li>`
         : `<li><span><strong>${LABELS[i]}</strong><small>Pozo −${cost} · peaje 5</small></span><button class="button button-outline" type="button" data-g="open" data-v="${i}">Abrir</button></li>`).join("");
       const guessers = s.players.map((name, i) => ({ value: i, label: name })).filter(o => !s.blocked.includes(o.value));
@@ -98,7 +146,10 @@
         s.idle++;
         const closed = COSTS.map((_, i) => i).filter(i => !s.opened[i]);
         if (!closed.length && s.idle >= n) { reveal(s, -1, 0, -1); return ""; }
-        if (s.idle >= 2 && closed.length) open(s, closed[0], false);
+        if (s.idle >= 2 && closed.length) {
+          const prices = s.prices || COSTS;
+          open(s, closed.reduce((cheapest, i) => prices[i] < prices[cheapest] ? i : cheapest), false);
+        }
         s.turn = next(s, s.turn);
       } else if (name === "guess" && s.phase === "play") {
         const who = Number(value.who);

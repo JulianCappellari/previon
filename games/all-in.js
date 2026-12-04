@@ -16,15 +16,16 @@
     { q: "¿En qué año se refundó Buenos Aires (Juan de Garay)?", a: 1580, lo: 1400, hi: 1700, src: "Historia argentina" }
   ];
   const HANDS = 6, PRIV = 3, ANTE = [5, 10, 20], BB = [10, 20, 40];
+  const rewriteCost = s => s.rewriteCost ?? 15;
   const range = q => q.hi - q.lo + 1;
   const dsum = n => String(n).split("").reduce((a, d) => a + Number(d), 0);
 
-  function clueFor(q, r, w) {
+  function clueFor(q, r) {
     const a = q.a, span = range(q);
-    const kinds = ["par", "digs", "last", "gt", "dsum", "between"];
+    const kinds = ["par", "digs", "last", "gt", "dsum", "between", "rest"];
     const k = Kit.pick(kinds, r);
     const gtT = q.lo + Math.floor(span * (0.25 + r() * 0.5));
-    const width = Math.max(4, Math.floor(span * (w || (0.3 + r() * 0.5))));
+    const width = Math.max(4, Math.floor(span * (0.3 + r() * 0.5)));
     const bLo = Math.max(q.lo, a - Math.floor(r() * width)), bHi = Math.min(q.hi, bLo + width);
     const def = {
       par: { t: a % 2 === 0 ? "Es un número par." : "Es un número impar.", f: x => x % 2 === a % 2 },
@@ -32,7 +33,8 @@
       last: { t: "Termina en " + (a % 10) + ".", f: x => x % 10 === a % 10 },
       gt: a > gtT ? { t: "Es mayor que " + gtT + ".", f: x => x > gtT } : { t: "Es menor o igual que " + gtT + ".", f: x => x <= gtT },
       dsum: { t: "Sus cifras suman " + dsum(a) + ".", f: x => dsum(x) === dsum(a) },
-      between: { t: "Está entre " + bLo + " y " + bHi + ".", f: x => x >= bLo && x <= bHi }
+      between: { t: "Está entre " + bLo + " y " + bHi + ".", f: x => x >= bLo && x <= bHi },
+      rest: { t: "Al dividir por 7, el resto es " + a % 7 + ".", f: x => x % 7 === a % 7 }
     }[k];
     let keep = 0;
     for (let x = q.lo; x <= q.hi; x++) if (def.f(x)) keep++;
@@ -42,7 +44,8 @@
 
   function dealHand(s) {
     const r = Kit.rng(s);
-    const q = QS[s.order[s.hand]];
+    const q = s.questions?.[s.order[s.hand]] || QS[s.order[s.hand]];
+    Kit.showDraw(s, "preguntas", s.hand);
     s.q = q;
     s.active = s.players.map(() => true);
     s.put = s.players.map(() => 0);
@@ -53,14 +56,15 @@
     s.rewrote = s.players.map(() => false);
     const lvl = Math.min(2, Math.floor(s.hand / 2));
     s.ante = ANTE[lvl]; s.bb = BB[lvl];
+    const [widthFraction, modulus, fee] = Kit.scenario(s, "pistas-y-comision", [[0.22, 0.32, 0.42], [3, 5, 7, 11], [12, 18, 24]]);
+    s.rewriteCost = fee;
+    const width = Math.floor(range(q) * widthFraction);
+    const lower = Math.min(q.hi - width, Math.max(q.lo, q.a - Kit.int(r, width + 1)));
     s.pub = [
-      clueFor(q, r, 0.45), clueFor(q, r, 0.2), clueFor(q, r, 0.08)
-    ].map(c => c.t);
-    // La pista 3 siempre es muy precisa: ventana angosta alrededor de la respuesta.
-    const w = Math.max(3, Math.floor(range(q) * 0.04));
-    s.pub[2] = "Está entre " + Math.max(q.lo, q.a - Math.floor(r() * w)) + " y " + Math.min(q.hi, q.a + Math.floor(r() * w) + 1) + ".";
-    s.pub[0] = "Está entre " + Math.max(q.lo, q.a - Math.floor(range(q) * (0.1 + r() * 0.2))) + " y " + Math.min(q.hi, q.a + Math.floor(range(q) * (0.15 + r() * 0.2))) + ".";
-    s.pub[1] = (() => { const w2 = Math.max(6, Math.floor(range(q) * 0.12)); const lo = Math.max(q.lo, q.a - Math.floor(r() * w2)); return "Está entre " + lo + " y " + Math.min(q.hi, lo + w2) + "."; })();
+      "Está entre " + lower + " y " + (lower + width) + ".",
+      "Al dividir por " + modulus + ", el resto es " + q.a % modulus + ".",
+      "La suma de sus cifras tiene resto " + dsum(q.a) % 4 + " al dividirla por 4."
+    ];
     s.players.forEach((_, i) => pay(s, i, s.ante));
     s.bet = 0; s.stage = 0; s.phase = "seal"; s.cursor = 0;
   }
@@ -85,6 +89,7 @@
     else {
       const d = alive.map(i => Math.abs(s.answers[i] - s.q.a));
       const best = Math.min(...d);
+      if (s.adaptive) Kit.recordSkill(s, "estimacion/" + s.id, d.filter(error => error <= Math.max(1, range(s.q) * 0.035)).length, alive.length);
       winners = alive.filter((_, k) => d[k] === best);
       const exact = alive.filter(i => s.answers[i] === s.q.a);
       s.sd = { alone: false, exact };
@@ -118,15 +123,18 @@
     summary: "Póker donde la mano es una pregunta numérica: pistas privadas de calidad desigual, pistas públicas y reescritura pagada.",
     rules: [
       "Cada mano tiene una pregunta con respuesta numérica. Cada persona recibe en privado una pista (basura, media, buena o excelente según cuánto achica el rango) y sella una respuesta. Todos arrancan con 200 fichas y ponen un ante.",
-      "Hay 4 rondas de apuestas con montos fijos (retirarse, pasar/igualar o subir; máximo 3 subidas). Entre rondas se revelan 3 pistas públicas, cada una más precisa. Al jugar tu turno podés reescribir tu respuesta pagando 15 fichas y todos lo ven.",
+      "Hay 4 rondas de apuestas (retirarse, pasar, igualar o subir hasta tres veces). Entre rondas se revelan un intervalo, un resto y una pista sobre las cifras. El costo de reescribir se anuncia en cada mano.",
       "Gana el pozo la respuesta más cercana entre quienes siguen. Si todos se retiran menos uno, cobra sin mostrar. Si alguien la clava con 2 o más jugadores, cobra +20 del banco. Sin fichas: préstamo de 60 que descuenta 80. Son 6 manos."
     ],
     fmt: v => v + " fichas",
 
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
-      const r = Kit.rng(s);
-      s.order = Kit.shuffle([...Array(QS.length).keys()], r);
+      const bank = [...QS, ...Kit.numericalCases("allIn")];
+      s.adaptive = true;
+      const selected = Kit.planIndexes(s, "preguntas", bank, HANDS, undefined, undefined, Kit.numericalPriority(s));
+      s.questions = selected.map(index => bank[index]);
+      s.order = s.questions.map((_, index) => index);
       s.chips = players.map(() => 200); s.loans = players.map(() => 0); s.pots = players.map(() => 0);
       s.hand = 0;
       dealHand(s);
@@ -137,7 +145,7 @@
     view(s) {
       const n = s.players.length;
       const progress = { cur: s.hand + 1, total: HANDS, label: "Mano" };
-      const head = `${Kit.callout("Pregunta", s.q.q)}${Kit.helper("Rango válido: " + s.q.lo + " a " + s.q.hi + " · Fuente a verificar: " + s.q.src)}`;
+      const head = `${Kit.callout("Pregunta", s.q.q)}${Kit.helper("Rango válido: " + s.q.lo + " a " + s.q.hi)}`;
       const pubs = s.pub.slice(0, s.phase === "seal" ? 0 : Math.max(0, (s.stage || 0))).map((t, i) => `<li>Pista ${i + 1}: ${Kit.esc(t)}</li>`).join("");
       if (s.phase === "seal") {
         const seat = s.cursor;
@@ -154,13 +162,14 @@
         return {
           title: s.players[seat], tag: stageName[s.stage] + " · pozo " + s.pot, progress, private: seat,
           body: `${head}${pubs ? "<ul>" + pubs + "</ul>" : ""}${Kit.helper("Tu respuesta sellada: " + s.answers[seat] + " · Tu pista: " + s.clues[seat].t + " · Fichas: " + s.chips[seat])}
-            ${Kit.form("bet", Kit.choices("a", "Tu jugada", opts, "call", false) + Kit.field("rw", "Reescribir respuesta (cuesta 15; vacío = no)", `type="number" inputmode="numeric"`), "Confirmar")}
+            ${Kit.form("bet", Kit.choices("a", "Tu jugada", opts, "call", false) + Kit.field("rw", "Reescribir respuesta (cuesta " + rewriteCost(s) + " fichas)", `type="number" inputmode="numeric"`), "Confirmar")}
             ${Kit.helper("Rondas anteriores: " + s.players.filter((_, i) => s.rewrote[i]).map(p => p + " reescribió").join(", "))}`
         };
       }
       return {
-        title: "Resultado de la mano", tag: "Respuesta: " + s.q.a, progress,
+        title: "Resultado de la mano", tag: s.sd.alone ? "Victoria por retiros" : "Respuesta: " + s.q.a, progress,
         body: `${head}${Kit.helper(s.sd.alone ? "Todos se retiraron menos uno: cobra sin mostrar la respuesta." : "Respuestas de quienes llegaron: " + s.players.map((p, i) => s.active[i] ? p + " " + s.answers[i] : "").filter(Boolean).join(" · "))}
+          ${s.sd.alone ? "" : Kit.helper(s.q.src)}
           ${Kit.helper("Ganó el pozo: " + s.sd.winners.map(i => s.players[i]).join(", ") + (s.sd.exact && s.sd.exact.length ? ". Clavada de " + s.sd.exact.map(i => s.players[i]).join(", ") + " (+20)." : "."))}
           ${Kit.scoreList(s.players, s.chips, v => v + " fichas")}<div>${Kit.btn(s.hand + 1 >= HANDS ? "Terminar" : "Siguiente mano", "next")}</div>`
       };
@@ -182,7 +191,7 @@
         if (rw !== "") {
           const x = Number(rw);
           if (!Number.isFinite(x) || x < s.q.lo || x > s.q.hi) return "La reescritura debe estar entre " + s.q.lo + " y " + s.q.hi + ".";
-          if (v.a !== "fold") { pay(s, seat, 15); s.answers[seat] = Math.round(x); s.rewrote[seat] = true; }
+          if (v.a !== "fold") { pay(s, seat, rewriteCost(s)); s.answers[seat] = Math.round(x); s.rewrote[seat] = true; }
         }
         if (v.a === "fold") { s.active[seat] = false; advanceBet(s); return ""; }
         if (v.a === "call") { const need = s.curBet - s.put[seat]; if (need > 0) { pay(s, seat, need); s.put[seat] += need; } advanceBet(s); return ""; }

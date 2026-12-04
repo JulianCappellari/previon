@@ -5,27 +5,30 @@
   const TACT = ["Ataque", "Defensa", "Contraataque"];
   // El rival juega una táctica; se la vence con la táctica que la supera.
   const BEATS = { 0: 1, 1: 2, 2: 0 }; // Ataque lo supera Defensa, Defensa lo supera Contraataque, Contraataque lo supera Ataque.
+  const tacticalPlan = ["Presión alta", "Salida corta", "Juego directo", "Bloque medio", "Ataque por bandas"];
+  const tactics = s => s.expert ? tacticalPlan : TACT;
+  const counters = (s, rival) => s.expert ? (s.fixtureCounters || [1, 2]).map(offset => (rival + offset) % 5) : [BEATS[rival]];
   const ROUNDS = 5, NEED = 3;
 
   function startRound(s) {
     const r = Kit.rng(s);
-    s.rival = Kit.int(r, 3);
+    s.rival = Kit.drawIndexes(s, "tacticas", tactics(s), 1)[0];
     // Pista de cada honesto: «el rival NO va a jugar X» (verdadera). El traidor dice «NO va a jugar <la real>» (falsa).
     s.hints = s.players.map((_, i) => {
       if (i === s.traitor) return s.rival;
-      const options = [0, 1, 2].filter(t => t !== s.rival);
+      const options = tactics(s).flatMap((_, t) => t === s.rival ? [] : [t]);
       return Kit.pick(options, r);
     });
     s.cursor = 0; s.phase = "hint"; s.votes = [];
   }
 
   function resolve(s) {
-    const c = [0, 0, 0];
+    const c = tactics(s).map(() => 0);
     s.votes.forEach(v => { c[v]++; });
     const top = Math.max(...c);
-    const choice = [0, 1, 2].find(t => c[t] === top);
+    const choice = Kit.pick(c.flatMap((count, i) => count === top ? [i] : []), Kit.rng(s));
     s.choice = choice;
-    s.won = BEATS[s.rival] === choice;
+    s.won = counters(s, s.rival).includes(choice);
     if (s.won) s.wins++; else s.losses++;
     s.phase = "result";
   }
@@ -35,7 +38,7 @@
     min: 5, max: 10, time: "25–30 min", device: "1 celu que se pasa",
     summary: "El plantel juega una final de cinco jugadas, pero uno de los jugadores está comprado y quiere perderla.",
     rules: [
-      "Todo el plantel juega una final contra un rival que cada jugada elige una táctica en secreto: Ataque, Defensa o Contraataque. Defensa vence a Ataque, Contraataque vence a Defensa y Ataque vence a Contraataque. Hay 5 jugadas y el plantel necesita ganar 3.",
+      "El rival tiene cinco tácticas secretas y usa cada una como máximo una vez. Dos respuestas contrarrestan cada táctica según la tabla. El plantel necesita ganar tres jugadas.",
       "En cada jugada, cada persona recibe en privado una pista «el rival NO va a jugar tal táctica». Las pistas honestas son verdaderas, pero hay un comprado en secreto que conoce la táctica del rival y dice lo contrario de la verdad. Hablan y después cada uno vota en secreto qué táctica jugar (la mayoría decide).",
       "Si el plantel gana 3 jugadas gana la final; si pierde 3, gana el comprado. Al final votan quién estaba comprado: si lo descubren suman todos los honestos, si no suma el comprado."
     ],
@@ -44,6 +47,8 @@
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
       const r = Kit.rng(s);
+      s.expert = true;
+      s.fixtureCounters = Kit.take(s, "matrices-de-respuesta", [[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]);
       s.traitor = Kit.int(r, players.length);
       s.wins = 0; s.losses = 0; s.round = 0; s.log = [];
       s.phase = "role"; s.cursor = 0;
@@ -54,6 +59,8 @@
 
     view(s) {
       const n = s.players.length, progress = { cur: Math.min(s.round + 1, ROUNDS), total: ROUNDS, label: "Jugada" };
+      const plans = tactics(s);
+      const matrix = Kit.list(plans.map((label, i) => label + " se contrarresta con " + counters(s, i).map(move => plans[move]).join(" o ")));
       const score = Kit.helper("Plantel: " + s.wins + " · Rival: " + s.losses + " (se necesitan " + NEED + ")");
       if (s.phase === "role") {
         const seat = s.cursor;
@@ -66,19 +73,19 @@
         const seat = s.cursor;
         return {
           title: s.players[seat], tag: "Tu pista de la jugada " + (s.round + 1), progress, private: seat,
-          body: `${Kit.callout("Pista", "El rival NO va a jugar: " + TACT[s.hints[seat]])}${seat === s.traitor ? Kit.helper("Es falsa: el rival SÍ va a jugar " + TACT[s.rival] + ".") : ""}<div>${Kit.btn("Anotado", "ack")}</div>`
+          body: `${Kit.callout("Pista", "El rival NO va a jugar: " + plans[s.hints[seat]])}${seat === s.traitor ? Kit.helper("Es falsa: el rival SÍ va a jugar " + plans[s.rival] + ".") : ""}<div>${Kit.btn("Anotado", "ack")}</div>`
         };
       }
       if (s.phase === "talk") {
-        return { title: "Charla del plantel", tag: "Jugada " + (s.round + 1), progress, body: `${score}${Kit.callout("Hablen", "Cuenten sus pistas en voz alta. Alguien puede estar mintiendo.")}${Kit.timer(45, "Debatir")}<div>${Kit.btn("A votar", "ack")}</div>` };
+        return { title: "Charla del plantel", tag: "Jugada " + (s.round + 1), progress, body: `${score}${Kit.callout("Hablen", "Cuenten sus pistas en voz alta y comparen las respuestas tácticas. Alguien puede estar mintiendo.")}${matrix}${Kit.timer(45, "Debatir")}<div>${Kit.btn("A votar", "ack")}</div>` };
       }
       if (s.phase === "vote") {
         const seat = s.cursor;
-        return { title: s.players[seat], tag: "Tu voto de táctica", progress, private: seat, body: Kit.form("vote", Kit.choices("t", "Táctica", TACT.map((t, i) => ({ value: i, label: t })), undefined, false), "Votar") };
+        return { title: s.players[seat], tag: "Tu voto de táctica", progress, private: seat, body: matrix + Kit.form("vote", Kit.choices("t", "Táctica", plans.map((t, i) => ({ value: i, label: t })), undefined, false), "Votar") };
       }
       if (s.phase === "result") {
         return {
-          title: s.won ? "¡Jugada ganada!" : "Jugada perdida", tag: "Rival: " + TACT[s.rival] + " · Plantel: " + TACT[s.choice], progress,
+          title: s.won ? "¡Jugada ganada!" : "Jugada perdida", tag: "Rival: " + plans[s.rival] + " · Plantel: " + plans[s.choice], progress,
           body: `${score}<div>${Kit.btn(s.wins >= NEED || s.losses >= NEED ? "A la votación final" : "Siguiente jugada", "next")}</div>`
         };
       }
@@ -96,7 +103,7 @@
       if (s.phase === "talk" && name === "ack") { s.phase = "vote"; s.cursor = 0; s.votes = []; return ""; }
       if (s.phase === "vote" && name === "vote") {
         const t = Number(v.t);
-        if (!(t >= 0 && t < 3)) return "Elegí una táctica.";
+        if (!Number.isInteger(t) || t < 0 || t >= tactics(s).length) return "Elegí una táctica.";
         s.votes.push(t); s.cursor++;
         if (s.cursor >= n) resolve(s);
         return "";
@@ -131,7 +138,7 @@
 
     auto(s, r) {
       if (["role", "hint", "talk"].includes(s.phase)) return ["ack", ""];
-      if (s.phase === "vote") return ["vote", { t: String(Kit.int(r, 3)) }];
+      if (s.phase === "vote") return ["vote", { t: String(Kit.int(r, tactics(s).length)) }];
       if (s.phase === "result") return ["next", ""];
       return ["accuse", { p: String(Kit.pick(Kit.others(s.players.length, s.cursor), r)) }];
     }

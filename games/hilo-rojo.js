@@ -44,55 +44,64 @@
   };
   const TARGET = 300;
   const PUZZLES = 6;
-  const EDGES = [];
-  const ADJ = {};
+  const ADJ = Object.create(null);
   Object.entries(LINKS).forEach(([via, list]) => list.forEach(([a, b]) => {
-    EDGES.push({ a, b, via });
     (ADJ[a] = ADJ[a] || []).push({ to: b, via });
     (ADJ[b] = ADJ[b] || []).push({ to: a, via });
   }));
   const NODES = Object.keys(ADJ).sort((x, y) => x.localeCompare(y, "es"));
   const VIAS = Object.keys(LINKS);
 
-  function dist(from, to, burned) {
-    if (from === to) return 0;
-    const seen = new Set([from, ...burned.filter(x => x !== to)]);
-    seen.delete(from);
-    seen.add(from);
-    let layer = [from];
-    let d = 0;
-    while (layer.length) {
-      d++;
-      const nextLayer = [];
-      for (const node of layer) for (const e of ADJ[node] || []) {
-        if (e.to === to) return d;
-        if (!seen.has(e.to)) { seen.add(e.to); nextLayer.push(e.to); }
-      }
-      layer = nextLayer;
-    }
-    return Infinity;
-  }
-
+  const neighbors = name => ADJ[name] || [];
   const edgeVia = (a, b) => (ADJ[a] || []).filter(e => e.to === b).map(e => e.via);
 
-  function pickPuzzle(s) {
-    const r = Kit.rng(s);
-    for (let tries = 0; tries < 200; tries++) {
-      const a = Kit.pick(NODES, r), b = Kit.pick(NODES, r);
-      if (a === b || s.usedPairs.includes(a + "|" + b)) continue;
-      const d = dist(a, b, []);
-      if (d >= 3 && d <= 4) { s.usedPairs.push(a + "|" + b); return { a, b, d }; }
+  function viableMoves(s, ignoreVetoes = false) {
+    const last = s.chain.at(-1);
+    const blocked = new Set(s.burned);
+    blocked.delete(s.dest);
+    const prohibited = new Set(ignoreVetoes ? [] : s.vetoes.map(item => item.via));
+    const routes = Kit.routesFrom(neighbors, s.dest, { blocked, prohibited });
+    const choices = new Map();
+    for (const { to, via } of neighbors(last)) {
+      if (prohibited.has(via) || choices.has(to)) continue;
+      const distance = routes.distanceTo(to);
+      if (Number.isFinite(distance)) choices.set(to, { name: to, via, steps: distance + 1 });
     }
-    return { a: "Messi", b: "Cristiano Ronaldo", d: 2 };
+    return [...choices.values()].sort((a, b) => a.steps - b.steps || a.name.localeCompare(b.name, "es"));
+  }
+
+  function recovery(s) {
+    if (viableMoves(s).length) return "";
+    if (s.vetoes.length && viableMoves(s, true).length) return "wait";
+    return s.chain.length > 1 ? "retreat" : "abandon-chain";
+  }
+
+  let puzzlePairs;
+  function pickPuzzle(s) {
+    puzzlePairs ||= NODES.flatMap((a, i) => {
+      const routes = Kit.routesFrom(neighbors, a);
+      return NODES.slice(i + 1).flatMap(b => {
+        const d = routes.distanceTo(b);
+        return d >= 3 && d <= 5 ? [{ a, b, d }] : [];
+      });
+    });
+    const pair = Kit.take(s, "cadenas", puzzlePairs);
+    return Kit.rng(s)() < 0.5 ? pair : { a: pair.b, b: pair.a, d: pair.d };
   }
 
   function startPuzzle(s) {
     const p = pickPuzzle(s);
     s.origin = p.a;
     s.dest = p.b;
-    s.optimal = p.d;
+    const route = Kit.routesFrom(neighbors, p.a).routeTo(p.b);
+    const blocks = route.steps.slice(0, -1).map(({ to }) => to)
+      .map(name => ({ name, distance: Kit.routesFrom(neighbors, p.a, { blocked: new Set([name]) }).distanceTo(p.b) }))
+      .filter(row => row.distance <= 7 && row.distance > p.d);
+    const block = blocks.length ? Kit.take(s, "salidas-bloqueadas", blocks) : null;
+    s.optimal = block?.distance ?? p.d;
     s.chain = [p.a];
-    s.burned = [p.a];
+    s.burned = block ? [p.a, block.name] : [p.a];
+    s.closedNode = block?.name;
     s.pool = 0;
     s.fails = 0;
     s.vetoes = [];
@@ -109,8 +118,9 @@
     min: 3, max: 10, time: "12–18 min", device: "1 celu que se pasa",
     summary: "Conecten dos futbolistas con compañeros de club o selección. Cada nombre usado se quema y los vetos complican el camino.",
     rules: [
-      "Se sortea un futbolista de origen y uno de destino. Por turnos, cada persona agrega a la cadena un jugador que haya sido compañero (en un club o en la selección) del último eslabón. Cada eslabón válido suma 20 al pozo y quema ese nombre para el resto de la partida.",
-      "Quien conecta con el destino cobra todo el pozo, más 60 si lo hizo en la cantidad óptima de eslabones o menos. Un eslabón inválido resta 15 y pasa el turno. Cada persona tiene 2 Vetos (bloquean un club o selección durante una vuelta) y 1 Atajo (muestra hasta 3 candidatos). Tras 3 fallos seguidos se puede retroceder un eslabón por 10 del pozo.",
+      "Se sortea un futbolista de origen y uno de destino. Por turnos, cada persona agrega a la cadena un jugador que haya sido compañero (en un club o en la selección) del último eslabón. Cada eslabón válido suma 20 al pozo y quema ese nombre para el resto de la cadena.",
+      "Quien conecta con el destino cobra todo el pozo, más 60 si lo hizo en la cantidad óptima de eslabones o menos. Un eslabón inválido resta 15 y pasa el turno. Cada persona tiene 2 Vetos y 1 Atajo, que muestra hasta 3 candidatos con ruta abierta al destino.",
+      "Si un veto cierra todas las rutas, podés pasar el turno. Si los nombres quemados dejan un callejón, podés retroceder por 10 del pozo o cerrar la cadena sin ganador si ya estás en el origen. También podés retroceder tras 3 fallos seguidos.",
       "Gana quien llega primero a 300 puntos o quien lidera tras 6 cadenas. El grafo de compañeros es una selección manual de figuras muy conocidas y puede tener omisiones."
     ],
     fmt: value => value + " pts",
@@ -118,7 +128,6 @@
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
       s.cards = players.map(() => ({ veto: 2, hint: 1 }));
-      s.usedPairs = [];
       s.puzzle = 0;
       s.turn = 0;
       startPuzzle(s);
@@ -131,22 +140,30 @@
       const chainHtml = Kit.callout("De " + s.origin + " a " + s.dest, s.chain.join(" → ") + (s.chain[s.chain.length - 1] === s.dest ? "" : " → …") + " (óptimo: " + s.optimal + " pasos)");
       if (s.phase === "closed") {
         const r = s.result;
+        const hasWinner = Number.isInteger(r.winner);
+        const blocked = new Set(s.closedNode ? [s.closedNode] : []);
+        const proof = Kit.routesFrom(neighbors, s.origin, { blocked }).routeTo(s.dest);
         return {
-          title: s.players[r.winner] + " cerró la cadena", tag: "Cobró " + r.gain, progress,
-          body: `${Kit.callout("Cadena", s.chain.join(" → "))}${Kit.helper(r.bonus ? "Incluye +60 por cerrar en la cantidad óptima de pasos." : "No llegó a la cantidad óptima de pasos.")}${Kit.ranking(s.players, s.scores)}<div>${Kit.btn(s.scores.some(v => v >= TARGET) || s.puzzle + 1 >= PUZZLES ? "Ver resultado final" : "Siguiente cadena", "next")}</div>`
+          title: hasWinner ? s.players[r.winner] + " cerró la cadena" : "Cadena agotada", tag: hasWinner ? "Cobró " + r.gain : "Pozo sin ganador", progress,
+          body: `${Kit.callout("Cadena", s.chain.join(" → "))}${hasWinner && r.bonus ? Kit.helper("Incluye +60 por cerrar en la cantidad óptima de pasos.") : ""}
+          ${proof ? "<details><summary>Ver una ruta al inicio de la cadena</summary>" + Kit.list(proof.steps.map(({ from, via, to }) => from + " — " + via + " — " + to)) + "</details>" : ""}
+          ${Kit.ranking(s.players, s.scores)}<div>${Kit.btn(s.scores.some(v => v >= TARGET) || s.puzzle + 1 >= PUZZLES ? "Ver resultado final" : "Siguiente cadena", "next")}</div>`
         };
       }
       const seat = s.turn;
       const last = s.chain[s.chain.length - 1];
       const vetoText = s.vetoes.length ? Kit.helper("Vetos activos: " + s.vetoes.map(v => v.via).join(", ") + ".") : "";
+      const escape = recovery(s);
       return {
         title: "Turno de " + s.players[seat], tag: "Pozo " + s.pool, progress,
-        body: `${chainHtml}${vetoText}${s.hintText ? Kit.callout("Atajo", s.hintText) : ""}
+        body: `${chainHtml}${s.closedNode ? Kit.helper(s.closedNode + " queda fuera de esta cadena.") : ""}${vetoText}${s.hintText ? Kit.callout("Atajo", s.hintText) : ""}
           ${Kit.form("link", sel("name", "Compañero de " + last, NODES.filter(x => !s.burned.includes(x) || x === s.dest)), "Conectar")}
           <details><summary>Cartas tácticas (${s.cards[seat].veto} vetos · ${s.cards[seat].hint} atajo)</summary>
             ${s.cards[seat].veto > 0 ? Kit.form("veto", sel("via", "Vetar club o selección", VIAS), "Vetar") : ""}
-            ${s.cards[seat].hint > 0 ? `<div>${Kit.btn("Usar atajo", "hint", "", "outline")}</div>` : ""}</details>
-          ${s.fails >= 3 && s.chain.length > 1 ? `<div>${Kit.btn("Retroceder un eslabón (−10 al pozo)", "retreat", "", "outline")}</div>` : ""}
+            ${s.cards[seat].hint > 0 && !escape ? `<div>${Kit.btn("Usar atajo", "hint", "", "outline")}</div>` : ""}</details>
+          ${escape === "wait" ? Kit.helper("Los vetos activos cierran todas las rutas.") + Kit.btn("Pasar turno", "wait", "", "outline") : ""}
+          ${escape === "abandon-chain" ? Kit.helper("Los nombres quemados dejaron el destino sin conexión.") + Kit.btn("Cerrar cadena sin ganador", "abandon-chain", "", "outline") : ""}
+          ${s.chain.length > 1 && (s.fails >= 3 || escape === "retreat") ? `<div>${Kit.btn("Retroceder un eslabón (−10 al pozo)", "retreat", "", "outline")}</div>` : ""}
           ${Kit.helper("Puntos: " + s.players.map((name, i) => name + " " + s.scores[i]).join(" · ") + " · quemados: " + s.burned.length)}`
       };
     },
@@ -186,17 +203,26 @@
         if (s.cards[s.turn].veto <= 0) return "No te quedan vetos.";
         s.cards[s.turn].veto--;
         s.vetoes.push({ via: value.via, left: n });
+        s.hintText = "";
       } else if (name === "hint" && s.phase === "play") {
         if (s.cards[s.turn].hint <= 0) return "Ya usaste tu atajo.";
-        const last = s.chain[s.chain.length - 1];
-        const cand = [...new Set((ADJ[last] || []).filter(e => !s.burned.includes(e.to) || e.to === s.dest).map(e => e.to))];
+        const moves = viableMoves(s).slice(0, 3);
+        if (!moves.length) return "Con esas restricciones no queda una ruta abierta.";
         s.cards[s.turn].hint--;
-        s.hintText = cand.length ? "Desde " + last + ": " + Kit.shuffle(cand, Kit.rng(s)).slice(0, 3).join(", ") + "." : "No quedan candidatos desde " + last + ".";
+        s.hintText = moves.map(({ name, via, steps }) => name + " por " + via + " (" + steps + (steps === 1 ? " paso)" : " pasos)")).join(" · ");
+      } else if (name === "wait" && s.phase === "play" && recovery(s) === "wait") {
+        s.turn = (s.turn + 1) % n;
+        s.hintText = "";
+        tick(s);
+      } else if (name === "abandon-chain" && s.phase === "play" && recovery(s) === "abandon-chain") {
+        s.result = {};
+        s.phase = "closed";
       } else if (name === "retreat" && s.phase === "play") {
-        if (s.fails < 3 || s.chain.length <= 1) return "Todavía no podés retroceder.";
+        if (s.chain.length <= 1 || (s.fails < 3 && recovery(s) !== "retreat")) return "Todavía no podés retroceder.";
         s.chain.pop();
         s.pool = Math.max(0, s.pool - 10);
         s.fails = 0;
+        s.hintText = "";
       } else if (name === "next" && s.phase === "closed") {
         if (s.scores.some(v => v >= TARGET) || s.puzzle + 1 >= PUZZLES) s.done = true;
         else { s.puzzle++; startPuzzle(s); }
@@ -208,13 +234,13 @@
 
     auto(s, r) {
       if (s.phase === "closed") return ["next", ""];
+      const escape = recovery(s);
+      if (escape) return [escape, ""];
       if (s.fails >= 3 && s.chain.length > 1) return ["retreat", ""];
-      const last = s.chain[s.chain.length - 1];
-      const valid = (ADJ[last] || []).filter(e => (!s.burned.includes(e.to) || e.to === s.dest) && !s.vetoes.some(v => v.via === e.via));
+      const moves = viableMoves(s);
       if (r() < 0.1 && s.cards[s.turn].veto > 0) return ["veto", { via: Kit.pick(VIAS, r) }];
-      if (!valid.length || r() < 0.1) return ["link", { name: Kit.pick(NODES, r) }];
-      const best = valid.map(e => ({ e, d: dist(e.to, s.dest, s.burned) })).sort((x, y) => x.d - y.d)[0];
-      return ["link", { name: r() < 0.7 && best.d < Infinity ? best.e.to : Kit.pick(valid, r).to }];
+      if (r() < 0.1) return ["link", { name: Kit.pick(NODES, r) }];
+      return ["link", { name: (r() < 0.7 ? moves[0] : Kit.pick(moves, r)).name }];
     }
   });
 

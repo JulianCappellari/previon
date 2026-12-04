@@ -24,6 +24,7 @@ const html = value => String(value).replace(/[&<>"']/g, character => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 })[character]);
 const catalogById = Object.fromEntries(CATALOG.map(config => [config.id, config]));
+const tableMaximum = Math.max(...CATALOG.map(config => config.max || 8));
 const numberFormat = new Intl.NumberFormat("es-AR");
 const amount = value => numberFormat.format(value);
 const dialog = byId("dialog");
@@ -32,23 +33,28 @@ const tableKey = "previon.table.v1";
 const gameStorage = PrevionPwa.installedWindow ? "localStorage" : "sessionStorage";
 const sessionKey = PrevionPwa.installedWindow ? "previon.standalone.game.v1" : "previon.game.v1";
 const cupKey = PrevionPwa.installedWindow ? "previon.standalone.cup.v1" : "previon.cup.v1";
+const playedKey = "previon.played.v1";
 const forecastKey = "previon.forecast.v1";
 const carnetKey = "previon.carnet.v1";
 const CUP_POINTS = [100, 75, 55, 40, 30, 20, 15, 10, 6, 4, 2, 1];
-const CUP_OPENERS = ["bomba-reglas", "poligrafo-social", "interruptor"];
-const CUP_MIDDLE = ["bolsa-valores", "mercado-pases", "cartel-medianoche", "subasta-tiempo", "abogado-diablo-sa", "sala-espejos"];
-const CUP_CLOSERS = ["pacto-caballeros", "doble-agente"];
 const cupPseudo = {
-  id: "__cup", title: "Copa de la Previa", category: "Torneo", color: "#fedd33", min: 3, max: 12, time: "45–90 min", module: true,
-  options: [{ name: "count", legend: "Cantidad de juegos", default: 3, choices: [{ value: 3, label: "3 juegos" }, { value: 5, label: "5 juegos" }, { value: 7, label: "7 juegos" }] }]
+  id: "__cup", title: "Copa de la Previa", category: "Torneo", color: "#fedd33", min: 3, max: 12, time: "Duración variable", module: true,
+  options: [
+    { name: "count", legend: "Cantidad de juegos", default: 3, choices: [{ value: 3, label: "3 juegos" }, { value: 5, label: "5 juegos" }, { value: 7, label: "7 juegos" }] },
+    { name: "pace", legend: "Ritmo", default: "variado", choices: [{ value: "variado", label: "Variado" }, { value: "agil", label: "Ágil" }, { value: "estrategico", label: "Estratégico" }] }
+  ]
 };
 const actions = ["brief", "pass", "turn", "result", "final"];
 
 let filter = "Todos";
-let previousRandom = "";
+let suggestion = null;
+const suggestionHistory = new Map();
+let playedInMemory = null;
 let setupGame = null;
+let cupDraft = null;
 let timer = null;
 let clockIds = [];
+let playClock = null;
 let table = read("localStorage", tableKey, []);
 let game = read(gameStorage, sessionKey, null);
 let cup = read(gameStorage, cupKey, null);
@@ -58,9 +64,13 @@ let nightOpts = { antigoogle: false, previa: false, ...read("localStorage", opts
 if (!league || typeof league !== "object" || Array.isArray(league)) league = {};
 let playing = false;
 
-if (Previon.validatePlayers(table)) table = [];
+if (Previon.validatePlayers(table, 2, tableMaximum)) table = [];
 if (!validSession(game)) game = null;
-if (cup && (!game || !Array.isArray(cup.games) || !cup.games.every(id => Kit.games[id]) || !Array.isArray(cup.totals))) cup = null;
+if (!game?.mod || !Array.isArray(cup?.games) || !cup.games.every(id => Kit.games[id]) ||
+    cup.games[cup.idx] !== game.id || !Array.isArray(cup.totals) || cup.totals.length !== game.players.length ||
+    (cup.currentSeed !== undefined && cup.currentSeed !== game.initialSeed) ||
+    !Array.isArray(cup.history) || !Array.isArray(cup.players) || cup.players.length !== game.players.length ||
+    !cup.players.every((name, i) => name === game.players[i])) cup = null;
 if (game?.stage === "turn") game.stage = "pass";
 if (game?.mod) game.revealed = false;
 
@@ -76,9 +86,28 @@ function read(storage, key, fallback) {
 function write(storage, key, value) {
   try {
     window[storage].setItem(key, JSON.stringify(value));
+    return true;
   } catch {
     // Play remains available in memory if storage is disabled or full.
+    return false;
   }
+}
+
+Kit.useDrawStorage({
+  read: key => read("localStorage", "previon.draw.v1." + key, null),
+  write: (key, value) => write("localStorage", "previon.draw.v1." + key, value)
+});
+
+function newSeed(id) {
+  return Kit.nextSeed(id, () => window.crypto.getRandomValues(new Int32Array(1))[0]);
+}
+
+function newGame(config, names, options) {
+  const seed = newSeed(config.id);
+  const state = config.module ? Kit.games[config.id].create(names, options, seed) :
+    Previon.create(config, names, options, BANK, Kit.rng({ seed }), { kit: Kit, seed });
+  if (Kit.trackDuration(config, state)) state.activeMs = 0;
+  return state;
 }
 
 function validModSession(state) {
@@ -103,7 +132,7 @@ function validSession(state) {
   if (!Array.isArray(state.answers) || state.answers.length > playerCount || typeof state.phrase !== "string") return false;
   if (!Number.isInteger(state.clueCount) || state.clueCount < 1 || state.clueCount > 3) return false;
   if (state.id === "lectura" && (!Array.isArray(state.secrets) || state.secrets.length !== state.rounds ||
-    !state.secrets.every(secret => [0, 1, 2].includes(secret)))) return false;
+    !state.secrets.every((secret, round) => Number.isInteger(secret) && secret >= 0 && secret < BANK.lectura[state.deck[round]].options.length))) return false;
   if (["result", "final"].includes(state.stage)) {
     return Array.isArray(state.result?.deltas) && state.result.deltas.length === playerCount && state.result.deltas.every(Number.isSafeInteger);
   }
@@ -119,10 +148,72 @@ function renderIcons() {
 }
 
 function isLiveGame() {
-  return game && (game.mod ? !game.done && !forecastOutdated() : game.stage !== "final");
+  return game && (game.mod ? Boolean(cup) || (!game.done && !forecastOutdated()) : game.stage !== "final");
 }
 
-function saveGame() {
+function playedGames() {
+  const entries = playedInMemory ?? read("localStorage", playedKey, []);
+  return Array.isArray(entries) ? entries.filter(entry => entry && Object.hasOwn(catalogById, entry.id) &&
+    Number.isInteger(entry.seed)).slice(-120) : [];
+}
+
+function savePlayed(entries) {
+  const recent = entries.slice(-120);
+  playedInMemory = write("localStorage", playedKey, recent) ? null : recent;
+}
+
+function canRateGame() {
+  return game && Number.isInteger(game.initialSeed) && (game.mod ? game.done : game.stage === "final");
+}
+
+const isCurrentPlay = entry => entry.id === game.id && entry.seed === game.initialSeed;
+
+function recordPlayed() {
+  if (!canRateGame()) return;
+  const entries = playedGames();
+  if (entries.some(isCurrentPlay)) return;
+  entries.push({ id: game.id, seed: game.initialSeed, ...Kit.measuredPlay(catalogById[game.id], game) });
+  savePlayed(entries);
+}
+
+function ratingPanel() {
+  if (!canRateGame()) return "";
+  const rating = playedGames().find(isCurrentPlay)?.rating;
+  return `<fieldset class="game-rating">
+    <legend>¿Les gustó este juego?</legend>
+    <div class="dialog-actions">
+      <button class="button button-outline" type="button" data-action="rate-game" data-value="1" aria-pressed="${rating === 1}">Jugaríamos otra vez</button>
+      <button class="button button-outline" type="button" data-action="rate-game" data-value="-1" aria-pressed="${rating === -1}">Preferimos otro estilo</button>
+    </div>
+    <p id="rating-status" class="helper" role="status">${rating === 1 || rating === -1 ? "Opinión registrada para futuras sugerencias." : "Opcional. Ayuda a elegir qué jugar después."}</p>
+  </fieldset>`;
+}
+
+function rateGame(value) {
+  if (!playing || !canRateGame() || (value !== "1" && value !== "-1")) return;
+  const entries = playedGames();
+  const entry = entries.find(isCurrentPlay);
+  if (!entry) return;
+  if (entry.rating === Number(value)) delete entry.rating;
+  else entry.rating = Number(value);
+  savePlayed(entries);
+  playView.querySelectorAll('[data-action="rate-game"]').forEach(button => {
+    button.setAttribute("aria-pressed", String(entry.rating === Number(button.dataset.value)));
+  });
+  byId("rating-status").textContent = entry.rating ? "Opinión registrada para futuras sugerencias." : "Opinión retirada.";
+}
+
+function syncPlayTime(stopping = false) {
+  const now = performance.now();
+  if (playClock?.state === game) Kit.bumpPlayTime(game, now - playClock.from);
+  const measuring = !stopping && playing && !document.hidden && !dialog.open && Number.isFinite(game?.activeMs) && !canRateGame();
+  playClock = measuring ? { state: game, from: now } : null;
+}
+
+function saveGame(stopping = false) {
+  syncPlayTime(stopping);
+  if (playing && game && !game.mod) Kit.showDraw(game, game.id === "futbol" ? "fechas" : "cartas", game.round);
+  recordPlayed();
   if (game?.id === "prode-banda" && game.phase === "waiting") {
     const saved = read("localStorage", forecastKey, null);
     if (!game.forecastId) {
@@ -152,37 +243,52 @@ function saveCup() {
   write(gameStorage, cupKey, cup);
 }
 
-function cupPlan(count, size) {
-  const fits = id => Kit.games[id].min <= size && (Kit.games[id].max || 8) >= size;
-  const pick = (list, taken) => {
-    const options = list.filter(id => fits(id) && !taken.includes(id));
-    return options.length ? options[Math.floor(Math.random() * options.length)] : null;
-  };
-  const plan = [];
-  const add = id => { if (id) plan.push(id); };
-  add(pick(CUP_OPENERS, plan));
-  while (plan.length < count - 1) {
-    const id = pick(CUP_MIDDLE, plan) || pick(CUP_OPENERS, plan);
-    if (!id) break;
-    add(id);
-  }
-  add(pick(CUP_CLOSERS, plan) || pick(CUP_MIDDLE, plan));
-  return plan;
-}
-
 function defaultOpts(id) {
   return Object.fromEntries((Kit.games[id].options || []).map(option => [option.name, option.default]));
 }
 
-function startCup(names, count) {
-  const games = cupPlan(count, names.length);
+function suggestCup(names, count, pace, previous = []) {
+  const history = playedGames();
+  const estimates = Kit.playTimeEstimates(CATALOG, names.length, history);
+  const plan = Kit.planCup(CATALOG, {
+    size: names.length, count, pace, seed: newSeed("copa-previa"), history: history.map(entry => entry.id), previous, estimates
+  });
+  cupDraft = { names, count, pace, plan, proposed: previous.concat(plan?.games || []).slice(-count * 5) };
+  if (!plan) {
+    showDialog("No se pudo armar la copa", `<p class="helper">Faltan juegos compatibles para esta mesa.</p>
+      <div class="dialog-actions">${actionButton("Volver a la mesa", "cup-edit")}</div>`, cupPseudo);
+    return;
+  }
+  const minutes = plan.minMinutes === plan.maxMinutes ? plan.minMinutes : plan.minMinutes + "–" + plan.maxMinutes;
+  showDialog("Tu recorrido para la copa", `
+    <p class="helper">${names.length} jugadores · ${plan.games.length} juegos · ${minutes} min estimados.
+      ${plan.unfamiliar} de ${plan.games.length} fuera del historial reciente.</p>
+    <ol class="result-list">${plan.games.map((id, index) => {
+      const { title, category, time } = catalogById[id];
+      const estimate = estimates.get(id);
+      return `<li><span><strong>${index + 1}. ${html(title)}</strong><small>${html(category)}${estimate ? " · Ajustado a la mesa" : ""}</small></span><span>${html(estimate ? Kit.durationLabel(estimate) : time)}</span></li>`;
+    }).join("")}</ol>
+    ${isLiveGame() ? '<p class="setup-note alert">Al empezar se va a reemplazar la partida en pausa.</p>' : ""}
+    <div class="dialog-actions">
+      ${actionButton("Editar mesa", "cup-edit", "users", "clear")}
+      ${actionButton("Otro recorrido", "cup-reroll", "shuffle", "outline")}
+      ${actionButton("Empezar copa", "cup-start")}
+    </div>`, cupPseudo);
+}
+
+function startCup() {
+  if (!cupDraft?.plan || !dialog.open) return;
+  const { names, plan: { games } } = cupDraft;
+  cupDraft = null;
+  dialog.close();
   cup = { players: names, games, idx: 0, totals: names.map(() => 0), history: [], awarded: -1 };
   startCupGame();
 }
 
 function startCupGame() {
   const id = cup.games[cup.idx];
-  game = Kit.games[id].create(cup.players, defaultOpts(id), (Math.random() * 2 ** 31) | 0);
+  game = newGame(catalogById[id], cup.players, defaultOpts(id));
+  cup.currentSeed = game.initialSeed;
   saveCup();
   play();
 }
@@ -198,6 +304,7 @@ function cupRanks(scores) {
 }
 
 function cupAdvance() {
+  if (!cup || !game?.done || game.id !== cup.games[cup.idx]) return;
   if (cup.awarded !== cup.idx) {
     cupRanks(game.scores).forEach((row, seat) => { cup.totals[seat] += row.pts; });
     cup.history.push({ id: game.id, winners: cupRanks(game.scores).map((row, seat) => (row.rank === 0 ? seat : -1)).filter(seat => seat >= 0) });
@@ -264,8 +371,8 @@ function visibleGames() {
     (filter === "Nuevos" ? config.recent || config.options?.some(option => option.name === "edition") : config.category === filter));
 }
 
-function metadata(config) {
-  return `<div class="metadata"><span>${icon("users")} ${config.min}–${config.max || 8} jugadores</span><span>${icon("clock")} ${config.time}</span></div>`;
+function metadata(config, time = config.time) {
+  return `<div class="metadata"><span>${icon("users")} ${config.min}–${config.max || 8} jugadores</span><span>${icon("clock")} ${html(time)}</span></div>`;
 }
 
 function toggleViews(toPlay) {
@@ -303,6 +410,7 @@ function showDialog(title, body, config) {
       <button class="button button-outline icon-button" type="button" data-action="close" aria-label="Cerrar">${icon("close")}</button>
     </div><div class="dialog-body">${body}</div>`;
   if (!dialog.open) dialog.showModal();
+  syncPlayTime();
   dialog.scrollTop = 0;
   byId("dialog-title").focus();
 }
@@ -333,22 +441,22 @@ function playerFields(names, minimum) {
     </div>`).join("");
 }
 
-function showSetup(config) {
+function showSetup(config, draft) {
   setupGame = config || null;
   const minimum = config?.min || 2;
-  const names = table.slice();
+  const names = (draft?.names || table).slice();
   while (names.length < minimum) names.push("");
   const rotating = ["domino", "lectura"].includes(config?.id);
   const replaceDate = config?.id === "prode-banda" && parkedForecast();
   const replace = config && (isLiveGame() || replaceDate);
-  const maximum = config?.max || 8;
+  const maximum = config ? config.max || 8 : tableMaximum;
 
   showDialog(config ? "Armá la mesa" : "Mi mesa", `
     <form class="setup-form" id="setup-form" novalidate>
       <p class="setup-note">Cargá los nombres en el orden en que van a pasarse el celu.</p>
       <div class="player-fields" id="player-fields">${playerFields(names, minimum)}</div>
       <div><button class="button button-outline" id="add-player" type="button" data-action="add-player" ${names.length >= maximum ? "disabled" : ""}>${icon("plus")} Agregar jugador</button></div>
-      ${config?.module ? config.options.map(option => choices(option.name, option.legend, option.choices, option.default, true)).join("") : ""}
+      ${config?.module ? config.options.map(option => choices(option.name, option.legend, option.choices, draft?.[option.name] ?? option.default, true)).join("") : ""}
       ${config && !rotating && !config.module ? choices("rounds", "Cantidad de rondas", [{ value: 3, label: "3 rondas" }, { value: 5, label: "5 rondas" }], 3, true) : ""}
       ${rotating ? '<p class="setup-note">Van a jugar una ronda por persona.</p>' : ""}
       ${replaceDate ? '<p class="setup-note alert">Al empezar se van a borrar los pronósticos de la fecha guardada.</p>' : ""}
@@ -356,7 +464,7 @@ function showSetup(config) {
       <p class="error" id="dialog-error" role="alert" tabindex="-1"></p>
       <div class="dialog-actions">
         ${config && config.id !== "__cup" ? `<button class="button button-clear" type="button" data-action="details" data-game="${config.id}">Volver a las reglas</button>` : ""}
-        <button class="button button-dark" type="submit">${config ? replace ? "Reemplazar y jugar" : "Empezar partida" : "Guardar mesa"} ${icon("arrow")}</button>
+        <button class="button button-dark" type="submit">${config?.id === "__cup" ? "Ver recorrido" : config ? replace ? "Reemplazar y jugar" : "Empezar partida" : "Guardar mesa"} ${icon("arrow")}</button>
       </div>
     </form>`, config);
 }
@@ -368,7 +476,7 @@ function currentNames() {
 function resizeTable(action, index) {
   const names = currentNames();
   const min = setupGame?.min || 2;
-  const max = setupGame?.max || 8;
+  const max = setupGame ? setupGame.max || 8 : tableMaximum;
   if (action === "add-player" && names.length < max) {
     index = names.length;
     names.push("");
@@ -392,15 +500,19 @@ function displayError(id, message) {
 
 function saveSetup(form) {
   const names = currentNames().map(name => name.trim());
-  const error = Previon.validatePlayers(names, setupGame?.min, setupGame?.max || 8);
+  const error = Previon.validatePlayers(names, setupGame?.min, setupGame ? setupGame.max || 8 : tableMaximum);
   if (error) {
     displayError("dialog-error", error);
     return;
   }
   setTable(names);
-  if (setupGame?.id === "__cup") {
+  if (!setupGame) {
     dialog.close();
-    startCup(names, Number(new FormData(form).get("count")) || 3);
+    return;
+  }
+  if (setupGame?.id === "__cup") {
+    const fields = new FormData(form);
+    suggestCup(names, Number(fields.get("count")) || 3, fields.get("pace"));
     return;
   }
   cup = null;
@@ -411,9 +523,9 @@ function saveSetup(form) {
       if (parked) write("localStorage", forecastKey, { forecastId: parked.forecastId, cancelled: true });
     }
     const opts = Object.fromEntries([...new FormData(form).entries()].map(([key, value]) => [key, /^-?\d+$/.test(value) ? Number(value) : value]));
-    game = Kit.games[setupGame.id].create(names, opts, (Math.random() * 2 ** 31) | 0);
+    game = newGame(setupGame, names, opts);
   } else if (setupGame) {
-    game = Previon.create(setupGame, names, Number(new FormData(form).get("rounds")), BANK);
+    game = newGame(setupGame, names, Number(new FormData(form).get("rounds")));
   }
   dialog.close();
   if (setupGame) play();
@@ -473,11 +585,11 @@ function renderMod(focus) {
     const last = cup && cup.idx + 1 >= cup.games.length;
     view = {
       title: finalTitle(), tag: cup ? "Copa de la Previa · juego " + (cup.idx + 1) + " de " + cup.games.length : "Partida terminada",
-      body: `${def.final ? def.final(game) : ""}${def.unranked ? "" : Kit.ranking(game.players, game.scores, def.fmt)}${flagNote()}${toastNote(def)}
+      body: `${def.final ? def.final(game) : ""}${def.unranked ? "" : Kit.ranking(game.players, game.scores, def.fmt)}${flagNote()}${toastNote(def)}${ratingPanel()}
         ${game.id === "copa-saber-futbol" ? '<div class="dialog-actions">' + actionButton("Ver Carnet de Hincha", "football-history", "arrow", "outline") + '</div>' : ""}
         ${cup ? `<h2>Puntos de copa</h2><ul class="result-list">${game.players.map((name, seat) => `<li><span><strong>${html(name)}</strong><small>Acumulado: ${cup.totals[seat] + (cup.awarded === cup.idx ? 0 : ranks[seat].pts)} pts</small></span><span class="points gain">+${ranks[seat].pts}</span></li>`).join("")}</ul>
         <div class="dialog-actions">${actionButton(last ? "Ver resultado de la copa" : "Siguiente juego de la copa", "cup-next")}</div>` :
-        `<div class="dialog-actions">${actionButton("Volver a los juegos", "home", "arrow", "outline")}${actionButton("Jugar de nuevo", "replay")}</div>`}`
+        `<div class="dialog-actions">${actionButton("Volver a los juegos", "home", "arrow", "outline")}${actionButton("Jugar de nuevo", "replay")}${actionButton("Sugerir otro juego", "recommend-next", "shuffle", "outline")}</div>`}`
     };
   } else {
     view = def.view(game);
@@ -672,7 +784,7 @@ function briefPanel(card) {
     case "domino":
       title = "Una historia en tres partes";
       lead = card.scene;
-      note = "Narran " + Previon.storytellers(game).map(seat => game.players[seat]).join(" → ") + ". Los giros se muestran por separado.";
+      note = "Narran " + Previon.storytellers(game).map(seat => game.players[seat]).join(" → ") + ". Los giros se muestran por separado. " + (Previon.roundRule(game)?.[0] || "");
       break;
     case "codigo":
       title = "Un código por descifrar";
@@ -684,18 +796,22 @@ function briefPanel(card) {
       lead = card.question;
       note = "Cada persona elige su estimación y su margen en privado. La cifra real aparece al final.";
       break;
-    case "futbol":
+    case "futbol": {
       title = "Todos al punto penal";
       lead = "Cada persona patea un penal y ataja otro. Elegí pensando en los dos rivales.";
-      note = "Gol +1 · Atajada +2 · Una ficha doble por persona en todo el partido.";
+      const profile = Previon.penaltyProfile(game);
+      note = profile ? profile.title + " · Atajada +" + profile.save + " · Cada tiro muestra cuánto paga." :
+        Number.isInteger(game.initialSeed) ? "Gol común +1 · Gol al ángulo +2 · Atajada +2 · Una ficha doble por partido." :
+          "Gol +1 · Atajada +2 · Una ficha doble por persona en todo el partido.";
       break;
+    }
     case "pacto":
       title = card.title;
       lead = card.scene;
       note = "Discutan el acuerdo antes de confirmar sus decisiones en privado.";
       break;
     case "lectura": {
-      title = "Una frase, tres intenciones";
+      title = "Una frase, " + card.options.length + " intenciones";
       lead = card.setting;
       note = game.players[Previon.seatOrder(game)[0]] + " escribe. El resto adivina qué intención le tocó.";
       break;
@@ -705,9 +821,15 @@ function briefPanel(card) {
     title,
     tag: "",
     body: `${callout("", lead)}${helper(note)}
-      ${game.id === "pacto" ? helper("Si todos cumplen, +2. Si aprovecha hasta la mitad, +3 a quienes aprovechan. Si son mayoría, pierden 1 y el resto suma 1.") : ""}
+      ${game.id === "pacto" ? helper(pactScoring(card)) : ""}
       <div>${actionButton("Empezar turnos", "start-round")}</div>`
   };
+}
+
+function pactScoring(card) {
+  const { cap, together, steal, penalty, rescue } = Previon.pactContract(card, game.players.length);
+  return "Cumplen todos · +" + together + " por persona. Aprovechan hasta " + cap + " · +" + steal +
+    " para ellos y 0 para el resto. Se pasan del cupo · " + penalty + " para quienes aprovecharon y +" + rescue + " para el resto.";
 }
 
 function passPanel() {
@@ -730,6 +852,7 @@ function turnPanel(card, draft) {
   if (game.segment === "story") {
     body = `${callout("La escena", card.scene)}
       ${callout("Tu giro secreto", card.twists[game.cursor])}
+      ${Previon.roundRule(game) ? helper(Previon.roundRule(game)[0]) : ""}
       ${helper(["Empezá la historia e incorporá el giro.", "Continuá desde donde quedó el relato.", "Dale un final a la historia e incorporá tu giro."][game.cursor])}
       <div class="timer-row">
         ${actionButton("Iniciar 20 s", "timer", "clock", "outline")}
@@ -743,12 +866,13 @@ function turnPanel(card, draft) {
     body = playForm(choices("vote", "¿Quién integró mejor su giro?", options), "Confirmar voto");
   } else if (game.segment === "write") {
     const secret = card.options[game.secrets[game.round]];
+    const { length, end } = Previon.phraseRule(game);
     body = `${callout("La escena", card.setting)}${callout("Tu intención secreta", secret)}
-      ${helper("Las otras intenciones posibles son «" + card.options.filter(option => option !== secret).join("» y «") + "».")}
+      ${helper("Las otras intenciones posibles: " + card.options.filter(option => option !== secret).map(option => "«" + option + "»").join(" · ") + ".")}
       ${helper("Evitá estas palabras: " + card.banned.join(", ") + ".")}
-      ${playForm(`<label class="field" for="phrase">Tu frase de seis palabras
+      ${playForm(`<label class="field" for="phrase">${length} palabras${end ? " · terminá con «" + end + "»" : ""}
         <textarea id="phrase" name="phrase" rows="2" maxlength="100" required></textarea></label>
-        <p class="helper" id="word-count">0 de 6 palabras</p>`, "Guardar frase")}`;
+        <p class="helper" id="word-count">0 de ${length} palabras</p>`, "Guardar frase")}`;
   } else if (game.segment === "guess") {
     const options = card.options.map((label, value) => ({ label, value }));
     body = `${callout("La escena", card.setting)}<blockquote>«${html(game.phrase)}»</blockquote>
@@ -758,7 +882,7 @@ function turnPanel(card, draft) {
       case "codigo": body = codeForm(card, draft); break;
       case "subasta": body = auctionForm(card); break;
       case "pacto":
-        body = `${callout(card.title, card.scene)}${playForm(choices("pact", "Tu decisión", card.choices.map((label, value) => ({ label, value }))), "Confirmar en secreto")}`;
+        body = `${callout(card.title, card.scene)}${helper(pactScoring(card))}${playForm(choices("pact", "Tu decisión", card.choices.map((label, value) => ({ label, value }))), "Confirmar en secreto")}`;
         break;
       case "futbol": body = footballForm(seat); break;
     }
@@ -772,7 +896,7 @@ function codeForm(card, draft) {
   const available = card.clues.length > game.clueCount;
   return `<div class="callout"><p class="callout-label">Pistas abiertas · ${game.clueCount} de ${card.clues.length}</p>
     <ol class="clues" id="clue-list" tabindex="-1">${clueList}</ol></div>
-    ${helper("Si acertás ahora, sumás " + (4 - game.clueCount) + " " + (game.clueCount === 3 ? "punto." : "puntos."))}
+    ${helper("Si acertás ahora, sumás " + Previon.codePoints(game, game.clueCount) + " " + (game.clueCount === 3 ? "punto." : "puntos."))}
     ${available ? `<div class="turn-tools">${actionButton("Pedir otra pista", "clue", "plus", "outline")}</div>` : ""}
     ${playForm(`<label class="field" for="code-guess">Tu código
       <input class="code-input" id="code-guess" name="code" value="${html(draft)}" inputmode="numeric" minlength="3" maxlength="3" pattern="[0-9]{3}" autocomplete="off" required></label>`,
@@ -780,7 +904,7 @@ function codeForm(card, draft) {
 }
 
 function auctionForm(card) {
-  const margins = Previon.risks.map(({ label, hit, miss }, value) => ({
+  const margins = Previon.auctionRisk(game).map(({ label, hit, miss }, value) => ({
     value,
     label: label + (card.margins[value] ? " ±" + amount(card.margins[value]) : " exacto"),
     hint: "+" + hit + " si entra / " + (miss ? "−" + -miss : "0") + " si queda afuera"
@@ -797,9 +921,17 @@ function footballForm(seat) {
   const boostOptions = [
     { label: "Guardarla", value: "none" }, { label: "Doblar el tiro", value: "shot" }, { label: "Doblar la atajada", value: "save" }
   ];
-  return playForm(`${choices("shot", "Pateás contra " + game.players[keeper], options(Previon.shots), undefined, true)}
-    ${choices("save", "Atajás el tiro de " + game.players[shooter], options(Previon.saves), undefined, true)}
-    ${helper("Izquierda y derecha se ven desde quien patea. Aguantar en el medio corta la vaselina.")}
+  const saves = options(Previon.saveLabels(game));
+  const shots = options(Previon.shotLabels(game));
+  const profile = Previon.penaltyProfile(game);
+  if (profile) shots.forEach((option, i) => { option.hint = "Gol · +" + profile.goals[i]; });
+  if (saves.length === 5) {
+    const coverage = Previon.shotCoverage(game);
+    saves.forEach((option, i) => { option.hint = coverage[i].map(index => shots[index].label).join(" · "); });
+  }
+  return playForm(`${choices("shot", "Pateás contra " + game.players[keeper], shots, undefined, true)}
+    ${choices("save", "Atajás el tiro de " + game.players[shooter] + (profile ? " · +" + profile.save + " si atajás" : ""), saves, undefined, true)}
+    ${helper("Izquierda y derecha se ven desde quien patea.")}
     ${game.boosts[seat] ? choices("boost", "Tu ficha doble", boostOptions, "none", true) : helper("Ya usaste tu ficha doble.")}`, "Confirmar jugadas");
 }
 
@@ -826,7 +958,7 @@ function resultPanel(card) {
       break;
     case "pacto":
       title = detail.defectors === 0 ? "El pacto se cumplió" : detail.overload ? "Demasiados buscaron ventaja" : "La ventaja pagó";
-      details = helper(detail.defectors + " de " + game.players.length + " eligieron aprovechar.");
+      details = helper(detail.defectors + " de " + game.players.length + " eligieron aprovechar. El cupo era de " + (detail.cap ?? Previon.pactContract(card, game.players.length).cap) + ".");
       descriptions = game.answers.map(choice => card.choices[choice]);
       break;
     case "lectura":
@@ -839,7 +971,7 @@ function resultPanel(card) {
       title = "Volvió la pelota";
       details = `<ul class="result-list">${detail.map(({ shooter, keeper, shot, save, blocked, reward, doubled }) => `
         <li><span><strong>${html(game.players[shooter])}</strong> contra <strong>${html(game.players[keeper])}</strong>
-          <small>${Previon.shots[shot]} / ${Previon.saves[save]}${doubled ? " · Ficha doble" : ""}</small></span>
+          <small>${Previon.shotLabels(game)[shot]} / ${Previon.saveLabels(game)[save]}${doubled ? " · Ficha doble" : ""}</small></span>
           <span class="points">${blocked ? "Atajada" : "Gol"} +${reward}</span></li>`).join("")}</ul>`;
       break;
   }
@@ -878,18 +1010,25 @@ function finalPanel() {
     tag: "Partida terminada",
     body: `${leaders.length > 1 ? helper(leaders.map(person => person.name).join(", ") + " terminaron con el mismo puntaje.") : ""}
       ${scoreboard(true)}
+      ${ratingPanel()}
       <div class="dialog-actions">
         ${actionButton("Volver a los juegos", "home", "arrow", "outline")}
         ${actionButton("Jugar de nuevo", "replay")}
+        ${actionButton("Sugerir otro juego", "recommend-next", "shuffle", "outline")}
       </div>`
   };
 }
 
 function saveTurn(answer) {
-  const error = Previon.submit(game, answer, Previon.getCard(game, BANK));
+  const card = Previon.getCard(game, BANK);
+  const error = Previon.submit(game, answer, card);
   if (error) {
     displayError("turn-error", error);
     return;
+  }
+  if (game.id === "codigo" && game.stage === "result") {
+    const solved = game.answers.filter(entry => entry.guess === card.answer).length;
+    Kit.recordSkill(game, "logica/codigo", solved, game.players.length);
   }
   advance();
 }
@@ -996,18 +1135,78 @@ function tickClocks() {
 
 setInterval(tickClocks, 250);
 
-function openRandom() {
-  const visible = visibleGames();
-  const others = visible.filter(config => config.id !== previousRandom);
-  const candidates = others.length ? others : visible;
-  const config = candidates[Math.floor(Math.random() * candidates.length)];
-  previousRandom = config.id;
-  showRules(config);
+function openRandom(afterGame = false) {
+  const names = afterGame ? game.players : table;
+  suggestion = { names, all: afterGame, limit: 0 };
+  showDialog("Sorprendeme", `<div class="setup-form">
+    <label class="field" for="suggestion-limit">Tiempo disponible
+      <select id="suggestion-limit">
+        <option value="0">Sin límite</option>
+        <option value="10">Hasta 10 min</option>
+        <option value="20">Hasta 20 min</option>
+        <option value="30">Hasta 30 min</option>
+      </select>
+    </label>
+    <p id="suggestion-context" class="helper" hidden></p>
+    <p id="suggestion-announcement" class="sr-only" role="status"></p>
+    <div id="suggestion-result" class="setup-form"></div>
+  </div>`);
+  refreshSuggestion();
+}
+
+function refreshSuggestion() {
+  const { names, limit, all } = suggestion;
+  const size = names.length;
+  const category = all ? "Todos" : filter;
+  const key = [category, size, limit].join("/");
+  const shown = suggestionHistory.get(key) || [];
+  const history = playedGames();
+  const estimates = Kit.playTimeEstimates(CATALOG, size, history);
+  const pick = Kit.recommendGame(CATALOG, {
+    size, limit, seed: newSeed("sorprendeme"), shown, history, estimates,
+    allowed: category === "Todos" ? null : new Set(visibleGames().map(entry => entry.id))
+  });
+  const context = [size ? "Para " + size + " jugadores" : "", category !== "Todos" ? category : ""].filter(Boolean).join(" · ");
+  const status = byId("suggestion-context");
+  const announcement = byId("suggestion-announcement");
+  const result = byId("suggestion-result");
+  status.hidden = false;
+  if (!pick) {
+    status.textContent = "No hay juegos compatibles" + (context ? " con esta selección" : "") + (limit ? " en ese tiempo." : ".");
+    announcement.textContent = status.textContent;
+    result.innerHTML = category !== "Todos" ? actionButton("Buscar en todo el catálogo", "recommend-all", "shuffle", "outline") : "";
+    return;
+  }
+  suggestionHistory.set(key, pick.restart ? [pick.id] : [...shown, pick.id]);
+  const config = catalogById[pick.id];
+  const estimate = estimates.get(pick.id);
+  const reasons = [];
+  if (pick.favorite === "game") reasons.push("Ya dijeron que lo volverían a jugar.");
+  if (pick.favorite === "family") reasons.push("Les gustaron juegos de este estilo.");
+  if (history.length && !pick.recent) reasons.push(pick.unplayed ? "Todavía no aparece en el historial." : "Quedó fuera de las últimas tres partidas.");
+  status.textContent = context;
+  status.hidden = !context;
+  announcement.textContent = "Sugerencia: " + config.title;
+  result.innerHTML = `<div class="suggested-game" style="--accent:${config.color}">
+    <h3>${html(config.title)}</h3>
+    ${metadata(config, estimate ? Kit.durationLabel(estimate) + " estimados" : config.time)}
+    <p>${html(config.summary)}</p>
+    ${reasons.length ? helper(reasons.join(" ")) : ""}
+    ${estimate ? helper("Tiempo ajustado con " + estimate.samples + " partidas estándar del mismo tamaño.") : ""}
+  </div>
+  <details class="suggestion-rules"><summary>Ver reglas</summary>
+    <ol class="rules-list">${config.rules.map(rule => `<li>${html(rule)}</li>`).join("")}</ol>
+  </details>
+  <div class="dialog-actions">
+    ${pick.hasAlternative ? actionButton("Otra sugerencia", "recommend-again", "shuffle", "outline") : ""}
+    <button class="button button-dark" type="button" data-action="recommend-setup" data-game="${config.id}">Armar partida ${icon("arrow")}</button>
+  </div>`;
 }
 
 function requestLeave() {
   if (!isLiveGame()) {
     showHome();
+    saveGame();
     return;
   }
   const resume = PrevionPwa.installedWindow ? "Podés retomarla desde el catálogo al volver a abrir Previón." : "Podés retomar desde el catálogo en esta misma pestaña.";
@@ -1053,7 +1252,24 @@ document.addEventListener("click", event => {
     }
     case "details": showRules(config); break;
     case "random": openRandom(); break;
-    case "cup": showSetup(cupPseudo); break;
+    case "recommend-next": if (canRateGame() && !cup) openRandom(true); break;
+    case "rate-game": rateGame(control.dataset.value); break;
+    case "recommend-again":
+      refreshSuggestion();
+      dialog.querySelector('[data-action="recommend-again"]')?.focus();
+      break;
+    case "recommend-all":
+      suggestion.all = true;
+      refreshSuggestion();
+      byId("suggestion-limit").focus();
+      break;
+    case "recommend-setup": if (suggestion && config) showSetup(config, suggestion); break;
+    case "cup": cupDraft = null; showSetup(cupPseudo); break;
+    case "cup-edit": if (cupDraft) showSetup(cupPseudo, cupDraft); break;
+    case "cup-reroll":
+      if (cupDraft?.plan) suggestCup(cupDraft.names, cupDraft.count, cupDraft.pace, cupDraft.proposed);
+      break;
+    case "cup-start": startCup(); break;
     case "football-history": showFootballHistory(); break;
     case "league": showLeague(); break;
     case "league-reset":
@@ -1100,21 +1316,31 @@ document.addEventListener("click", event => {
     case "timer": startTimer(control); break;
     case "next-round": Previon.nextRound(game); advance(); break;
     case "replay":
-      game = game.mod ? Kit.games[game.id].create(game.players, game.opts, (Math.random() * 2 ** 31) | 0)
-        : Previon.create(catalogById[game.id], game.players, game.rounds, BANK);
+      game = newGame(catalogById[game.id], game.players, game.mod ? game.opts : game.rounds);
       advance();
       break;
   }
 });
 
 document.addEventListener("change", event => {
+  if (event.target.id === "suggestion-limit") {
+    suggestion.limit = Number(event.target.value);
+    refreshSuggestion();
+    return;
+  }
   const box = event.target.closest("[data-opt]");
   if (!box) return;
   nightOpts[box.dataset.opt] = box.checked;
   write("localStorage", optsKey, nightOpts);
 });
 
+dialog.addEventListener("close", () => syncPlayTime());
+window.addEventListener("pagehide", () => {
+  if (playing && Number.isFinite(game?.activeMs)) saveGame(true);
+});
+window.addEventListener("pageshow", () => syncPlayTime());
 document.addEventListener("visibilitychange", () => {
+  if (playing && Number.isFinite(game?.activeMs)) saveGame();
   if (!document.hidden || !nightOpts.antigoogle || !game || !game.mod || game.done) return;
   let seat = null;
   try { seat = Kit.games[game.id].view(game).private; } catch { seat = null; }
@@ -1143,7 +1369,7 @@ document.addEventListener("submit", event => {
 });
 
 document.addEventListener("input", event => {
-  if (event.target.id === "phrase") byId("word-count").textContent = Previon.wordsIn(event.target.value).length + " de 6 palabras";
+  if (event.target.id === "phrase") byId("word-count").textContent = Previon.wordsIn(event.target.value).length + " de " + Previon.phraseRule(game).length + " palabras";
 });
 
 renderIcons();

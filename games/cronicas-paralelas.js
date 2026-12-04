@@ -176,7 +176,7 @@
           if (s.power) {
             s.powers[p]--;
             s.used[p]++;
-            const tw = Kit.pick(TWISTS, Kit.rng(s));
+            const tw = Kit.take(s, "giros", TWISTS);
             eff = tw.eff;
             text = rep(tw.res, s, p);
           } else {

@@ -32,6 +32,53 @@
     add(3, "la primera carta es un círculo o la última es un cuadrado", t => t[0][0] === 0 || t[2][0] === 2);
     add(3, "no hay ninguna carta roja y la suma es par", t => t.every(x => x[1] !== 0) && t.reduce((a, x) => a + x[2], 0) % 2 === 0);
     add(3, "la carta de la derecha es mayor que la de la izquierda", t => t[2][2] > t[0][2]);
+    for (const [i, direction] of [[0, "izquierda"], [1, "centro"], [2, "derecha"]]) {
+      const place = i === 1 ? "del centro" : "de la " + direction;
+      add(2, "la carta " + place + " coincide en color o en número con otra", t =>
+        t.some((card, k) => k !== i && (card[1] === t[i][1] || card[2] === t[i][2])));
+      for (let j = 0; j < CON.length; j++) {
+        add(1, "la carta " + place + " no pertenece al color de las cartas " + CON[j], t => t[i][1] !== j);
+        add(3, "se cumple una sola condición: la carta " + place + " tiene número impar o hay al menos una carta del color de las " + CON[j], t =>
+          (t[i][2] % 2 === 1) !== t.some(card => card[1] === j));
+      }
+    }
+    for (const [min, max] of [[6, 8], [7, 9], [8, 11], [9, 12]]) {
+      add(2, "la suma de los números cae entre " + min + " y " + max + " inclusive", t => {
+        const sum = t.reduce((total, card) => total + card[2], 0);
+        return sum >= min && sum <= max;
+      });
+    }
+    // Reglas añadidas al final para conservar los índices que ya guardan los historiales.
+    const sumOf = t => t.reduce((total, card) => total + card[2], 0);
+    const spread = t => Math.max(...t.map(x => x[2])) - Math.min(...t.map(x => x[2]));
+    [3, 4].forEach(n => add(2, "la suma de los números es múltiplo de " + n, t => sumOf(t) % n === 0));
+    add(2, "hay exactamente dos cartas del mismo color", t => new Set(t.map(x => x[1])).size === 2);
+    add(2, "los tres números son consecutivos en algún orden", t => spread(t) === 2 && new Set(t.map(x => x[2])).size === 3);
+    [2, 3, 4].forEach(n => add(2, "la diferencia entre el número mayor y el menor es al menos " + n, t => spread(t) >= n));
+    SH.forEach((c, i) => add(2, "hay exactamente un " + c, t => t.filter(x => x[0] === i).length === 1));
+    CO.forEach((c, i) => add(2, "hay al menos dos cartas " + c, t => t.filter(x => x[1] === i).length >= 2));
+    add(3, "las tres formas son distintas y la suma es impar", t => new Set(t.map(x => x[0])).size === 3 && sumOf(t) % 2 === 1);
+    add(3, "la paridad de los números alterna de carta a carta", t => t[0][2] % 2 !== t[1][2] % 2 && t[1][2] % 2 !== t[2][2] % 2);
+    add(3, "la forma de la carta del centro es distinta de la de las dos de los lados", t => t[1][0] !== t[0][0] && t[1][0] !== t[2][0]);
+    add(3, "hay un número y su doble entre las tres cartas", t => t.some(a => t.some(b => b[2] === a[2] * 2)));
+    add(3, "las cartas rojas o azules suman más que las demás", t => {
+      const own = t.filter(x => x[1] < 2).reduce((total, x) => total + x[2], 0);
+      return own > sumOf(t) - own;
+    });
+    [[0, 1], [1, 2], [0, 2]].forEach(([a, b]) => {
+      const name = i => i === 0 ? "izquierda" : i === 1 ? "centro" : "derecha";
+      add(3, "la carta de la " + name(a) + " tiene un número mayor y una forma distinta que la de la " + name(b), t => t[a][2] > t[b][2] && t[a][0] !== t[b][0]);
+      add(3, "las cartas de la " + name(a) + " y de la " + name(b) + " tienen distinto color y distinta paridad", t => t[a][1] !== t[b][1] && t[a][2] % 2 !== t[b][2] % 2);
+    });
+    SH.forEach((c, i) => {
+      add(3, "la primera carta es un " + c + " y la suma es par", t => t[0][0] === i && sumOf(t) % 2 === 0);
+      add(3, "la última carta es un " + c + " o la suma es mayor que 10", t => t[2][0] === i || sumOf(t) > 10);
+    });
+    [8, 9, 10, 11].forEach(n => add(3, "la suma supera " + n + " y no hay ningún cuadrado", t => sumOf(t) > n && t.every(x => x[0] !== 2)));
+    CO.forEach((c, i) => add(3, "hay una carta " + c + " con número mayor que el de todas las demás", t => {
+      const top = Math.max(...t.map(x => x[2]));
+      return t.filter(x => x[2] === top).length === 1 && t.find(x => x[2] === top)[1] === i;
+    }));
     TPL = T;
     return T;
   }
@@ -46,19 +93,52 @@
   }
 
   const ratio = f => sample().filter(f).length / sample().length;
-  const eqv = (a, b) => sample().every(t => a(t) === b(t));
   const rnd3 = r => Array.from({ length: 3 }, () => [Kit.int(r, 3), Kit.int(r, 4), 1 + Kit.int(r, 5)]);
+  const cards = SH.flatMap((_, shape) => CO.flatMap((__, color) => Array.from({ length: 5 }, (___, i) => [shape, color, i + 1])));
+  const proven = new Map();
+
+  function distinguish(a, b) {
+    if (a === b) return null;
+    const key = Math.min(a, b) + "/" + Math.max(a, b);
+    if (proven.has(key)) return proven.get(key);
+    const first = templates()[a].f, second = templates()[b].f;
+    const stored = sample().find(trio => first(trio) !== second(trio));
+    if (stored) { proven.set(key, stored); return stored; }
+    for (const x of cards) for (const y of cards) for (const z of cards) {
+      const trio = [x, y, z];
+      if (first(trio) !== second(trio)) { proven.set(key, trio); return trio; }
+    }
+    proven.set(key, null);
+    return null;
+  }
+
+  function compatible(board) {
+    return templates().filter(item => board.every(row => item.f(row.t) === row.ok));
+  }
+
+  function informative(board, r) {
+    const pool = compatible(board);
+    let best, bestSplit = -1;
+    for (let i = 0; i < 48; i++) {
+      const trio = rnd3(r);
+      const pass = pool.filter(item => item.f(trio)).length;
+      const split = Math.min(pass, pool.length - pass);
+      if (split > bestSplit) { best = trio; bestSplit = split; }
+    }
+    return best;
+  }
 
   function newRule(s, r) {
     const T = templates();
     const lvl = Math.min(3, s.ruleNo + 1);
     const pool = T.map((t, i) => ({ t, i })).filter(({ t }) => t.lvl === lvl && ratio(t.f) >= 0.25 && ratio(t.f) <= 0.75);
-    s.rule = Kit.pick(pool, r).i;
+    s.rule = Kit.take(s, "reglas", pool, candidate => candidate.i).i;
     const f = T[s.rule].f;
     let pass = null, fail = null;
     for (let k = 0; k < 400 && !(pass && fail); k++) { const t = rnd3(r); if (f(t)) pass = pass || t; else fail = fail || t; }
     s.board = [{ t: pass || rnd3(r), ok: true, tag: "ejemplo" }, { t: fail || rnd3(r), ok: false, tag: "ejemplo" }];
-    s.credits = s.players.map((_, i) => (s.ruleNo > 0 && i === s.lastSeat ? 12 : 10));
+    const budget = Kit.take(s, "creditos-por-regla", [7, 8, 9, 10]);
+    s.credits = s.players.map((_, i) => budget + (s.ruleNo > 0 && i === s.lastSeat ? 2 : 0));
     s.blocked = s.players.map(() => false);
     s.priv = s.players.map(() => []);
     s.round = 1;
@@ -76,12 +156,6 @@
     newRule(s, r);
   }
 
-  function counterexample(s, hyp, r) {
-    const f = templates()[s.rule].f;
-    const diff = sample().filter(t => hyp(t) !== f(t));
-    return diff.length ? Kit.pick(diff, r) : null;
-  }
-
   function resolveRound(s) {
     const r = Kit.rng(s);
     const T = templates(), f = T[s.rule].f;
@@ -92,12 +166,12 @@
       if (a.kind === "priv") any = true;
       if (a.kind === "hyp") {
         any = true;
-        if (eqv(T[a.h].f, f)) winners.push(a.seat);
+        const counterexample = distinguish(a.h, s.rule);
+        if (!counterexample) winners.push(a.seat);
         else {
           s.credits[a.seat] = Math.max(0, s.credits[a.seat] - 2);
           s.blocked[a.seat] = true;
-          const c = counterexample(s, T[a.h].f, r);
-          if (c) s.board.push({ t: c, ok: f(c), tag: "contraejemplo de " + s.players[a.seat] });
+          s.board.push({ t: counterexample, ok: f(counterexample), tag: "contraejemplo de " + s.players[a.seat] });
         }
       }
     });
@@ -109,9 +183,8 @@
       return;
     }
     if (!any) {
-      s.board.push({ t: rnd3(r), ok: null, tag: "gratis" });
-      const t = s.board[s.board.length - 1];
-      t.ok = f(t.t);
+      const t = informative(s.board, r);
+      s.board.push({ t, ok: f(t), tag: "prueba del laboratorio" });
       s.credits = s.credits.map(c => Math.max(0, c - 1));
       s.res = { text: "Nadie hizo nada: se publica un trío gratis y todos pierden 1 crédito.", end: false };
     } else s.res = { text: "Siguiente ronda.", end: false };
@@ -127,7 +200,7 @@
 
   function parseTrio(v) {
     const t = [0, 1, 2].map(k => [Number(v["c" + k + "s"]), Number(v["c" + k + "c"]), Number(v["c" + k + "n"])]);
-    const ok = t.every(c => c[0] >= 0 && c[0] < 3 && c[1] >= 0 && c[1] < 4 && c[2] >= 1 && c[2] <= 5);
+    const ok = t.every(c => c.every(Number.isInteger) && c[0] >= 0 && c[0] < 3 && c[1] >= 0 && c[1] < 4 && c[2] >= 1 && c[2] <= 5);
     return ok ? t : null;
   }
 
@@ -138,9 +211,9 @@
     min: 3, max: 8, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Una regla oculta decide qué tríos de cartas pasan. Experimentar cuesta créditos, y los créditos que sobran son puntos.",
     rules: [
-      "La app esconde una regla sobre tríos de cartas (forma ○△□, color y número 1 a 5). Hay un ejemplo que pasa ✅ y uno que no ❌. Hay 3 reglas, cada una más difícil. Todos empiezan con 10 créditos.",
+      "La app esconde una regla sobre tríos de cartas, su forma, color y número. Hay un ejemplo que pasa y uno que no. Las tres reglas suben de dificultad y tienen presupuestos de 7 a 10 créditos.",
       "En cada ronda cada persona elige en secreto una acción: experimento público (1 crédito, el resultado va al tablero), privado (3 créditos, solo lo ves vos y podés mentir sobre él), publicar hipótesis o pasar.",
-      "La hipótesis se elige de una lista y se valida por comportamiento. Si es correcta ganás 10 + los créditos que te quedan. Si falla perdés 2 créditos, una ronda bloqueado, y se publica un contraejemplo. Máximo 8 rondas por regla."
+      "La hipótesis se compara en todos los tríos posibles. Si falla ves un caso que la contradice y perdés 2 créditos y un turno. Cuando todos pasan, el laboratorio elige una prueba que separe las hipótesis que quedan."
     ],
     fmt: v => v + " pts",
 

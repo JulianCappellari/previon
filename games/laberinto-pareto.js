@@ -6,13 +6,17 @@
   const SIZE = 5;
   const DIRS = { N: [0, -1, "Norte"], S: [0, 1, "Sur"], E: [1, 0, "Este"], O: [-1, 0, "Oeste"], Q: [0, 0, "Quedarse"] };
 
-  const sensorOf = (s, seat) => (s.round >= 4 ? (seat - 1 + s.players.length) % s.players.length : (seat + 1) % s.players.length);
+  const sensorOf = (s, seat) => (seat + (s.sensor ?? (s.round >= 4 ? s.players.length - 1 : 1))) % s.players.length;
 
   function genCells(s) {
     const r = Kit.rng(s);
+    const [trapChance, emptyChance, penalty, bias] = Kit.scenario(s, "regiones",
+      [[.10, .18, .24, .30], [.23, .30, .33], [4, 6, 8, 10], [0, 1, 2]]);
+    [s.sensor, s.collapse] = Kit.scenario(s, "sensores-y-colapsos-" + s.players.length,
+      [Array.from({ length: s.players.length - 1 }, (_, i) => i + 1), [8, 10, 12, 14]]);
     s.cells = Array.from({ length: SIZE }, () => Array.from({ length: SIZE }, () => {
       const x = r();
-      return x < 0.18 ? -6 : x < 0.45 ? 0 : 4 * (1 + Kit.int(r, 5));
+      return x < trapChance ? -penalty : x < trapChance + emptyChance ? 0 : 4 * (1 + bias + Kit.int(r, 5));
     }));
   }
 
@@ -67,7 +71,7 @@
         notes.push("Colapso en la sala " + "ABCDE"[x] + (y + 1) + " con " + list.length + " personas.");
         list.forEach(i => {
           if (s.moves[i].shield) { s.shields[i]--; s.streak[i] = 0; return; }
-          deltas[i] -= 8;
+          deltas[i] -= s.collapse ?? 8;
           s.streak[i]++;
         });
       }
@@ -126,7 +130,7 @@
       if (s.phase === "talk") {
         return {
           title: "Charla abierta", tag: "Ronda " + (s.round + 1), progress, wide: true,
-          body: `${gridHtml(s)}${Kit.helper("Sensores: " + links)}${Kit.timer(30, "Charlar")}<ul class="result-list">${s.players.map((name, i) => `<li><span><strong>${Kit.esc(name)}</strong><small>Sala ${"ABCDE"[s.pos[i].x]}${s.pos[i].y + 1} · ${s.shields[i]} escudos</small></span><span class="points">${s.scores[i]}</span></li>`).join("")}</ul>
+          body: `${gridHtml(s)}${Kit.helper("Sensores: " + links + ". Colapso · −" + (s.collapse ?? 8) + " cristales sin escudo.")}${Kit.timer(30, "Charlar")}<ul class="result-list">${s.players.map((name, i) => `<li><span><strong>${Kit.esc(name)}</strong><small>Sala ${"ABCDE"[s.pos[i].x]}${s.pos[i].y + 1} · ${s.shields[i]} escudos</small></span><span class="points">${s.scores[i]}</span></li>`).join("")}</ul>
             <div>${Kit.btn("Elegir movimientos", "go")}</div>`
         };
       }

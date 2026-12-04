@@ -39,7 +39,55 @@
     { answer: "Marie Curie", aka: ["curie", "madame curie"], cat: "Personaje",
       pub: ["Fue una científica.", "Nació en Polonia.", "Trabajó en Francia.", "Estudió la radiactividad.", "Ganó dos premios Nobel."],
       real: ["Ganó premios Nobel en Física y en Química.", "Descubrió el polonio y el radio.", "Fue la primera mujer en ganar un Nobel."],
-      bluff: ["Descubrió la penicilina.", "Nació en Italia.", "Inventó el teléfono."] }
+      bluff: ["Descubrió la penicilina.", "Nació en Italia.", "Inventó el teléfono."] },
+    { answer: "Torre Eiffel", aka: ["la torre eiffel", "eiffel", "torre de paris"], cat: "Monumento",
+      pub: ["Es una estructura de metal.", "Está en Europa.", "Es uno de los monumentos más visitados del mundo.", "Se inauguró para una exposición universal.", "Se levanta a orillas del río Sena, en París."],
+      real: ["Se inauguró en 1889.", "Lleva el nombre del ingeniero cuya empresa la construyó.", "Durante décadas fue la estructura más alta del mundo."],
+      bluff: ["Está hecha de piedra.", "Fue construida en el siglo XVII.", "Está en Roma."] },
+    { answer: "Leonardo da Vinci", aka: ["da vinci", "leonardo"], cat: "Personaje",
+      pub: ["Fue un hombre del Renacimiento.", "Nació en el actual territorio de Italia.", "Fue pintor, inventor y científico.", "Escribía en espejo en sus cuadernos.", "Pintó una famosa cena y un retrato de sonrisa enigmática."],
+      real: ["Nació en 1452 cerca de Vinci.", "Pintó «La última cena».", "Dibujó el Hombre de Vitruvio."],
+      bluff: ["Nació en España.", "Inventó la imprenta de tipos móviles.", "Vivió en el siglo XVIII."] },
+    { answer: "Muralla China", aka: ["la gran muralla china", "gran muralla", "muralla"], cat: "Monumento",
+      pub: ["Es una construcción defensiva.", "Está en Asia.", "Se levantó a lo largo de muchos siglos.", "Atraviesa montañas y desiertos.", "Se dice que es una de las construcciones más largas jamás hechas."],
+      real: ["Sus tramos más conocidos se reconstruyeron durante la dinastía Ming.", "Es Patrimonio de la Humanidad desde 1987.", "Tiene torres de vigilancia a lo largo de su recorrido."],
+      bluff: ["Se construyó en una sola década.", "Se ve a simple vista desde la Luna sin ayuda.", "Está en Mongolia."] },
+    { answer: "Mundial de Qatar 2022", aka: ["qatar 2022", "mundial 2022", "mundial de qatar", "mundial de catar"], cat: "Evento deportivo",
+      pub: ["Fue un campeonato de fútbol.", "Se jugó en Asia.", "Se disputó casi al final de un año calendario.", "La final terminó empatada y se definió por penales.", "Argentina salió campeona."],
+      real: ["Se jugó entre noviembre y diciembre de 2022.", "La final fue en el estadio Lusail.", "Argentina venció a Francia en la final."],
+      bluff: ["Se jugó en verano.", "Brasil fue campeón.", "Se disputó en 2018."] },
+    { answer: "Llegada de Colón a América", aka: ["colon", "cristobal colon", "1492", "descubrimiento de america"], cat: "Hecho histórico",
+      pub: ["Fue un viaje por mar.", "Salió de un puerto de Europa.", "Ocurrió a fines del siglo XV.", "Los reyes de Castilla y Aragón lo financiaron.", "El primer desembarco fue en una isla del Caribe."],
+      real: ["Ocurrió en 1492.", "Se usaron tres naves: la Pinta, la Niña y la Santa María.", "El navegante buscaba una ruta a Asia."],
+      bluff: ["Ocurrió en 1592.", "Salió de Lisboa con cinco barcos.", "Llegó directamente a Buenos Aires."] },
+    { answer: "El Principito", aka: ["principito", "el principe pequeno"], cat: "Obra literaria",
+      pub: ["Es un libro corto.", "Fue escrito en francés.", "Su autor era piloto.", "Se lo suele leer a niños pero habla a los adultos.", "Un aviador conoce a un niño que viene de otro planeta."],
+      real: ["Lo escribió Antoine de Saint-Exupéry.", "Tiene una rosa y un zorro como personajes.", "Se publicó en 1943."],
+      bluff: ["Lo escribió Julio Verne.", "Transcurre en un submarino.", "Se publicó en el siglo XIX."] },
+    { answer: "Isaac Newton", aka: ["newton"], cat: "Personaje",
+      pub: ["Fue un científico.", "Nació en Inglaterra.", "Vivió entre los siglos XVII y XVIII.", "Una manzana forma parte de la leyenda sobre su descubrimiento.", "Formuló la ley de gravitación universal."],
+      real: ["Publicó los «Principia» en 1687.", "Fue presidente de la Royal Society.", "Formuló tres leyes del movimiento."],
+      bluff: ["Nació en Alemania.", "Inventó el telescopio.", "Ganó el Premio Nobel de Física."] },
+    { answer: "Cataratas del Iguazú", aka: ["iguazu", "cataratas", "cataratas del iguazu"], cat: "Lugar",
+      pub: ["Es un accidente natural.", "Está en Sudamérica.", "Es un sitio muy visitado por turistas.", "Se encuentra en la frontera entre dos países.", "Su salto más famoso se llama Garganta del Diablo."],
+      real: ["Están entre Argentina y Brasil.", "Son una de las siete maravillas naturales del mundo elegidas en 2011.", "Hay cientos de saltos que forman el conjunto."],
+      bluff: ["Están en Chile.", "Se forman sobre el río Paraná, pero en Paraguay.", "Son más altas que el Salto Ángel."] },
+    { answer: "Revolución de Mayo", aka: ["mayo de 1810", "1810", "cabildo abierto de 1810"], cat: "Hecho histórico",
+      pub: ["Fue un proceso político.", "Ocurrió en América del Sur.", "Pasó a comienzos del siglo XIX.", "Comenzó con un cabildo abierto.", "Se celebra cada 25 de mayo en la Argentina."],
+      real: ["Ocurrió en 1810.", "Se formó la Primera Junta de gobierno.", "Ocurrió en el Virreinato del Río de la Plata."],
+      bluff: ["Ocurrió en 1816.", "Se firmó en Tucumán ese día.", "Declaró la independencia total ese mismo mes."] },
+    { answer: "Diego Maradona", aka: ["maradona", "diego", "el diez"], cat: "Personaje",
+      pub: ["Fue un deportista.", "Nació en Argentina.", "Fue campeón del mundo.", "Llevaba el número 10.", "Hizo un gol con la mano y otro tras gambetear a media defensa en el mismo partido."],
+      real: ["Nació en Lanús en 1960.", "Salió campeón del Mundo en 1986.", "Ganó dos scudettos con el Napoli."],
+      bluff: ["Nació en Rosario.", "Jugó en River Plate.", "Ganó tres Mundiales."] },
+    { answer: "Cien años de soledad", aka: ["100 anos de soledad", "cien anos de soledad", "macondo"], cat: "Obra literaria",
+      pub: ["Es una novela.", "Está escrita en español.", "Su autor ganó un Premio Nobel.", "Transcurre en un pueblo ficticio.", "Narra varias generaciones de la familia Buendía."],
+      real: ["La escribió Gabriel García Márquez.", "Se publicó en 1967.", "El pueblo se llama Macondo."],
+      bluff: ["La escribió Jorge Luis Borges.", "Se publicó en 1867.", "Transcurre en Buenos Aires."] },
+    { answer: "Río Amazonas", aka: ["amazonas", "el amazonas", "rio amazonas"], cat: "Lugar",
+      pub: ["Es un río.", "Está en Sudamérica.", "Atraviesa una selva muy extensa.", "Es de los más caudalosos del planeta.", "Desemboca en el océano Atlántico."],
+      real: ["Pasa por Brasil, Perú y Colombia.", "Es el río con mayor caudal del mundo.", "Su cuenca contiene la selva tropical más grande del planeta."],
+      bluff: ["Desemboca en el Pacífico.", "Pasa por Argentina.", "Nace en Venezuela."] }
   ];
 
   function lev(a, b) {
@@ -66,8 +114,12 @@
     const n = s.players.length;
     s.dealer = s.hand % n;
     s.item = s.items[s.hand];
+    Kit.showDraw(s, "objetos", s.hand);
     s.stack.forEach((v, i) => { if (v < 100) { s.stack[i] += REBUY; s.debt[i] += REBUY; } });
     const it = ITEMS[s.item];
+    const [first, second, bonus] = Kit.scenario(s, "gradientes-de-pistas", [[1, 2], [3, 4], [120, 150, 180, 200]]);
+    s.release = [0, first, second, it.pub.length];
+    s.bonus = bonus;
     s.realClue = s.players.map(() => Kit.pick(it.real, r));
     s.bluffClue = s.players.map(() => Kit.pick(it.bluff, r));
     s.put = s.players.map(() => 0);
@@ -132,15 +184,15 @@
     min: 3, max: 10, time: "20–25 min", device: "1 celu que se pasa",
     summary: "Póker de cultura general: pistas que se destapan de a una, una pista real y una falsa en cada mano. Apostá, farolea y adiviná.",
     rules: [
-      "En cada mano se esconde una respuesta (un personaje, lugar, obra o evento). Cada persona ve en privado una pista real y una cartada de humo (un dato falso). Las pistas comunes se destapan de a poco: solo la categoría, luego tres pistas, la cuarta y la quinta. Hay una ronda de apuestas en cada etapa.",
-      "En cada ronda de apuestas podés retirarte, igualar o subir. Si todos menos uno se retiran, esa persona cobra el pozo. Si hay showdown, quienes siguen escriben la respuesta: si acierta una sola persona se lleva el pozo más 150 fichas de bono; si aciertan varias, se reparte; si nadie acierta, cobra quien hizo la última subida.",
+      "En cada mano se esconde una respuesta. Cada persona ve una pista real y una falsa. La cantidad de pistas que se revela por calle varía. Se apuesta antes de ver el dato siguiente.",
+      "Podés retirarte, igualar o subir. Si hay un solo acierto al revelar, cobra el pozo y el bono anunciado. Si varios aciertan, se reparte. Si nadie acierta, cobra quien hizo la última subida.",
       "Son 6 manos con 1000 fichas y ciegas de 25 y 50. Quien queda con menos de 100 recompra 300 fichas, que se descuentan al final. Gana quien termine con más fichas."
     ],
     fmt: value => value + " fichas",
 
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
-      s.items = Kit.sample(ITEMS.map((_, i) => i), HANDS, Kit.rng(s));
+      s.items = Kit.planIndexes(s, "objetos", ITEMS, HANDS);
       s.stack = players.map(() => START);
       s.debt = players.map(() => 0);
       s.scores = players.map(() => START);
@@ -153,7 +205,7 @@
       const n = s.players.length;
       const it = ITEMS[s.item];
       const progress = { cur: s.hand + 1, total: HANDS, label: "Mano" };
-      const clues = (s.street >= 1 ? it.pub.slice(0, 3) : []).concat(s.street >= 2 ? [it.pub[3]] : [], s.street >= 3 ? [it.pub[4]] : []);
+      const clues = it.pub.slice(0, (s.release || [0, 3, 4, 5])[s.street]);
       const table = `${Kit.callout("Categoría", it.cat)}${clues.length ? `<ul class="panel-lines">${clues.map(c => `<li>${Kit.esc(c)}</li>`).join("")}</ul>` : ""}`;
       if (s.phase === "deal") {
         const seat = s.cursor;
@@ -224,7 +276,7 @@
         s.sdIndex++;
         if (s.sdIndex >= s.sdQueue.length) {
           const right = s.sdQueue.filter(i => s.answers[i]);
-          if (right.length === 1) award(s, right, s.players[right[0]] + " fue el único que acertó.", 150);
+          if (right.length === 1) award(s, right, s.players[right[0]] + " fue el único que acertó.", s.bonus ?? 150);
           else if (right.length > 1) award(s, right, "Acertaron varias personas: se reparte el pozo.", 0);
           else {
             const w = s.lastRaiser >= 0 && !s.folded[s.lastRaiser] ? s.lastRaiser : s.sdQueue[0];

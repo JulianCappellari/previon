@@ -9,19 +9,40 @@
     ["paraguas", "objeto", "Suele ser plegable", "Normalmente se usa debajo del agua"],
     ["improvisar", "verbo", "No requiere guion", "Hace falta planear cada paso"],
     ["bostezar", "verbo", "A veces se contagia", "Requiere un instrumento"],
-    ["carpincho", "animal", "Nada bien", "Tiene alas grandes"]
+    ["carpincho", "animal", "Nada bien", "Tiene alas grandes"],
+    ["brújula", "objeto", "Su aguja puede moverse sin pilas", "Indica principalmente la altura"],
+    ["caleidoscopio", "objeto", "Usa reflejos para repetir un dibujo", "Sirve para mirar cosas muy lejanas"],
+    ["colador", "objeto", "Deja pasar una parte del contenido", "Su función es mantener el vapor adentro"],
+    ["antifaz", "objeto", "Se apoya sobre la cara", "Siempre se usa para protegerse del sol"],
+    ["otorrinolaringólogo", "profesión", "Puede examinar los oídos", "Trabaja principalmente con los ojos"],
+    ["encuadernador", "profesión", "Puede reparar un libro", "Corrige los errores de la historia"],
+    ["apicultor", "profesión", "Trabaja con colmenas", "Entrena animales domésticos"],
+    ["velódromo", "lugar", "Tiene una pista con curvas inclinadas", "Se corre normalmente de a pie"],
+    ["observatorio", "lugar", "La oscuridad facilita su uso", "Para funcionar necesita público"],
+    ["invernadero", "lugar", "Permite controlar el ambiente", "Se usa principalmente para conservar alimentos congelados"],
+    ["reciclar", "verbo", "Convierte desechos en material aprovechable", "Siempre implica prestar el mismo objeto y recuperarlo intacto"],
+    ["afinar", "verbo", "Se puede hacer con un instrumento antes de tocar", "Sirve para que suene más fuerte"],
+    ["rebobinar", "verbo", "Permite volver a un punto anterior", "Se hace para desordenar una secuencia"],
+    ["camaleón", "animal", "Puede mover los ojos en direcciones distintas", "Cambia de color solamente para cazar"],
+    ["ornitorrinco", "animal", "Es un mamífero que pone huevos", "Se alimenta principalmente de hojas altas"],
+    ["mantarraya", "animal", "Tiene aletas anchas", "Respira aire en la superficie para vivir"],
+    ["espejismo", "fenómeno", "Puede aparecer sobre una ruta caliente", "Solo se produce en el desierto"],
+    ["marea", "fenómeno", "Se puede predecir con bastante anticipación", "Depende principalmente del viento"]
   ];
   function beginFront(s) {
     const n = s.players.length;
     s.actor = s.round % n; s.guide = (s.actor + 1) % n; s.spy = (s.actor + 2) % n;
-    s.clues = []; s.tokens = 8; s.solved = false; s.used = false; s.phase = "guide";
+    Kit.showDraw(s, "conceptos", s.round);
+    const [tokens, openCost, cheap] = Kit.scenario(s, "presupuesto-de-pistas", [[6, 7, 8], [3, 4], [1, 2]]);
+    s.price = { openCost, cheap };
+    s.clues = []; s.tokens = tokens; s.solved = false; s.used = false; s.closesAsked = 0; s.phase = "guide";
   }
   register(flow({
     id: "frente-alto", title: "Frente en Alto", category: "Ingenio", glyph: "🎫", color: "#d0d4fc",
     options: mode("Formato", "Pistas", "Interferencia"),
-    summary: "Administrá ocho fichas para descubrir lo que la mesa tiene en mente.",
-    rules: ["Una pregunta de sí o no, una comparación o un intento cuesta una ficha. Una respuesta de una palabra cuesta tres.", "Si acertás, sumás dos más las fichas que sobren.", "En Interferencia otra persona puede colar un señuelo y podés gastar una ficha para auditar."],
-    start(s) { s.round = 0; s.deck = shuffle(words, rng(s)); beginFront(s); },
+    summary: "Administrá las fichas para descubrir lo que la mesa tiene en mente.",
+    rules: ["El presupuesto y el precio de las preguntas se anuncian por ronda. Después de las primeras preguntas cerradas, el precio aumenta.", "Si acertás, sumás dos más las fichas que sobren.", "En Interferencia otra persona puede colar un señuelo y podés gastar una ficha para auditar."],
+    start(s) { s.round = 0; s.deck = Kit.planDraw(s, "conceptos", words, Math.min(4, s.players.length)); beginFront(s); },
     screen(s) {
       const [answer, category, clue, decoy] = s.deck[s.round];
       const interference = s.opts.mode === 1;
@@ -42,13 +63,18 @@
         buttons: ["Listo"], choose: () => { s.phase = "query"; }
       };
       if (s.phase === "query") {
-        const actions = ["Pregunta cerrada", "Comparación", ...(s.tokens >= 3 ? ["Pregunta abierta"] : []), "Arriesgar", ...(interference && s.clues.some(c => !c.audited) ? ["Auditar"] : []), "Pasar"];
-        return { title: "Adivina " + s.players[s.actor], body: help + ledger, buttons: actions, choose(index) {
+        const { openCost, cheap } = s.price || { openCost: 3, cheap: 2 };
+        const closedCost = (s.closesAsked || 0) >= cheap ? 2 : 1;
+        const actions = [...(s.tokens >= closedCost ? ["Pregunta cerrada"] : []), "Comparación", ...(s.tokens >= openCost ? ["Pregunta abierta"] : []), "Arriesgar", ...(interference && s.clues.some(c => !c.audited) ? ["Auditar"] : []), "Pasar"];
+        return { title: "Adivina " + s.players[s.actor], body: help + ledger, buttons: actions.map(action =>
+          action === "Pregunta cerrada" ? action + " · " + closedCost : action === "Pregunta abierta" ? action + " · " + openCost : action), choose(index) {
           const action = actions[index];
           if (action === "Pasar") { close(); return; }
           if (action === "Arriesgar") { s.phase = "guess"; return; }
           if (action === "Auditar") { s.phase = "audit"; return; }
-          s.kind = action; s.tokens -= action === "Pregunta abierta" ? 3 : 1;
+          s.kind = action;
+          if (action === "Pregunta cerrada") s.closesAsked = (s.closesAsked || 0) + 1;
+          s.tokens -= action === "Pregunta abierta" ? openCost : action === "Pregunta cerrada" ? closedCost : 1;
           s.phase = interference && !s.used ? "interfere" : "reply";
         } };
       }
@@ -92,26 +118,45 @@
     ["semáforo", ["rojo", "verde", "calle", "luz", "autos", "esquina"]],
     ["paraguas", ["lluvia", "mojar", "mango", "abrir", "agua", "tormenta"]],
     ["valija", ["viaje", "ropa", "ruedas", "avión", "equipaje", "guardar"]],
-    ["pochoclo", ["cine", "maíz", "película", "choclo", "sal", "explotar"]]
+    ["pochoclo", ["cine", "maíz", "película", "choclo", "sal", "explotar"]],
+    ["brújula", ["norte", "sur", "aguja", "mapa", "orientar", "imán", "rumbo", "viajar"]],
+    ["lavarropas", ["ropa", "lavar", "jabón", "tambor", "centrifugar", "agua", "sucio", "máquina"]],
+    ["jinete", ["caballo", "montar", "silla", "rienda", "carrera", "galope", "equino", "domar"]],
+    ["alquiler", ["pagar", "mes", "contrato", "dueño", "casa", "garantía", "inquilino", "depto"]],
+    ["eco", ["repetir", "sonido", "voz", "montaña", "rebote", "gritar", "cueva", "escuchar"]],
+    ["feriado", ["trabajo", "libre", "fiesta", "día", "calendario", "fecha", "puente", "lunes"]],
+    ["moneda", ["billete", "dinero", "cambio", "metal", "cara", "cruz", "precio", "peso"]],
+    ["guardavidas", ["pileta", "mar", "playa", "rescatar", "ahogar", "silbato", "nadar", "agua"]],
+    ["captura", ["pantalla", "foto", "celular", "chat", "imagen", "guardar", "mensaje", "apretar"]],
+    ["bisagra", ["puerta", "abrir", "cerrar", "metal", "girar", "tornillo", "marco", "movimiento"]],
+    ["persiana", ["ventana", "sol", "luz", "bajar", "subir", "cinta", "sombra", "oscuro"]],
+    ["corcho", ["botella", "vino", "tapa", "sacacorchos", "árbol", "flotar", "abrir", "sellar"]],
+    ["brindis", ["vaso", "copa", "salud", "bebida", "chocar", "festejo", "levantar", "champán"]],
+    ["escalera", ["escalón", "subir", "bajar", "piso", "peldaño", "altura", "baranda", "tramo"]],
+    ["bicisenda", ["bicicleta", "calle", "carril", "pedalear", "tránsito", "casco", "ciclista", "pintura"]],
+    ["péndulo", ["reloj", "peso", "oscilar", "cuerda", "tiempo", "balancear", "vaivén", "gravedad"]],
+    ["marioneta", ["títere", "hilos", "mano", "muñeco", "teatro", "mover", "controlar", "cuerda"]],
+    ["rompecabezas", ["pieza", "armar", "imagen", "encajar", "puzle", "completar", "forma", "borde"]]
   ];
-  function beginTaboo(s) { s.phase = "block"; s.blocked = []; }
+  function beginTaboo(s) { Kit.showDraw(s, "tabues", s.round); s.phase = "block"; s.blocked = []; }
   register(flow({
     id: "tabu-armado", title: "Tabú Armado", category: "Palabras y actuación", glyph: "🚫", min: 4, color: "#f5c1d1",
     summary: "El otro equipo elige las palabras que no podés decir en tu pista.",
-    rules: ["El rival bloquea tres palabras de seis. Tu equipo adivina mientras marcás pistas en voz alta.", "Acierto: 1 punto. Si usás una palabra prohibida, el punto es del rival.", "Pasar no vale puntos. Juegan el mismo número de tarjetas."],
-    start(s) { s.round = 0; s.deck = shuffle(taboo, rng(s)); beginTaboo(s); },
+    rules: ["El rival bloquea la mitad de los términos disponibles. Tu equipo adivina con pistas en voz alta, sin derivados de las palabras prohibidas.", "Acierto: 1 punto. Si usás una palabra prohibida, el punto es del rival.", "Pasar no vale puntos. Juegan el mismo número de tarjetas."],
+    start(s) { s.round = 0; s.deck = Kit.planDraw(s, "tabues", taboo, 4); beginTaboo(s); },
     screen(s) {
       const [word, pool] = s.deck[s.round], team = s.round % 2;
+      const limit = Math.floor(pool.length / 2);
       const members = seats(s).filter(i => i % 2 === team), rivals = seats(s).filter(i => i % 2 !== team);
       const actor = members[Math.floor(s.round / 2) % members.length], guard = rivals[Math.floor(s.round / 2) % rivals.length];
       const clue = callout("Palabra", word) + list(s.blocked.map(i => "Prohibida · " + pool[i]));
       if (s.phase === "block") return {
         private: guard, tag: "Equipo rival · armá el tabú", body: callout("Palabra", word),
-        fields: [0, 1, 2].map(i => pickField("w" + i, "Prohibida " + (i + 1), pool, true)),
+        fields: Array.from({ length: limit }, (_, i) => pickField("w" + i, "Prohibida " + (i + 1), pool, true)),
         accept(values) {
-          if (new Set(Object.values(values)).size !== 3) return "Elegí tres palabras distintas.";
+          if (new Set(Object.values(values)).size !== limit) return "Elegí " + limit + " palabras distintas.";
           s.blocked = Object.values(values); s.phase = "speak";
-        }, bot: () => ["form", { w0: 0, w1: 1, w2: 2 }]
+        }, bot: () => ["form", Object.fromEntries(Array.from({ length: limit }, (_, i) => ["w" + i, i]))]
       };
       if (s.phase === "speak") return {
         private: actor, tag: "Pistas · equipo " + (team + 1), body: clue + helper("Adivinan " + members.filter(i => i !== actor).map(i => s.players[i]).join(", ") + ". Mantené la pantalla fuera de su vista.") + timer(35),
@@ -133,20 +178,30 @@
     ["Meses del año", "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre"],
     ["Signos del zodíaco occidental", "aries tauro geminis cancer leo virgo libra escorpio sagitario capricornio acuario piscis"],
     ["Animales del horóscopo chino", "rata buey tigre conejo dragon serpiente caballo cabra mono gallo perro cerdo"],
-    ["Países de América del Sur", "argentina bolivia brasil chile colombia ecuador guyana paraguay peru surinam uruguay venezuela"]
+    ["Países de América del Sur", "argentina bolivia brasil chile colombia ecuador guyana paraguay peru surinam uruguay venezuela"],
+    ["Palos y figuras de una baraja francesa", "corazones diamantes picas treboles jota reina rey"],
+    ["Provincias argentinas que empiezan con S o T (nombre corto)", "salta sanjuan sanluis santacruz santafe santiagodelestero tierradelfuego tucuman"],
+    ["Elementos químicos con símbolos de una letra", "hidrogeno boro carbono nitrogeno oxigeno fluor fosforo azufre potasio vanadio itrio yodo tungsteno uranio"],
+    ["Países que ganaron el Mundial masculino hasta 2022", "uruguay italia alemania brasil inglaterra argentina francia españa"]
   ];
   function beginPirate(s) {
+    const bank = s.deck[s.round][1].split(" ");
+    const [blocked, alphabetical] = Kit.scenario(s, "reglas-de-apuesta", [[1, 2, 3].filter(count => bank.length - count >= 4), [false, true]]);
+    s.blockedExamples = Kit.sample(bank, blocked, rng(s));
+    s.alphabetical = alphabetical;
     s.phase = "bid"; s.actor = s.round % s.players.length; s.passes = []; s.bid = 0; s.bidder = -1; s.challenger = -1;
   }
   register(flow({
     id: "barco-pirata", title: "Barco Pirata", category: "Ingenio", glyph: "🏴‍☠️", color: "#d8caf3",
     summary: "Subí la cantidad de ejemplos que prometés o desafiá al que se agrandó.",
-    rules: ["Podés subir, plantarte o desafiar la mejor oferta.", "La mejor oferta se prueba con cuatro segundos por ejemplo. Cumplir suma 2. Fallar resta 1.", "Quien desafía suma 2 si hay fallo y pierde 1 si la apuesta se cumple."],
-    start(s) { s.round = 0; s.deck = shuffle(categories, rng(s)); beginPirate(s); },
+    rules: ["Podés subir, plantarte o desafiar la mejor oferta.", "Algunas respuestas quedan fuera. Si se pide orden alfabético, probá la oferta en ese orden. Cumplir suma 2 y fallar resta 1.", "Quien desafía suma 2 si hay fallo y pierde 1 si la apuesta se cumple."],
+    start(s) { s.round = 0; s.deck = Kit.draw(s, "categorias", categories, 3); beginPirate(s); },
     screen(s) {
       const [category, bank] = s.deck[s.round];
-      const approved = bank.split(" ");
-      const subject = callout("Categoría", category);
+      const approved = bank.split(" ").filter(word => !s.blockedExamples?.includes(word));
+      const alphabetical = (a, b) => a.localeCompare(b, "es");
+      const subject = callout("Categoría", category) + (s.blockedExamples ? helper("Fuera de juego · " + s.blockedExamples.join(", ") +
+        (s.alphabetical ? ". Presentá las respuestas en orden alfabético." : ".")) : "");
       const settle = ok => {
         s.scores[s.bidder] += ok ? 2 : -1;
         if (s.challenger >= 0) s.scores[s.challenger] += ok ? -1 : 2;
@@ -171,13 +226,14 @@
       if (s.phase === "prove") return {
         title: "Responde " + s.players[s.bidder], body: subject + helper(s.bid + " ejemplos distintos. Díganlos en voz alta y anótenlos separados por comas.") + timer(s.bid * 4),
         fields: [textField("answers", "Ejemplos separados por comas", 220)], accept({ answers }) {
-          const aliases = { setiembre: "septiembre", escorpion: "escorpio", bufalo: "buey", oveja: "cabra", chancho: "cerdo", suriname: "surinam" };
-          const written = answers.split(",").map(norm).filter(Boolean).map(term => Object.hasOwn(aliases, term) ? aliases[term] : term);
-          s.given = [...new Set(written)].filter(term => approved.includes(term));
-          settle(s.given.length >= s.bid);
+          const aliases = { setiembre: "septiembre", escorpion: "escorpio", bufalo: "buey", oveja: "cabra", chancho: "cerdo", suriname: "surinam", wolframio: "tungsteno", iodo: "yodo" };
+          const written = answers.split(",").map(term => norm(term).replace(/\s+/g, "")).filter(Boolean).map(term => Object.hasOwn(aliases, term) ? aliases[term] : term);
+          s.given = [...new Set(written)].filter(term => approved.map(norm).includes(term));
+          const inOrder = !s.alphabetical || s.given.every((term, i) => i === 0 || alphabetical(s.given[i - 1], term) < 0);
+          settle(s.given.length >= s.bid && inOrder);
         },
         buttons: ["Se acabó el tiempo o pasó"], choose: () => { s.given = []; settle(false); },
-        bot: () => ["form", { answers: approved.slice(0, s.bid).join(", ") }]
+        bot: () => ["form", { answers: (s.alphabetical ? approved.slice().sort(alphabetical) : approved).slice(0, s.bid).join(", ") }]
       };
       return nextButton(s, subject + helper(s.bid ? (s.ok ? "Apuesta cumplida" : "Apuesta fallida") + " · " + s.given.length + " ejemplos válidos." : "Pasó toda la mesa."), () => finishRound(s, s.deck.length, beginPirate));
     }
@@ -192,10 +248,17 @@
     ["queso","que","so"], ["soga","so","ga"], ["sopa","so","pa"], ["gato","ga","to"], ["gacela","ga","la"],
     ["lata","la","ta"], ["laguna","la","na"], ["teatro","te","tro"], ["tesoro","te","ro"], ["trompeta","trom","ta"],
     ["trofeo","tro","o"], ["oso","o","so"], ["oveja","o","ja"], ["vaca","va","ca"], ["vaso","va","so"],
-    ["tabaco","ta","co"], ["cometa","co","ta"], ["cocina","co","na"]
+    ["tabaco","ta","co"], ["cometa","co","ta"], ["cocina","co","na"],
+    ["papaya","pa","ya"], ["yacaré","ya","re"], ["reloj","re","loj"], ["remera","re","ra"],
+    ["rata","ra","ta"], ["pala","pa","la"], ["lago","la","go"], ["gorila","go","la"],
+    ["libro","li","bro"], ["bronce","bron","ce"], ["cepillo","ce","llo"], ["cereal","ce","al"],
+    ["colina","co","na"], ["nave","na","ve"], ["vereda","ve","da"], ["regalo","re","lo"], ["lona","lo","na"]
   ];
   function beginSyllable(s) {
-    s.current = [0, 36, 25, 39][s.round]; s.used = [s.current]; s.owner = (s.round + s.players.length - 1) % s.players.length;
+    const available = syllables.flatMap(([, , end], i) => syllables.some(([, first, tail], j) =>
+      j !== i && first === end && syllables.some(([, next], k) => k !== i && k !== j && next === tail)) ? [i] : []);
+    s.current = Kit.take(s, "inicios-silaba", available, i => syllables[i][0]); s.used = [s.current]; s.owner = (s.round + s.players.length - 1) % s.players.length;
+    s.chainLength = Kit.take(s, "ondas-de-la-trampa", [1, 2, 3]);
     s.actor = s.round % s.players.length; s.played = 0; s.phase = "play"; s.syllableNote = "";
   }
   register(flow({
@@ -207,7 +270,8 @@
       const [last, , end] = syllables[s.current];
       const matching = key => syllables.flatMap(([, first], i) => first === key && !s.used.includes(i) ? [i] : []);
       const choices = matching(end).filter(i => matching(syllables[i][2]).some(j => i !== j));
-      const value = count => count > 3 ? 0 : count > 0 ? 4 - count : 0;
+      const cap = (s.chainLength ?? 2) + 2;
+      const value = count => count >= cap ? 0 : count > 0 ? cap - count : 0;
       const worth = value(matching(end).length);
       const advance = () => { if (++s.played === s.players.length * 2) s.phase = "result"; s.owner = s.actor; s.actor = (s.actor + 1) % s.players.length; };
       const pass = () => { s.scores[s.owner] += worth; s.syllableNote = s.players[s.owner] + " cobra " + worth + "."; s.phase = "result"; };
@@ -232,18 +296,26 @@
     ["M", [["Frutas", "manzana mango mandarina melon mora membrillo"], ["Animales", "mono morsa murcielago mariposa mapache mofeta"]]],
     ["P", [["Animales", "perro pato pingüino puma pantera pulpo paloma pavo"], ["Comidas", "pizza pan pastas pasta papas pastel panqueque pochoclo polenta"]]],
     ["C", [["Frutas", "cereza ciruela coco caqui chirimoya"], ["Animales", "caballo conejo canario cebra carpincho canguro cocodrilo"]]],
-    ["T", [["Animales", "tigre tortuga tiburon tero tucan topo tapir"], ["Comidas", "tarta tortilla tostada tallarines tamal taco tiramisu"]]]
+    ["T", [["Animales", "tigre tortuga tiburon tero tucan topo tapir"], ["Comidas", "tarta tortilla tostada tallarines tamal taco tiramisu"]]],
+    ["A", [["Animales", "abeja aguila alce ardilla araña avestruz antílope"], ["Frutas y frutos comestibles", "anana arandano almendra albaricoque aguacate acerola"]]],
+    ["L", [["Animales", "leon leopardo lince loro lagarto liebre lobo langosta"], ["Comidas", "lasaña lentejas locro lomo lenguado lechon lechuga"]]],
+    ["S", [["Animales", "serpiente sapo suricata salamandra sardina somormujo salmon"], ["Comidas", "sopa sandwich salame sushi salsa sobrasada sorrentinos"]]],
+    ["R", [["Animales", "raton rata rana rinoceronte reno raya raposa"], ["Objetos", "regla reloj radio recipiente rodillo rallador rastrillo"]]],
+    ["B", [["Animales", "burro ballena buho bisonte babuino bacalao buey"], ["Objetos", "botella boton bicicleta baston balde banco bolsa"]]]
   ];
-  function beginStop(s) { s.cursor = 0; s.replies = []; s.phase = "answer"; }
+  function beginStop(s) {
+    s.cursor = 0; s.replies = []; s.phase = "answer";
+    s.targetCount = Kit.take(s, "coincidencia-ideal-" + s.players.length, [2, 3, 4].filter(count => count < s.players.length));
+  }
   register(flow({
     id: "ni-tan-raro", title: "Ni Tan Raro", category: "Palabras y actuación", glyph: "🧩", color: "#bfdaca",
     summary: "Pensá palabras que se le ocurran a un par de amigos. Si las pone toda la mesa, no valen.",
-    rules: ["Completá categorías con la letra de la ronda. Se corrige con un banco cerrado.", "Coincidir con una o dos personas más vale 3. Una respuesta única u otra coincidencia no unánime vale 1.", "Si toda la mesa escribe lo mismo o la respuesta no está en el mazo, vale 0."],
-    start(s) { s.round = 0; s.deck = shuffle(stopCards, rng(s)); beginStop(s); },
+    rules: ["Completá categorías con la letra de la ronda. Se corrige con un banco cerrado.", "Si el total de personas que eligieron tu palabra coincide con el número de la ronda, ganás 3. Otras coincidencias parciales valen 1.", "Si toda la mesa escribe lo mismo o la respuesta no está en el mazo, vale 0."],
+    start(s) { s.round = 0; s.deck = Kit.draw(s, "letras", stopCards, 3); beginStop(s); },
     screen(s) {
       const [letter, rows] = s.deck[s.round], prompt = callout("Letra", letter);
       if (s.phase === "answer") return {
-        private: s.cursor, body: prompt + helper("Poné un guion si querés dejar un casillero vacío."),
+        private: s.cursor, body: prompt + helper((s.targetCount ? "Premio de 3 si usan tu palabra " + s.targetCount + " personas incluyéndote. " : "") + "Podés usar un guion para dejar algo vacío."),
         fields: rows.map(([title], i) => textField("word" + i, title, 40)),
         accept(values) {
           s.replies.push(rows.map((_, i) => norm(values["word" + i])));
@@ -251,7 +323,7 @@
           s.delta = s.replies.map(reply => reply.map((word, i) => {
             if (!rows[i][1].split(" ").map(norm).includes(word)) return 0;
             const amount = s.replies.filter(other => other[i] === word).length;
-            return amount === s.players.length ? 0 : amount === 2 || amount === 3 ? 3 : 1;
+            return amount === s.players.length ? 0 : (s.targetCount ? amount === s.targetCount : amount === 2 || amount === 3) ? 3 : 1;
           }));
           s.delta.forEach((row, i) => { s.scores[i] += row.reduce((sum, value) => sum + value, 0); });
           s.phase = "result";
@@ -266,7 +338,26 @@
     ["El vecino reservó la terraza para ver la lluvia", "guitarra"], ["Un loro se aprendió el timbre del colegio", "paraguas"],
     ["El panadero encontró un mapa doblado en una maceta", "tortuga"]
   ];
+  const chainPlaces = [
+    ["En el taller de bicis", "el mecánico", "cámara"], ["En la panadería", "la encargada", "levadura"],
+    ["En el vestuario", "el utilero", "silbato"], ["En la biblioteca", "la bibliotecaria", "diccionario"],
+    ["En el teatro", "la acomodadora", "linterna"], ["En el cine", "el proyectorista", "subtítulo"],
+    ["En el campamento", "la instructora", "cantimplora"], ["En el andén", "el guardia", "boleto"]
+  ];
+  const chainIncidents = [
+    "encontró dos bolsas idénticas y dejó una bajo la mesa",
+    "numeró siete cajas, pero puso el mismo número en las dos últimas",
+    "guardó tres llaves distintas dentro de un vaso que parecía vacío",
+    "llevó el reloj de la entrada cinco minutos atrás antes de abrir",
+    "leyó a destiempo una nota doblada que estaba pegada en la ventana",
+    "pidió que apagaran la luz del pasillo mientras revisaba una puerta",
+    "guardó un paquete chico adentro de uno grande y cambió las etiquetas",
+    "anotó primero tres nombres y después tachó solo el que estaba repetido"
+  ];
+  chainCards.push(...chainPlaces.flatMap(([place, role, target]) => chainIncidents.map(incident => [place + ", " + role + " " + incident + ".", target])));
   function beginChain(s) {
+    Kit.showDraw(s, "frases", s.round);
+    s.exactTarget = Kit.take(s, "tamanos-de-la-cadena", [7, 8, 9, 10]);
     s.order = seats(s).map(i => (i + s.round) % s.players.length); s.spy = Kit.pick(s.order.slice(1, -1), rng(s));
     s.cursor = 0; s.logs = []; s.votes = []; s.phase = "relay";
   }
@@ -274,8 +365,8 @@
     id: "cadena-pinchada", title: "Cadena Pinchada", category: "Engaño", glyph: "⛓️", color: "#f2cee0",
     options: mode("Canal", "Texto de memoria", "Susurro", "Mímica", "Sin saboteador"),
     summary: "Pasá una frase de memoria. Alguien quiere que al último le llegue una palabra de más.",
-    rules: ["Cada eslabón reconstruye lo que recibió, de memoria, por susurro o mediante mímica.", "Un saboteador intenta colar una palabra hasta el final. Después se vota dónde entró el cambio.", "Hay un modo cooperativo sin saboteador."],
-    start(s) { s.round = 0; s.deck = shuffle(chainCards, rng(s)).slice(0, 3); beginChain(s); },
+    rules: ["Cada eslabón reconstruye lo que recibió, de memoria, por susurro o mediante mímica.", "Un saboteador intenta colar una palabra hasta el final. Voten viendo lo que dijo cada persona. Al final se revela lo que recibió cada una.", "Hay un modo cooperativo sin saboteador."],
+    start(s) { s.round = 0; s.deck = Kit.planDraw(s, "frases", chainCards, 3); beginChain(s); },
     screen(s) {
       const [original, target] = s.deck[s.round], who = s.order[s.cursor], format = s.opts.mode || 0, coop = format === 3;
       const incoming = s.cursor ? s.logs[s.cursor - 1] : original;
@@ -290,7 +381,8 @@
         buttons: ["Ya se lo pasé"], choose: () => { s.phase = "record"; }
       };
       if (s.phase === "relay" || s.phase === "record") {
-        const mission = !coop && who === s.spy ? callout("Tu misión secreta", "Hacé llegar «" + target + "» hasta el final.") : "";
+        const mission = !coop && who === s.spy ? callout("Tu misión secreta", "Hacé llegar «" + target + "» hasta el final." +
+          (s.exactTarget ? " Si la frase final tiene " + s.exactTarget + " palabras o menos, sumás un punto extra." : "")) : "";
         if (s.phase === "relay" && s.cursor > 0) return {
           private: who, body: callout("Memorizá", incoming) + mission,
           buttons: ["Ocultar y escribir"], choose: () => { s.phase = "record"; s.stay = true; }
@@ -305,14 +397,14 @@
       }
       const trace = callout("Frase inicial", original) + list(s.logs.map((text, i) => s.players[s.order[i]] + " · " + (s.heard[i] === text ? text : "recibió «" + s.heard[i] + "» y pasó «" + text + "»")));
       if (s.phase === "vote") return {
-        private: s.cursor, body: trace,
+        private: s.cursor, body: callout("Frase inicial", original) + list(s.logs.map((line, i) => s.players[s.order[i]] + " · " + line)),
         fields: [pickField("who", "¿Quién metió el cambio a propósito?", labels(s.players, s.order.slice(1, -1)))],
         accept(values) {
           s.votes.push(values.who);
           if (++s.cursor < s.players.length) return;
           const votes = top(counts(s.votes, s.players.length));
           const arrived = norm(s.logs.at(-1)).split(/[^\p{L}]+/u).includes(norm(target));
-          if (arrived) s.scores[s.spy] += 2 + Number(votes.length !== 1 || votes[0] !== s.spy);
+          if (arrived) s.scores[s.spy] += 2 + Number(votes.length !== 1 || votes[0] !== s.spy) + Number(s.exactTarget && s.logs.at(-1).trim().split(/\s+/).length <= s.exactTarget || false);
           s.votes.forEach((vote, i) => { if (i !== s.spy && vote === s.spy) s.scores[i]++; });
           s.phase = "result";
         }

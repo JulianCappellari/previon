@@ -25,7 +25,7 @@
 
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
-      s.order = Kit.shuffle([...Array(MICRO.length).keys()], Kit.rng(s));
+      s.order = Kit.drawIndexes(s, "microjuegos", MICRO, ROUNDS);
       s.round = 0; s.laws = []; s.phase = "play";
       return s;
     },

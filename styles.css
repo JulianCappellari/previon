@@ -332,6 +332,17 @@ body:has(dialog[open]) { overflow: hidden; }
 .rules-list li + li { margin-top: 6px; }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 15px; }
 .dialog-actions .button { flex: 1 1 auto; }
+.suggested-game {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--ink);
+  background: color-mix(in srgb, var(--white) 90%, var(--accent));
+  border-radius: 10px;
+}
+.suggestion-rules summary { min-height: 44px; padding-block: 10px; font-weight: 780; cursor: pointer; }
+.game-rating .button[aria-pressed="true"] { background: var(--lemon); }
+.game-rating .helper { margin-top: 8px; }
 .setup-form { display: grid; gap: 13px; }
 .setup-note { color: var(--muted); font-size: .94rem; }
 .setup-note.alert { color: var(--ink); border: 1px solid #c7ab76; background: #fff1cb; padding: 8px 10px; border-radius: 8px; }

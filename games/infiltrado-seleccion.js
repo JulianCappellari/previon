@@ -10,13 +10,20 @@
     [["Gianluigi Buffon", "Italia, arquero"], ["Iker Casillas", "España, arquero"]], [["Javier Zanetti", "Argentina, lateral y mediocampista"], ["Esteban Cambiasso", "Argentina, mediocampista"]],
     [["Romário", "Brasil, delantero"], ["Bebeto", "Brasil, delantero"]], [["Mario Kempes", "Argentina, delantero"], ["Daniel Passarella", "Argentina, defensor"]],
     [["Zinedine Zidane", "Francia, mediocampista"], ["Michel Platini", "Francia, mediocampista"]], [["Paolo Maldini", "Italia, defensor"], ["Franco Baresi", "Italia, defensor"]],
-    [["Juan Román Riquelme", "Argentina, enganche"], ["Pablo Aimar", "Argentina, mediocampista"]], [["Thierry Henry", "Francia, delantero"], ["David Trezeguet", "Francia, delantero"]]
+    [["Juan Román Riquelme", "Argentina, enganche"], ["Pablo Aimar", "Argentina, mediocampista"]], [["Thierry Henry", "Francia, delantero"], ["David Trezeguet", "Francia, delantero"]],
+    [["Zinedine Zidane", "Francia, mediocampista"], ["Michel Platini", "Francia, mediocampista"]], [["Thierry Henry", "Francia, delantero"], ["David Trezeguet", "Francia, delantero"]], [["Paolo Maldini", "Italia, defensor"], ["Franco Baresi", "Italia, defensor"]], [["Andrea Pirlo", "Italia, mediocampista"], ["Francesco Totti", "Italia, mediapunta"]], [["Johan Cruyff", "Países Bajos, delantero"], ["Marco van Basten", "Países Bajos, delantero"]], [["Franz Beckenbauer", "Alemania, defensor"], ["Lothar Matthäus", "Alemania, mediocampista"]], [["Iker Casillas", "España, arquero"], ["Gianluigi Buffon", "Italia, arquero"]], [["Sergio Ramos", "España, defensor"], ["Carles Puyol", "España, defensor"]], [["Luis Suárez", "Uruguay, delantero"], ["Edinson Cavani", "Uruguay, delantero"]], [["Neymar", "Brasil, delantero"], ["Kaká", "Brasil, mediapunta"]], [["Ángel Di María", "Argentina, extremo"], ["Sergio Agüero", "Argentina, delantero"]], [["Javier Zanetti", "Argentina, lateral"], ["Javier Mascherano", "Argentina, mediocampista"]], [["Carlos Tevez", "Argentina, delantero"], ["Diego Milito", "Argentina, delantero"]], [["Juan Román Riquelme", "Argentina, enganche"], ["Pablo Aimar", "Argentina, enganche"]]
   ];
   const PROMPTS = ["Ronda 1: hablá del estilo de juego o el físico (sin decir el nombre).", "Ronda 2: hablá de su trayectoria o los países donde jugó.", "Ronda 3: hablá de un momento o un título que lo marcó."];
+  const cluePools = [
+    ["Describí qué hacía cuando recibía la pelota, sin decir posición ni país.", "Explicá cómo reaccionaba bajo presión.", "Describí un movimiento que lo caracterizaba, sin imitarlo."],
+    ["Contá en qué etapa de su carrera cambió su protagonismo, sin nombrar el club.", "Mencioná un tipo de torneo importante en su carrera sin decir en qué año.", "Compará cómo se lo recuerda en dos etapas, sin nombrar camisetas."],
+    ["Contá cómo influía en el equipo cuando no era la figura del partido.", "Mencioná una situación en la que lo querrías de compañero.", "Describí cómo se vería un video de tres segundos que lo represente, sin decir rivales."]
+  ];
 
   function startGame(s) {
     const r = Kit.rng(s);
-    const pair = Kit.pick(PAIRS, r);
+    const pair = Kit.take(s, "pares", PAIRS);
+    s.clues = Kit.scenario(s, "estilos-de-pista", cluePools);
     const flip = r() < 0.5 ? 1 : 0;
     s.real = pair[flip];
     s.fake = pair[1 - flip];
@@ -78,7 +85,7 @@
       if (s.phase === "clues") {
         return {
           title: "Pistas", tag: "Ronda " + (s.round + 1), progress,
-          body: `${Kit.callout("Consigna", PROMPTS[s.round])}${Kit.helper("Cada persona da una pista, empezando por " + s.players[(s.round) % n] + " y siguiendo en orden. Después se vota.")}${Kit.timer(60, "Pistas")}<div>${Kit.btn("A votar", "vote")}</div>`
+          body: `${Kit.callout("Consigna", s.clues?.[s.round] || PROMPTS[s.round])}${Kit.helper("Cada persona da una pista, empezando por " + s.players[(s.round) % n] + " y siguiendo en orden. Después se vota.")}${Kit.timer(60, "Pistas")}<div>${Kit.btn("A votar", "vote")}</div>`
         };
       }
       if (s.phase === "vote") {

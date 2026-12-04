@@ -28,8 +28,8 @@
   function startPitch(s) {
     const r = Kit.rng(s);
     s.phase = "prep";
-    s.product = Kit.pick(THINGS, r) + " " + Kit.pick(TWISTS, r);
-    s.banned = Kit.sample(BANNED, 2, r);
+    s.product = Kit.scenario(s, "productos", [THINGS, TWISTS]).join(" ");
+    s.banned = Kit.draw(s, "prohibidas", BANNED, 3);
     s.words = [];
     s.strikes = 0;
     s.until = 0;
@@ -121,7 +121,7 @@
         s.tokens[i]--;
         const r = Kit.rng(s);
         const used = s.words.map(w => w.word);
-        const word = Kit.pick(MUST.filter(w => !used.includes(w)), r);
+        const word = Kit.take(s, "inyecciones", MUST.filter(w => !used.includes(w)));
         s.words.push({ word, by: i });
         s.stay = true;
       } else if (name === "strike" && s.phase === "pitch") {

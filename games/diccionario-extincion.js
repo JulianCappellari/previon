@@ -3,7 +3,7 @@
 /* Diccionario en Extinción: Tabú donde cada palabra que dice el explicador queda enterrada para el resto de la partida. */
 (() => {
   const WORDS = ["Heladera", "Colectivo", "Mate", "Pelota", "Guitarra", "Paraguas", "Ascensor", "Bufanda", "Cumpleaños", "Bicicleta", "Teléfono", "Almohada", "Espejo", "Semáforo", "Dentista",
-    "Panadería", "Microondas", "Zapatillas", "Vacaciones", "Escalera", "Reloj", "Billetera", "Linterna", "Cafetera", "Terraza", "Mochila", "Peluquero", "Fogón", "Pasaporte", "Despertador"];
+    "Panadería", "Microondas", "Zapatillas", "Vacaciones", "Escalera", "Reloj", "Billetera", "Linterna", "Cafetera", "Terraza", "Mochila", "Peluquero", "Fogón", "Pasaporte", "Despertador", "Cuaderno", "Taxi", "Champú", "Cuchara", "Heladería", "Estufa", "Rompecabezas", "Sombrero", "Alfombra", "Termo", "Colchón", "Maceta", "Tijera", "Lapicera", "Escritorio", "Abanico", "Ventana", "Cartero", "Panchería", "Candado", "Brújula", "Mapa", "Auriculares", "Cargador", "Calesita", "Piscina", "Garrafa", "Farmacia", "Cortina", "Tostadora"];
   const TURNS_EACH = 2;
   const FREE = new Set(["el", "la", "los", "las", "un", "una", "de", "del", "al", "a", "en", "y", "o", "que", "es", "se", "lo", "con", "por", "para", "no", "si", "su", "mi", "tu", "como", "pero", "te", "me"]);
   const stem = w => { const x = Kit.norm(w).replace(/[^a-z0-9ñ]/g, ""); return x.length > 4 ? x.replace(/(ando|iendo|ados|adas|ado|ada|os|as|es|ar|er|ir|an|en|s)$/, "") : x; };
@@ -11,7 +11,7 @@
   function nextWord(s) {
     const r = Kit.rng(s);
     const alive = s.words.filter(w => !s.grave.includes(stem(w)));
-    s.cur = alive.length ? Kit.pick(alive, r) : Kit.pick(s.words, r);
+    s.cur = Kit.take(s, "palabras", alive.length ? alive : s.words);
     s.words = s.words.filter(w => w !== s.cur);
     if (!s.words.length) s.words = WORDS.slice();
   }

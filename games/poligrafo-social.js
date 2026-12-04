@@ -20,8 +20,8 @@
 
   function startTurn(s) {
     const r = Kit.rng(s);
-    s.trigger = Kit.pick(TRIGGERS, r);
-    s.backup = Kit.pick(BACKUP, r);
+    s.trigger = Kit.take(s, "detonantes", TRIGGERS);
+    s.backup = Kit.take(s, "alternativas", BACKUP);
     s.phase = "pick";
     s.mode = null;
     s.votes = [];

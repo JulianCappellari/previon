@@ -12,14 +12,18 @@
   ];
   const GOAL = 5, MAX_TURNS = 80;
   const key = c => c.y * 12 + c.m;
+  const anchors = [1914, 1945, 1969, 1978, 1989, 1998, 2007, 2020];
+  const goal = s => s.goal ?? GOAL;
 
   function drawCard(s, seat) {
     const r = Kit.rng(s);
     const mem = s.memories.filter(m => m.by !== seat && !s.used.includes(m.id));
     const memTurn = mem.length && r() < 0.4;
     if (memTurn) { const m = Kit.pick(mem, r); s.used.push(m.id); return { t: m.t, y: m.y, m: m.m, by: m.by, mem: true }; }
-    if (!s.hdeck.length) s.hdeck = Kit.shuffle([...Array(HIST.length).keys()], r);
-    const h = HIST[s.hdeck.shift()];
+    const available = HIST.filter(([title]) => !s.lines[seat].some(card => card.t === title));
+    const oldEvents = s.anchor ? available.filter(([, year]) => Math.abs(year - s.anchor) <= 30) : [];
+    // Cambia la cercanía de fechas, con acceso al banco completo cuando el tema no alcanza.
+    const h = Kit.take(s, "historia", oldEvents.length >= 4 && s.turn % 3 !== 2 ? oldEvents : available);
     return { t: h[0], y: h[1], m: h[2], by: -1, mem: false };
   }
 
@@ -27,6 +31,7 @@
     s.active = s.turn % s.players.length;
     s.card = drawCard(s, s.active);
     s.phase = "place"; s.doubt = null;
+    s.wager = Kit.take(s, "tipos-de-desafio", ["intervalo", "mismo-año", "misma-decada"]);
   }
 
   const pos = (line, card) => { // índice válido más pequeño donde cabe la carta (permite empates)
@@ -42,15 +47,17 @@
     min: 3, max: 8, time: "20 min", device: "1 celu que se pasa",
     summary: "Línea de tiempo con historia mundial y los recuerdos de tu grupo: ¿lo de Nico fue antes o después de la pandemia?",
     rules: [
-      "Primero cada persona carga dos recuerdos del grupo con fecha aproximada (mes y año). Cada una arranca con una carta histórica en su línea de tiempo.",
-      "En tu turno sale una carta (40 % recuerdo del grupo, 60 % hecho histórico) y la ubicás en tu línea sin ver su fecha. Antes de revelar, otra persona puede gritar «¡Dudo!» y decir dónde va según ella; la autora de un recuerdo no puede dudar sobre su carta.",
+      "Primero cada persona carga dos recuerdos del grupo con fecha aproximada (mes y año). La partida elige un período y varias de las primeras cartas históricas salen de fechas más cercanas entre sí.",
+      "Ubicá una carta sin ver su fecha. Antes de revelar, otra persona puede disputar el intervalo. En algunas rondas se puede pronosticar el año o la década para desempatar.",
       "Si acertás, la carta queda en tu línea. Si fallás y quien dudó acertó, se la lleva; si no, se descarta. Gana la primera persona que junta 6 cartas (o quien tenga más tras 80 turnos). Si dos cartas caen en el mismo mes, cualquier orden vale."
     ],
-    fmt: v => v + " cartas",
+    fmt: v => Math.floor(v) + " cartas" + (v % 1 ? " · " + Math.round((v % 1) * 100) + " aciertos de fecha" : ""),
 
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
-      s.memories = []; s.used = []; s.hdeck = Kit.shuffle([...Array(HIST.length).keys()], Kit.rng(s));
+      s.memories = []; s.used = [];
+      s.anchor = Kit.take(s, "periodo", anchors);
+      s.goal = 6;
       s.lines = players.map(() => []);
       s.turn = 0; s.cursor = 0; s.phase = "mem";
       return s;
@@ -62,12 +69,14 @@
         return { title: s.players[s.cursor], tag: "Tus recuerdos del grupo", body: Kit.form("mem", Kit.helper("Cargá dos recuerdos compartidos y la fecha aproximada. Livianos y que no incomoden a nadie.") + [0, 1].map(i => Kit.field("t" + i, "Recuerdo " + (i + 1)) + Kit.field("y" + i, "Año", `type="number" min="1950" max="2100" inputmode="numeric" required`) + Kit.field("m" + i, "Mes (1 a 12)", `type="number" min="1" max="12" inputmode="numeric" required`)).join(""), "Guardar") };
       }
       const progress = { cur: Math.min(s.turn + 1, MAX_TURNS), total: MAX_TURNS, label: "Turno" };
-      const counts = Kit.helper("Cartas: " + s.players.map((p, i) => p + " " + s.lines[i].length).join(" · ") + " (se gana con " + GOAL + ")");
+      const counts = Kit.helper("Cartas: " + s.players.map((p, i) => p + " " + s.lines[i].length).join(" · ") + " (se gana con " + goal(s) + ")");
       const a = s.active, line = s.lines[a];
+      const forecast = s.wager === "mismo-año" ? "Pronóstico extra · año exacto" : "Pronóstico extra · año inicial de la década";
+      const forecastField = s.wager && s.wager !== "intervalo" ? Kit.field("date", forecast, 'type="number" min="1" max="2100" placeholder="Opcional"') : "";
       const posOpts = Array.from({ length: line.length + 1 }, (_, i) => [i, i === 0 ? "Antes de todas" : i === line.length ? "Después de todas" : "Entre «" + line[i - 1].t + "» y «" + line[i].t + "»"]);
       const selHtml = (name, label) => `<label class="field">${Kit.esc(label)}<select name="${name}">${posOpts.map(([v, t]) => `<option value="${v}">${Kit.esc(t)}</option>`).join("")}</select></label>`;
       if (s.phase === "place") {
-        return { title: s.players[a], tag: "Ubicá la carta", progress, body: `${counts}${Kit.callout("Carta", s.card.t + (s.card.mem ? " (recuerdo del grupo)" : ""))}<h2>Tu línea</h2>${lineHtml(line)}${Kit.form("place", selHtml("p", "¿Dónde va?"), "Ubicar")}` };
+        return { title: s.players[a], tag: "Ubicá la carta", progress, body: `${counts}${Kit.callout("Carta", s.card.t + (s.card.mem ? " (recuerdo del grupo)" : ""))}<h2>Tu línea</h2>${lineHtml(line)}${Kit.form("place", selHtml("p", "¿Dónde va?") + forecastField, "Ubicar")}` };
       }
       if (s.phase === "doubt") {
         return { title: "¿Alguien duda?", tag: "Carta: " + s.card.t, progress, body: `${counts}<h2>Línea de ${Kit.esc(s.players[a])}</h2>${lineHtml(line)}${Kit.helper(s.players[a] + " la puso " + posOpts[s.placed][1].toLowerCase() + ".")}${Kit.form("doubt", `<label class="field">Quién duda<select name="who"><option value="-1">Nadie</option>${s.players.map((p, i) => i !== a && i !== s.card.by ? `<option value="${i}">${Kit.esc(p)}</option>` : "").join("")}</select></label>` + selHtml("p", "Según quien duda, va…"), "Revelar")}` };
@@ -79,11 +88,12 @@
       const n = s.players.length;
       if (s.phase === "mem" && name === "mem") {
         const items = [0, 1].map(i => ({ t: (v["t" + i] || "").trim(), y: Number(v["y" + i]), m: Number(v["m" + i]) }));
-        if (items.some(x => !x.t || !Number.isInteger(x.y) || x.y < 1900 || x.y > 2100 || !Number.isInteger(x.m) || x.m < 1 || x.m > 12)) return "Completá recuerdo, año y mes (1 a 12) en los dos.";
+        if (items.some(x => !x.t || !Number.isInteger(x.y) || x.y < 1950 || x.y > 2100 || !Number.isInteger(x.m) || x.m < 1 || x.m > 12)) return "Completá recuerdo, año y mes (1 a 12) en los dos.";
         items.forEach((x, k) => s.memories.push({ id: s.cursor * 2 + k, by: s.cursor, ...x }));
         s.cursor++;
         if (s.cursor >= n) {
-          s.lines = s.players.map(() => { const h = HIST[s.hdeck.shift()]; return [{ t: h[0], y: h[1], m: h[2] }]; });
+          const near = s.anchor ? HIST.slice().sort((a, b) => Math.abs(a[1] - s.anchor) - Math.abs(b[1] - s.anchor)).slice(0, n + 2) : HIST;
+          s.lines = Kit.draw(s, "historia", near, n).map(([t, y, m]) => [{ t, y, m }]);
           s.players.forEach((_, i) => { s.scores[i] = 1; });
           startTurn(s);
         }
@@ -91,7 +101,10 @@
       }
       if (s.phase === "place" && name === "place") {
         const p = Number(v.p);
-        if (!(p >= 0 && p <= s.lines[s.active].length)) return "Elegí una posición.";
+        if (!Number.isInteger(p) || !(p >= 0 && p <= s.lines[s.active].length)) return "Elegí una posición.";
+        const guess = v.date === "" || v.date == null || !s.wager || s.wager === "intervalo" ? null : Number(v.date);
+        if (guess !== null && (!Number.isInteger(guess) || guess < 1 || guess > 2100 || (s.wager === "misma-decada" && guess % 10))) return "Ingresá un " + (s.wager === "misma-decada" ? "año de inicio de década o dejalo vacío." : "año válido o dejalo vacío.");
+        s.dateGuess = guess;
         s.placed = p; s.phase = "doubt";
         return "";
       }
@@ -101,20 +114,28 @@
         let msg;
         if (who >= 0 && (who === a || who >= n || who === s.card.by)) return "Esa persona no puede dudar.";
         const dp = Number(v.p);
-        if (mine) { line.splice(s.placed, 0, { t: s.card.t, y: s.card.y, m: s.card.m }); msg = "¡Bien ubicada! La carta queda en la línea de " + s.players[a] + "."; }
+        if (mine) {
+          line.splice(s.placed, 0, { t: s.card.t, y: s.card.y, m: s.card.m });
+          msg = "¡Bien ubicada! La carta queda en la línea de " + s.players[a] + ".";
+          const expected = s.wager === "misma-decada" ? Math.floor(s.card.y / 10) * 10 : s.card.y;
+          if (s.dateGuess === expected) {
+            (s.precise ||= s.players.map(() => 0))[a]++;
+            msg += " Pronóstico de fecha acertado.";
+          }
+        }
         else if (who >= 0 && ok.includes(dp)) {
           const l2 = s.lines[who], p2 = pos(l2, s.card)[0];
           l2.splice(p2, 0, { t: s.card.t, y: s.card.y, m: s.card.m });
           msg = who >= 0 ? s.players[who] + " dudó bien y se queda con la carta (en la posición correcta de su línea)." : "";
         } else msg = "Mal ubicada: la carta se descarta.";
-        s.players.forEach((_, i) => { s.scores[i] = s.lines[i].length; });
+        s.players.forEach((_, i) => { s.scores[i] = s.lines[i].length + (s.precise?.[i] ?? 0) * 0.01; });
         s.msg = msg; s.phase = "result";
         return "";
       }
       if (s.phase === "result" && name === "next") {
         const best = Math.max(...s.lines.map(l => l.length));
         s.turn++;
-        if (best >= GOAL || s.turn >= MAX_TURNS) { s.done = true; return ""; }
+        if (best >= goal(s) || s.turn >= MAX_TURNS) { s.done = true; return ""; }
         startTurn(s);
         return "";
       }

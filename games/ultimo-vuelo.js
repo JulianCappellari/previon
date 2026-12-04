@@ -18,7 +18,15 @@
     { t: "Un pasajero enfermo necesita ayuda.", a: { label: "Ayudarlo (cada uno −1, fondo +3)", all: -1, fund: 3 }, b: { label: "Ignorarlo (la meta sube +2)", target: 2 } },
     { t: "Ofrecen un descuento del chárter si se paga ya.", a: { label: "Pagar ya (cada uno −2, fondo +4)", all: -2, fund: 4 }, b: { label: "Esperar", fund: 0 } },
     { t: "Llegan más pasajeros y los precios suben.", a: { label: "Hacer un fondo de emergencia (cada uno −1)", all: -1, fund: 2 }, b: { label: "Resignarse (la meta sube +3)", target: 3 } },
-    { t: "Un pasajero perdió su equipaje y pide ayuda.", a: { label: "Colaborar (cada uno −1)", all: -1 }, b: { label: "Cada uno a lo suyo (fondo −1)", fund: -1 } }
+    { t: "Un pasajero perdió su equipaje y pide ayuda.", a: { label: "Colaborar (cada uno −1)", all: -1 }, b: { label: "Cada uno a lo suyo (fondo −1)", fund: -1 } },
+    { t: "Se cancela un vuelo y hay que decidir cómo reorganizarse.", a: { label: "Compartir un hotel (cada uno −2, fondo +3)", all: -2, fund: 3 }, b: { label: "Dormir en la terminal (fondo −2)", fund: -2 } },
+    { t: "Aparece un revendedor con pasajes a mitad de precio.", a: { label: "Comprar ya (cada uno −2, fondo +5)", all: -2, fund: 5 }, b: { label: "Desconfiar (la meta sube +2)", target: 2 } },
+    { t: "Un grupo ofrece compartir el taxi al aeropuerto.", a: { label: "Sumarse (cada uno −1, fondo +2)", all: -1, fund: 2 }, b: { label: "Ir por separado (fondo −1)", fund: -1 } },
+    { t: "Cambian la puerta de embarque a último momento.", a: { label: "Correr juntos (cada uno −1)", all: -1 }, b: { label: "Esperar un aviso (la meta sube +2)", target: 2 } },
+    { t: "Alguien olvidó los documentos de todo el grupo.", a: { label: "Pagar un trámite exprés (cada uno −2, fondo +3)", all: -2, fund: 3 }, b: { label: "Volver a buscarlos (fondo −3)", fund: -3 } },
+    { t: "Una tormenta retrasa todos los vuelos.", a: { label: "Alquilar una sala común (cada uno −1, fondo +2)", all: -1, fund: 2 }, b: { label: "Esperar sentados (la meta sube +3)", target: 3 } },
+    { t: "Una familia pide que alguien le preste dinero.", a: { label: "Ayudarla (cada uno −1)", all: -1 }, b: { label: "No prestar (fondo −1)", fund: -1 } },
+    { t: "Se ofrece un seguro de viaje a precio especial.", a: { label: "Contratarlo (cada uno −2, fondo +4)", all: -2, fund: 4 }, b: { label: "Arriesgarse sin seguro (la meta sube +2)", target: 2 } }
   ];
   const clampNum = v => Math.max(0, v);
 
@@ -35,7 +43,7 @@
     let boarded = s.players.map(() => charter);
     if (!charter) {
       const r = Kit.rng(s);
-      const ranked = s.players.map((_, i) => ({ i, bid: s.bidTotal[i], t: r() })).filter(x => x.bid > 0).sort((a, b) => b.bid - a.bid || a.t - b.t).slice(0, 3);
+      const ranked = s.players.map((_, i) => ({ i, bid: s.bidTotal[i], t: r() })).filter(x => x.bid > 0).sort((a, b) => b.bid - a.bid || a.t - b.t).slice(0, s.seatsAvailable ?? 3);
       boarded = s.players.map((_, i) => ranked.some(x => x.i === i));
     }
     s.boarded = boarded;
@@ -64,7 +72,7 @@
     summary: "Varados por una tormenta con 3 asientos disponibles: ¿juntan un chárter para todos o se pelean cada lugar?",
     rules: [
       "Cada pasajero tiene un valor inicial (efectivo, influencia y dos objetos) y un motivo urgente secreto. Los 4 capítulos tienen un evento que la mesa resuelve y una ronda de negociación libre, donde pueden transferirse valor.",
-      "En cada capítulo, cada persona reparte en secreto su valor entre el Fondo del chárter y la Puja por un asiento individual. Si el fondo llega a la meta antes del final, todos suben. Si no, suben las 3 personas que más pujaron.",
+      "Cada persona reparte en secreto su valor entre el fondo del chárter y la puja. Si el fondo alcanza la meta, todos suben. Si queda corto, embarcan las pujas más altas hasta agotar los asientos anunciados.",
       "Subir al avión: +200. Cumplir tu motivo secreto: +150 (el inspector encubierto cobra +250 si el chárter fracasa y se queda en tierra). Quedar en tierra: 0."
     ],
     fmt: value => value + " pts",
@@ -81,9 +89,11 @@
       s.given = players.map(() => 0);
       s.bidTotal = players.map(() => 0);
       s.motive = players.map((_, i) => MOTIVES[(Kit.int(r, 5) + i) % MOTIVES.length].id);
-      s.target = Math.round(0.55 * s.w.reduce((a, b) => a + b, 0));
+      const [rate, seats] = Kit.scenario(s, "condiciones-de-embarque", [[0.54, 0.57, 0.6, 0.63, 0.66], [2, 3]]);
+      s.seatsAvailable = seats;
+      s.target = Math.round(rate * s.w.reduce((a, b) => a + b, 0));
       s.fund = 0;
-      s.events = Kit.sample(EVENTS, CHAPTERS, r);
+      s.events = Kit.draw(s, "eventos", EVENTS, CHAPTERS);
       s.chapter = 0;
       s.phase = "read";
       s.cursor = 0;
@@ -105,7 +115,7 @@
       if (s.phase === "intro") {
         return {
           title: "Capítulo " + (s.chapter + 1), tag: "La terminal", progress,
-          body: `${Kit.callout("Situación", s.event.t)}${Kit.helper("Fondo del chárter: " + s.fund + " de " + s.target + " (" + pct + " %). Hay 3 asientos individuales para quien más puje.")}
+          body: `${Kit.callout("Situación", s.event.t)}${Kit.helper("Fondo del chárter: " + s.fund + " de " + s.target + " (" + pct + " %). Asientos individuales disponibles · " + (s.seatsAvailable ?? 3) + ".")}
             <div class="dialog-actions">${Kit.btn(s.event.a.label, "event", "a", "outline")}${Kit.btn(s.event.b.label, "event", "b", "outline")}</div>`
         };
       }

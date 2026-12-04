@@ -13,13 +13,61 @@
     ["Zlatan Ibrahimović", ["Malmö FF", "Ajax", "Juventus", "Inter", "FC Barcelona", "Milan", "Paris Saint-Germain", "Manchester United", "LA Galaxy", "Milan"]],
     ["Neymar", ["Santos", "FC Barcelona", "Paris Saint-Germain", "Al-Hilal", "Santos"]],
     ["Javier Mascherano", ["River Plate", "Corinthians", "West Ham", "Liverpool", "FC Barcelona", "Hebei China Fortune", "Estudiantes de La Plata"]],
-    ["Sergio Agüero", ["Independiente", "Atlético de Madrid", "Manchester City", "FC Barcelona"]]
+    ["Sergio Agüero", ["Independiente", "Atlético de Madrid", "Manchester City", "FC Barcelona"]],
+    ["Luis Suárez", ["Nacional", "Groningen", "Ajax", "Liverpool", "FC Barcelona", "Atlético de Madrid", "Nacional", "Grêmio", "Inter Miami"]],
+    ["Thierry Henry", ["Mónaco", "Juventus", "Arsenal", "FC Barcelona", "New York Red Bulls"]],
+    ["Kaká", ["São Paulo", "Milan", "Real Madrid", "Milan", "Orlando City"]],
+    ["Ronaldo Nazário", ["Cruzeiro", "PSV", "FC Barcelona", "Inter", "Real Madrid", "Milan", "Corinthians"]],
+    ["Zinedine Zidane", ["Cannes", "Burdeos", "Juventus", "Real Madrid"]],
+    ["Ronaldinho", ["Grêmio", "Paris Saint-Germain", "FC Barcelona", "Milan", "Flamengo", "Atlético Mineiro", "Querétaro", "Fluminense"]],
+    ["David Beckham", ["Manchester United", "Real Madrid", "LA Galaxy", "Milan", "Paris Saint-Germain"]],
+    ["Samuel Eto'o", ["Mallorca", "FC Barcelona", "Inter", "Anzhi", "Chelsea", "Everton", "Sampdoria", "Antalyaspor"]],
+    ["Didier Drogba", ["Le Mans", "Guingamp", "Marsella", "Chelsea", "Shanghai Shenhua", "Galatasaray", "Chelsea", "Montreal Impact"]],
+    ["Mohamed Salah", ["El Mokawloon", "Basilea", "Chelsea", "Fiorentina", "Roma", "Liverpool"]],
+    ["Son Heung-min", ["Hamburgo", "Bayer Leverkusen", "Tottenham"]],
+    ["Kylian Mbappé", ["Mónaco", "Paris Saint-Germain", "Real Madrid"]],
+    ["Erling Haaland", ["Bryne", "Molde", "Red Bull Salzburgo", "Borussia Dortmund", "Manchester City"]],
+    ["Sergio Ramos", ["Sevilla", "Real Madrid", "Paris Saint-Germain", "Sevilla"]],
+    ["Xavi Hernández", ["FC Barcelona", "Al Sadd"]],
+    ["Andrés Iniesta", ["FC Barcelona", "Vissel Kobe", "Emirates Club"]],
+    ["Andrea Pirlo", ["Brescia", "Inter", "Milan", "Juventus", "New York City FC"]],
+    ["Alessandro Del Piero", ["Padova", "Juventus", "Sídney FC", "Delhi Dynamos"]],
+    ["Franz Beckenbauer", ["Bayern Múnich", "New York Cosmos", "Hamburgo", "New York Cosmos"]],
+    ["Johan Cruyff", ["Ajax", "FC Barcelona", "Los Angeles Aztecs", "Washington Diplomats", "Levante", "Ajax", "Feyenoord"]],
+    ["Michel Platini", ["Nancy", "Saint-Étienne", "Juventus"]],
+    ["Lothar Matthäus", ["Borussia Mönchengladbach", "Bayern Múnich", "Inter", "Bayern Múnich", "MetroStars"]],
+    ["Roberto Carlos", ["União São João", "Palmeiras", "Inter", "Real Madrid", "Fenerbahçe", "Corinthians", "Anzhi"]],
+    ["Cafu", ["São Paulo", "Real Zaragoza", "Palmeiras", "Roma", "Milan"]],
+    ["Kevin De Bruyne", ["Genk", "Chelsea", "Werder Bremen", "Wolfsburgo", "Manchester City"]],
+    ["Luka Modrić", ["Dinamo Zagreb", "Tottenham", "Real Madrid"]],
+    ["Eden Hazard", ["Lille", "Chelsea", "Real Madrid"]],
+    ["Gareth Bale", ["Southampton", "Tottenham", "Real Madrid", "Tottenham", "Los Angeles FC"]],
+    ["Robert Lewandowski", ["Lech Poznań", "Borussia Dortmund", "Bayern Múnich", "FC Barcelona"]],
+    ["Mesut Özil", ["Schalke 04", "Werder Bremen", "Real Madrid", "Arsenal", "Fenerbahçe", "Başakşehir"]],
+    ["Paulo Dybala", ["Instituto", "Palermo", "Juventus", "Roma"]],
+    ["Radamel Falcao", ["River Plate", "Porto", "Atlético de Madrid", "Mónaco", "Galatasaray", "Rayo Vallecano"]],
+    ["Luís Figo", ["Sporting CP", "FC Barcelona", "Real Madrid", "Inter"]],
+    ["Rivaldo", ["Mogi Mirim", "Corinthians", "Palmeiras", "Deportivo La Coruña", "FC Barcelona", "Milan", "Olympiacos"]],
+    ["Hernán Crespo", ["River Plate", "Parma", "Lazio", "Inter", "Chelsea", "Milan", "Genoa", "Parma"]],
+    ["Juan Sebastián Verón", ["Estudiantes", "Boca Juniors", "Sampdoria", "Parma", "Lazio", "Manchester United", "Chelsea", "Inter", "Estudiantes"]],
+    ["Walter Samuel", ["Newell's Old Boys", "Boca Juniors", "Roma", "Real Madrid", "Inter", "Basilea"]],
+    ["Diego Milito", ["Racing", "Genoa", "Real Zaragoza", "Genoa", "Inter", "Racing"]],
+    ["Esteban Cambiasso", ["River Plate", "Real Madrid", "Inter", "Leicester City", "Olympiacos"]],
+    ["Fernando Redondo", ["Argentinos Juniors", "Tenerife", "Real Madrid", "Milan"]],
+    ["Mario Kempes", ["Instituto", "Rosario Central", "Valencia", "River Plate", "Valencia"]],
+    ["Alfredo Di Stéfano", ["River Plate", "Millonarios", "Real Madrid", "Espanyol"]],
+    ["Michael Laudrup", ["Brøndby", "Lazio", "Juventus", "FC Barcelona", "Real Madrid", "Vissel Kobe", "Ajax"]]
   ];
+  Kit.footballCareers = CARDS;
   const ROUNDS = 5;
+  const orders = ["Del comienzo al final", "Del final al comienzo", "Desde el centro hacia los extremos"];
+  const revealed = (clubs, style) => style === 1 ? clubs.slice().reverse() : style === 2 ?
+    clubs.map((club, i) => ({ club, i })).sort((a, b) => Math.abs(a.i - (clubs.length - 1) / 2) - Math.abs(b.i - (clubs.length - 1) / 2)).map(row => row.club) : clubs;
 
   function startRound(s) {
-    const r = Kit.rng(s);
     s.card = s.order[s.round];
+    Kit.showDraw(s, "trayectorias", s.round);
+    s.direction = Kit.take(s, "apertura-de-trayectoria", [0, 1, 2]);
     s.bids = []; s.cursor = 0; s.phase = "bid"; s.attempts = [];
   }
 
@@ -28,7 +76,7 @@
     min: 3, max: 10, time: "5–10 min", device: "1 celu que se pasa",
     summary: "Subastás con cuántos clubes de la trayectoria de un futbolista necesitás ver para adivinar quién es.",
     rules: [
-      "En cada ronda hay un futbolista misterioso. Cada persona apuesta en secreto con cuántos clubes (de su trayectoria, en orden) se anima a adivinarlo: menos clubes = más puntos.",
+      "En cada ronda se anuncia desde qué parte de la trayectoria empiezan a aparecer clubes. Apostá en privado cuántos necesitás para identificar al futbolista.",
       "Quien apostó menos clubes tiene que decir el nombre viendo solo esa cantidad. Si acierta suma (cantidad total de clubes − su apuesta + 1) puntos. Si falla, resta 1 y le toca a la siguiente apuesta más baja.",
       "Si nadie acierta se revela la trayectoria completa y no suma nadie. Son 5 rondas. Los clubes son una selección de la carrera de cada jugador y deben verificarse con una fuente."
     ],
@@ -36,7 +84,7 @@
 
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
-      s.order = Kit.shuffle([...Array(CARDS.length).keys()], Kit.rng(s));
+      s.order = Kit.planIndexes(s, "trayectorias", CARDS, ROUNDS);
       s.round = 0;
       startRound(s);
       return s;
@@ -49,14 +97,14 @@
         const seat = s.cursor;
         return {
           title: s.players[seat], tag: "Tu apuesta", progress, private: seat,
-          body: `${Kit.helper("La trayectoria tiene " + clubs.length + " clubes. ¿Con cuántos te animás?")}${Kit.form("bid", Kit.choices("b", "Clubes que necesito ver", clubs.map((_, i) => ({ value: i + 1, label: String(i + 1) })), undefined, true), "Apostar")}`
+          body: `${Kit.helper("La trayectoria tiene " + clubs.length + " clubes. Pistas · " + orders[s.direction ?? 0] + ".")}${Kit.form("bid", Kit.choices("b", "Clubes que necesito ver", clubs.map((_, i) => ({ value: i + 1, label: String(i + 1) })), undefined, true), "Apostar")}`
         };
       }
       if (s.phase === "guess") {
         const seat = s.bidder, b = s.bids[seat];
         return {
           title: s.players[seat], tag: "Apostaste " + b + " club" + (b > 1 ? "es" : ""), progress,
-          body: `${Kit.callout("Trayectoria visible", clubs.slice(0, b).join(" → "))}${Kit.helper("Decí el nombre en voz alta y que el grupo decida si lo dijiste bien.")}
+          body: `${Kit.callout(orders[s.direction ?? 0], revealed(clubs, s.direction).slice(0, b).join(" → "))}${Kit.helper("Decí el nombre en voz alta. La mesa juzga el acierto.")}
             <div>${Kit.btn("Lo dijo bien", "ok", "", "dark")}</div><div>${Kit.btn("Se equivocó", "no", "", "outline")}</div>`
         };
       }

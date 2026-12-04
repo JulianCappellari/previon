@@ -18,13 +18,44 @@
     ["Pasó por Barcelona y PSG", [["Lionel Messi", "ARG", "messi", "leo messi"], ["Ronaldinho", "BRA"], ["Neymar", "BRA", "neymar jr"]]],
     ["Jugó en Boca Juniors y Juventus", [["Carlos Tevez", "ARG", "tevez", "carlitos tevez"], ["Leandro Paredes", "ARG", "paredes"]]],
     ["Arquero italiano con paso por Juventus y PSG", [["Gianluigi Buffon", "ITA", "buffon", "gigi buffon"]]],
-    ["Campeona mundial con Japón y jugadora del Lyon", [["Saki Kumagai", "JPN", "kumagai"]]]
+    ["Campeona mundial con Japón y jugadora del Lyon", [["Saki Kumagai", "JPN", "kumagai"]]],
+    ["Jugó en Rosario Central, Benfica y Madrid", [["Ángel Di María", "ARG", "di maria"]]],
+    ["Jugó en Boca, Corinthians y ambos clubes de Manchester", [["Carlos Tevez", "ARG", "tevez", "carlitos"]]],
+    ["Pasó por Juventus, Barcelona y PSG", [["Zlatan Ibrahimović", "SWE", "ibrahimovic", "zlatan"]]],
+    ["Pasó por River, Liverpool y Barcelona", [["Javier Mascherano", "ARG", "mascherano"]]],
+    ["Jugó en Atlético de Madrid, Manchester City y Barcelona", [["Sergio Agüero", "ARG", "aguero", "kun"]]],
+    ["Pasó por PSV, Barcelona e Inter", [["Ronaldo Nazário", "BRA", "ronaldo", "ronaldo nazario"]]]
   ];
-  const squads = [[0, 2, 5], [3, 6, 8], [7, 9, 10]];
+  Kit.rareRoles = roles;
+  const roleIds = roles.map((_, i) => i);
+  const squads = roleIds.flatMap(a => roleIds.slice(a + 1).flatMap(b => roleIds.slice(b + 1).map(c => [a, b, c])));
   const rareSlot = (slot, value) => {
     if (value === "-") return null;
     return roles[slot][1].find(([name, , ...aka]) => [name, ...aka].some(option => tidy(option) === tidy(value)));
   };
+  let startingElevens;
+  function draftElevens() {
+    if (startingElevens) return startingElevens;
+    const valid = (slots, i, names, nationals) => {
+      if (i === slots.length) return true;
+      return roles[slots[i]][1].some(([name, country]) => {
+        if (names.includes(name) || nationals.filter(item => item === country).length >= 2) return false;
+        return valid(slots, i + 1, names.concat(name), nationals.concat(country));
+      });
+    };
+    const boards = [];
+    function search(start, picked) {
+      if (picked.length === 11) {
+        const order = picked.slice().sort((a, b) => roles[a][1].length - roles[b][1].length);
+        if (valid(order, 0, [], [])) boards.push(picked);
+        return;
+      }
+      for (let i = start; i <= roles.length - (11 - picked.length); i++) search(i + 1, picked.concat(i));
+    }
+    search(0, []);
+    startingElevens = boards;
+    return boards;
+  }
   add({
     id: "once-raro", title: "Once raro", min: 2, max: 12, time: "6–14 min",
     summary: "Completá puestos abiertos con futbolistas reales. Cada acierto poco repetido paga más.",
@@ -35,14 +66,17 @@
     ],
     options: [{ name: "length", legend: "Formato", default: 3, choices: [{ value: 3, label: "Tres tarjetas de tres puestos" }, { value: 11, label: "Once puestos" }] }],
     start(s) {
-      s.deck = s.opts.length === 11 ? [roles.map((_, i) => i)] : Kit.shuffle(squads, Kit.rng(s));
+      s.deck = s.opts.length === 11 ? [Kit.take(s, "once-puestos", draftElevens())] : Kit.draw(s, "trios", squads, 3);
+      s.bonusSlots = Kit.draw(s, "puestos-decisivos", Array.from({ length: s.deck[0].length }, (_, i) => i), s.deck.length);
       Object.assign(s, { phase: "new", round: 0, cursor: 0, answers: [] });
     },
     screen(s) {
       const slots = s.deck[s.round];
+      const bonus = s.bonusSlots?.[s.round];
+      const capHint = bonus === undefined ? "" : "Un nombre válido que nadie repita en el puesto " + (bonus + 1) + " gana dos puntos extra.";
       const progress = { cur: s.round + 1, total: s.deck.length, label: "Tarjeta" };
       if (s.phase === "new") return {
-        title: "Armá tu equipo", progress, body: Kit.list(slots.map(id => roles[id][0])),
+        title: "Armá tu equipo", progress, body: Kit.list(slots.map((id, i) => (i + 1) + ". " + roles[id][0])) + (capHint ? Kit.helper(capHint) : ""),
         buttons: ["Empezar"], choose() { s.phase = "answer"; s.cursor = 0; s.answers = []; }
       };
       if (s.phase === "result") return {
@@ -53,8 +87,8 @@
         choose() { roundFinish(s, s.deck.length); }
       };
       return {
-        private: s.cursor, progress, body: Kit.helper("Si no encontrás una respuesta, poné «-». La solución muestra el banco válido."),
-        fields: slots.map((slot, i) => Kit.textField("p" + i, roles[slot][0], 55)),
+        private: s.cursor, progress, body: Kit.helper("Si no encontrás una respuesta, poné «-». " + capHint),
+        fields: slots.map((slot, i) => Kit.textField("p" + i, (i + 1) + ". " + roles[slot][0], 55)),
         accept(values) {
           const used = new Set();
           const nationality = new Map();
@@ -70,7 +104,7 @@
           });
           if (++s.cursor !== s.players.length) return;
           s.gains = s.answers.map((line, seat) => line.reduce((sum, name, i) => sum + (name
-            ? 1 + Number(!s.answers.some((other, player) => player !== seat && other[i] === name)) : 0), 0));
+            ? 1 + (s.answers.some((other, player) => player !== seat && other[i] === name) ? 0 : i === bonus ? 3 : 1) : 0), 0));
           s.gains.forEach((gain, seat) => { s.scores[seat] += gain; });
           s.phase = "result";
         },
@@ -86,7 +120,11 @@
     ["Países campeones del Mundial femenino hasta 2023", ["Estados Unidos", "Alemania", "Noruega", "Japón", "España"]],
     ["Clubes del Mundial de Clubes 2025", ["Al Ahly", "Al Ain", "Al Hilal", "Atlético de Madrid", "Auckland City", "Bayern Múnich", "Benfica", "Boca Juniors", "Borussia Dortmund", "Botafogo", "Chelsea", "Espérance de Tunis", "Flamengo", "Fluminense",
       "Inter", "Inter Miami", "Juventus", "Los Angeles FC", "Mamelodi Sundowns", "Manchester City", "Monterrey", "Pachuca", "Palmeiras", "PSG", "Porto", "Real Madrid", "River Plate", "Salzburg", "Seattle Sounders", "Ulsan HD", "Urawa Red Diamonds", "Wydad AC"]],
-    ["Clubes de Son antes de salir del Tottenham, incluido Tottenham", ["Hamburgo", "Bayer Leverkusen", "Tottenham"]]
+    ["Clubes de Son antes de salir del Tottenham, incluido Tottenham", ["Hamburgo", "Bayer Leverkusen", "Tottenham"]],
+    ["Clubes de fuera de Inglaterra, España, Alemania, Italia y Francia que ganaron la Copa de Europa hasta 2023/24",
+      ["Ajax", "PSV", "Feyenoord", "Porto", "Benfica", "Celtic", "Estrella Roja", "Steaua Bucarest"]],
+    ["Participantes de Asia y África en el Mundial de Clubes 2025",
+      ["Al Ahly", "Al Ain", "Al Hilal", "Espérance de Tunis", "Mamelodi Sundowns", "Ulsan HD", "Urawa Red Diamonds", "Wydad AC"]]
   ];
   const aliases = { "bayern munich": "bayern munich", bayern: "bayern munich", "ac milan": "milan", "internazionale": "inter",
     "eeuu": "estados unidos", usa: "estados unidos", "real": "real madrid", river: "river plate", boca: "boca juniors",
@@ -106,28 +144,34 @@
     id: "mano-a-mano-futbol", title: "Mano a mano con reloj", min: 2, max: 8, time: "3–15 min",
     summary: "Nombren casos válidos por turnos. Tu tiempo se detiene cuando acertás.",
     rules: [
-      "Dos personas comparten una categoría. Cada una dispone de 45 segundos acumulados.",
+      "Dos personas comparten una categoría y un reloj acumulado. Algunos duelos empiezan con nombres ya quemados.",
       "Pasá el turno con un nombre válido que nadie haya dicho. Un error no frena tu reloj.",
       "Gana quien sigue con tiempo. Si agotan el banco, empatan. En mesa grande se disputa una vuelta de duelos."
     ],
     start(s) {
       s.pairs = s.players.length === 2 ? [[0, 1]] : Kit.seats(s).map(i => [i, (i + 1) % s.players.length]);
-      s.round = 0; s.phase = "new"; s.seedOrder = Kit.shuffle(categories.map((_, i) => i), Kit.rng(s));
+      s.round = 0; s.phase = "new"; s.seedOrder = Kit.drawIndexes(s, "duelos", categories, Math.min(s.pairs.length, categories.length));
+      s.clockPlans = Kit.draw(s, "relojes-y-vetos", [[28, 1], [35, 2], [32, 3], [40, 2], [36, 4], [30, 1], [38, 3], [29, 2]], s.pairs.length);
     },
     expire(s) { if (s.phase === "run" && s.watch) finishDuel(s, 1 - s.side); },
     screen(s) {
-      const [question, solutions] = categories[s.seedOrder[s.round % categories.length]];
+      const [question, solutions] = categories[s.seedOrder[s.round % s.seedOrder.length]];
+      const [seconds, veto] = s.clockPlans?.[s.round] || [45, 0];
       const names = s.pairs[s.round].map(seat => s.players[seat]);
       const progress = { cur: s.round + 1, total: s.pairs.length, label: "Duelo" };
       if (s.phase === "new") return {
-        title: names.join(" vs. "), progress, body: Kit.callout("Categoría", question),
+        title: names.join(" vs. "), progress, body: Kit.callout("Categoría", question) + Kit.helper(seconds + " segundos por lado. Algunos nombres ya aparecerán como usados al abrir el duelo."),
         buttons: ["Activar reloj"],
-        choose() { s.clocks = [45000, 45000]; s.used = []; s.side = s.round % 2; s.phase = "run"; beginClock(s); }
+        choose() {
+          s.clocks = [seconds * 1000, seconds * 1000];
+          s.used = Kit.draw(s, "vetos-" + question, solutions, Math.min(veto, solutions.length - 2));
+          s.side = s.round % 2; s.phase = "run"; beginClock(s);
+        }
       };
       if (s.phase === "result") return {
         title: s.winningSide === null ? "Banco agotado" : "Ganó " + names[s.winningSide], progress,
         body: standing(s, "Quedaban " + solutions.filter(name => !s.used.includes(name)).join(", ")) + Kit.source(
-          question.includes("Champions") ? "https://www.uefa.com/uefachampionsleague/news/0275-1541637ad1db-88aeeefefefd-1000--all-time-honours-board/" :
+          (question.includes("Champions") || question.includes("Copa de Europa")) ? "https://www.uefa.com/uefachampionsleague/news/0275-1541637ad1db-88aeeefefefd-1000--all-time-honours-board/" :
           question.includes("femenino") ? "https://www.fifa.com/es/tournaments/womens/womensworldcup/articles/copa-mundial-femenina-de-la-fifa-campeonas" :
           question.includes("Clubes 2025") ? "https://www.fifa.com/en/tournaments/mens/club-world-cup/usa-2025/articles/teams-dates-venue-groups-draw-matches-tickets" :
           question.includes("Son") ? "https://www.tottenhamhotspur.com/news/1034184/heung-min-son-deal-agreed" :
@@ -180,9 +224,17 @@
       "La respuesta verdadera vale 2 puntos. Un voto por tu invento da 1 punto repartido entre sus autores.",
       "Podés votar cualquier opción salvo la que escribiste. Tras votar todos se revela la fuente."
     ],
-    start(s) { s.deck = Kit.sample(gaps, 3, Kit.rng(s)); s.round = 0; s.phase = "new"; },
+    start(s) {
+      const challenges = Kit.footballPool().filter(card => card.title.startsWith("Tribunas de ")).map(card => {
+        const part = card.parts[0];
+        return [part.label, part.options[part.correct], [], card.explanation, card.url, part.options.filter((_, i) => i !== part.correct)];
+      });
+      s.deck = Kit.planDraw(s, "chamuyos", [...gaps, ...challenges], 3);
+      s.round = 0; s.phase = "new";
+      Kit.showDraw(s, "chamuyos", 0);
+    },
     screen(s) {
-      const [prompt, truth, aliases, explanation, url] = s.deck[s.round];
+      const [prompt, truth, aliases, explanation, url, alternatives] = s.deck[s.round];
       const progress = { cur: s.round + 1, total: 3, label: "Ronda" };
       if (s.phase === "new") return {
         title: "Un dato con hueco", progress, body: Kit.callout("", prompt),
@@ -202,7 +254,9 @@
             item.seats.push(seat);
             groups.set(key, item);
           });
-          s.options = Kit.shuffle([{ name: truth, seats: [] }, ...groups.values()], Kit.rng(s));
+          const decoys = Kit.sample((alternatives || []).filter(item => !groups.has(tidy(item))), 2, Kit.rng(s));
+          s.options = Kit.shuffle([{ name: truth, seats: [], official: true },
+            ...decoys.map(name => ({ name, seats: [], official: false })), ...groups.values()], Kit.rng(s));
           s.cursor = 0; s.phase = "vote";
         },
         bot(r) { return ["form", { lie: "Club inventado " + Kit.int(r, 30) }]; }
@@ -218,7 +272,7 @@
             s.gains = s.players.map(() => 0);
             s.votes.forEach((answer, seat) => {
               const owners = s.options[answer].seats;
-              if (!owners.length) s.gains[seat] += 2;
+              if (s.options[answer].official ?? !owners.length) s.gains[seat] += 2;
               else owners.forEach(person => { s.gains[person] += 1 / owners.length; });
             });
             s.gains.forEach((gain, seat) => { s.scores[seat] += gain; });
@@ -229,61 +283,91 @@
       return {
         title: "La respuesta era " + truth, progress, body: Kit.helper(explanation) + Kit.source(url) +
           Kit.scoreList(s.players, s.gains, value => new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 }).format(value) + " pts"),
-        buttons: ["Continuar"], choose() { roundFinish(s, 3); }
+        buttons: ["Continuar"], choose() { roundFinish(s, 3); Kit.showDraw(s, "chamuyos", s.round); }
       };
     },
     fmt: n => new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 }).format(n) + " pts"
   });
 
   const outcomes = ["Gana el local", "Empate", "Gana el visitante"];
+  const outcome = ([home, away]) => home > away ? 0 : home === away ? 1 : 2;
+  const goalsOf = (values, i) => [values["home" + i], values["away" + i]];
+  const goalsFields = (name, i) => [
+    Kit.numField("home" + i, name + " · Goles local", 0, 99), Kit.numField("away" + i, name + " · Goles visitante", 0, 99)
+  ];
+  function scorePicks(s) {
+    return s.picks.map(picks => picks.reduce((score, pick, i) => {
+      if (pick.result !== s.results[i]) return score;
+      const unique = s.picks.filter(person => person[i].result === s.results[i]).length === 1;
+      const exact = pick.goals?.every((goals, side) => goals === s.goals[i][side]);
+      return score + pick.stake * (unique ? 2 : 1) + (exact ? s.exactBonus ?? 2 : 0);
+    }, 0));
+  }
   add({
     id: "prode-banda", title: "Prode de la banda", min: 2, max: 12, time: "Entre fechas",
     summary: "Cargá cuatro cruces, pronostiquen y guarden la fecha. Los puntos se conocen al cargar los resultados.",
+    options: [{ name: "mode", legend: "Pronóstico", default: 2, choices: [
+      { value: 1, label: "Marcador exacto · premio extra" }, { value: 0, label: "Sólo local, empate o visitante" },
+      { value: 2, label: "Mesa de riesgo · fichas y premio variables" }
+    ] }],
     rules: [
-      "Cargá cuatro partidos. Cada persona pronostica local, empate o visitante y distribuye 10 fichas, entre 1 y 4 por partido.",
-      "Las fichas pagan por acierto y se duplican cuando solo una persona acierta ese partido.",
+      "Cargá cuatro partidos. Cada persona pronostica local, empate o visitante y distribuye las fichas. Las dos modalidades clásicas reparten 10, entre 1 y 4 por partido.",
+      "Las fichas pagan por acierto y se duplican si nadie más acierta el desenlace. En Marcador exacto hay dos puntos extra por clavar los goles de los dos equipos. En Mesa de riesgo se sortean el presupuesto, el límite por partido y el premio exacto.",
       "Los pronósticos se guardan en este navegador. Volvé al juego para cargar los cuatro resultados de la fecha."
     ],
-    start(s) { s.phase = "fixtures"; s.cursor = 0; s.picks = []; },
+    start(s) {
+      s.phase = "fixtures"; s.cursor = 0; s.picks = [];
+      if (s.opts.mode === 2) [s.budget, s.stakeLimit, s.exactBonus] = Kit.scenario(s, "reglas-de-la-fecha-v2", [[8, 9, 10, 11, 12, 13], [4, 5, 6], [2, 3, 4, 5]]);
+    },
     screen(s) {
+      const exact = s.opts.mode === 1 || s.opts.mode === 2;
+      const budget = s.budget ?? 10, limit = s.stakeLimit ?? 4;
       if (s.phase === "fixtures") return {
-        title: "Armá la fecha", body: Kit.helper("Poné el local primero y el visitante después."),
+        title: "Armá la fecha", body: Kit.helper("Poné el local primero y el visitante después. Ejemplo: A – B."),
         fields: Array.from({ length: 4 }, (_, i) => Kit.textField("m" + i, "Partido " + (i + 1), 80)),
         submit: "Guardar cruces",
         accept(value) {
           const fixtures = Object.values(value);
-          if (new Set(fixtures.map(tidy)).size !== 4) return "Usá cuatro partidos distintos.";
+          const pairs = fixtures.map(match => match.split(/\s+(?:[-–—]|vs\.?)\s+/i).map(tidy));
+          if (pairs.some(teams => teams.length !== 2 || teams.some(team => !team) || teams[0] === teams[1])) return "Cargá local y visitante distintos en cada cruce, separados por « – » o « vs ».";
+          if (new Set(pairs.map(teams => teams.slice().sort().join("|"))).size !== 4) return "Usá cuatro partidos distintos.";
           s.fixtures = fixtures; s.phase = "predict";
         },
         bot() { return ["form", { m0: "A – B", m1: "C – D", m2: "E – F", m3: "G – H" }]; }
       };
       if (s.phase === "predict") return {
         private: s.cursor, tag: "Pronóstico privado",
-        body: Kit.helper("Repartí 10 fichas entre los cuatro cruces."),
-        fields: s.fixtures.flatMap((name, i) => [Kit.pickField("p" + i, name, outcomes), Kit.numField("w" + i, "Fichas para " + name, 1, 4)]),
+        body: Kit.helper("Repartí " + budget + " fichas entre los cuatro cruces." + (s.exactBonus ? " Marcador exacto · +" + s.exactBonus + " puntos." : "")),
+        fields: s.fixtures.flatMap((name, i) => [
+          ...(exact ? goalsFields(name, i) : [Kit.pickField("p" + i, name, outcomes)]), Kit.numField("w" + i, "Fichas para " + name, 1, limit)
+        ]),
         accept(value) {
-          const picks = s.fixtures.map((_, i) => ({ result: value["p" + i], stake: value["w" + i] }));
-          if (picks.reduce((sum, entry) => sum + entry.stake, 0) !== 10) return "Las cuatro apuestas tienen que sumar 10 fichas.";
+          const picks = s.fixtures.map((_, i) => exact ?
+            { result: outcome(goalsOf(value, i)), stake: value["w" + i], goals: goalsOf(value, i) } :
+            { result: value["p" + i], stake: value["w" + i] });
+          if (picks.reduce((sum, entry) => sum + entry.stake, 0) !== budget) return "Las cuatro apuestas tienen que sumar " + budget + " fichas.";
           s.picks.push(picks);
           if (++s.cursor === s.players.length) s.phase = "waiting";
         },
-        bot(r) { return ["form", Object.fromEntries(s.fixtures.flatMap((_, i) => [["p" + i, Kit.int(r, 3)], ["w" + i, i + 1]]))]; }
+        bot(r) {
+          return ["form", Object.fromEntries(s.fixtures.flatMap((_, i) => [
+            ...(exact ? [["home" + i, Kit.int(r, 5)], ["away" + i, Kit.int(r, 5)]] : [["p" + i, Kit.int(r, 3)]]),
+            ["w" + i, Math.floor(budget / 4) + Number(i < budget % 4)]
+          ]))];
+        }
       };
       return {
         title: "Fecha guardada", body: Kit.helper("Podés pausar y volver cuando todos los partidos hayan terminado. Cargá el desenlace oficial de cada cruce."),
-        fields: s.fixtures.map((name, i) => Kit.pickField("r" + i, name, outcomes)), submit: "Liquidar la fecha",
+        fields: s.fixtures.flatMap((name, i) => exact ? goalsFields(name, i) : [Kit.pickField("r" + i, name, outcomes)]), submit: "Liquidar la fecha",
         accept(value) {
-          s.results = s.fixtures.map((_, i) => value["r" + i]);
-          s.scores = s.picks.map(picks => picks.reduce((score, pick, i) => {
-            if (pick.result !== s.results[i]) return score;
-            const correct = s.picks.filter(person => person[i].result === s.results[i]).length;
-            return score + pick.stake * (correct === 1 ? 2 : 1);
-          }, 0));
+          if (exact) s.goals = s.fixtures.map((_, i) => goalsOf(value, i));
+          s.results = exact ? s.goals.map(outcome) : s.fixtures.map((_, i) => value["r" + i]);
+          s.scores = scorePicks(s);
           s.done = true;
         }
       };
     },
-    final(s) { return Kit.list(s.fixtures.map((match, i) => match + " · " + outcomes[s.results[i]])); }
+    final(s) { return Kit.list(s.fixtures.map((match, i) => match + " · " + (s.goals ? s.goals[i].join(" – ") + " · " : "") + outcomes[s.results[i]])); }
   });
 
   function endPossession(s) {
@@ -299,25 +383,28 @@
     summary: "Convertí aciertos en pases, remates y atajadas. Dos equipos con tres posesiones cada uno.",
     rules: [
       "Se arman dos equipos en orden alternado. Los capitanes de cada jugada rotan.",
-      "Acertá una pregunta para avanzar. Desde tres cuartos podés rematar o buscar una mejor posición.",
+      "El pase corto pide un acierto. El largo pide resolver la tarjeta y te deja en el área. Desde tres cuartos podés rematar ya o arriesgar otro pase para exigirle una atajada más difícil al rival.",
       "Tras acertar el remate, el rival tiene una tarjeta para atajar. Al terminar las tres posesiones por lado, ganan los que hicieron más goles."
     ],
     start(s) {
-      s.deck = Kit.shuffle(Kit.footballCards.filter(card => !card.probes && !card.order), Kit.rng(s));
+      s.deck = Kit.planDraw(s, "posesiones", Kit.footballPool().filter(card => !card.probes && !card.order), 24, card => card.title)
+        .map(card => Kit.variedFootballCard(card, s));
       s.teams = [Kit.seats(s).filter(i => i % 2 === 0), Kit.seats(s).filter(i => i % 2 === 1)];
+      s.pressures = Kit.draw(s, "presion-en-cada-posesion", [[1, 1], [1, 2], [2, 1], [2, 2], [2, 3], [1, 3]], 6);
       Object.assign(s, { cursor: 0, possession: 0, goals: [0, 0], zone: 0, active: 0, phase: "line" });
     },
     screen(s) {
       const leader = (team, offset = 0) => s.teams[team][(Math.floor(s.possession / 2) + offset) % s.teams[team].length];
       const progress = { cur: s.possession + 1, total: 6, label: "Posesión" };
+      const [shortNeed, shotNeed] = s.pressures?.[s.possession] || [1, 1];
       if (s.phase === "line") {
-        const buttons = s.zone === 0 ? ["Pase corto · 1 acierto", "Pase largo · tarjeta completa"] :
+        const buttons = s.zone === 0 ? ["Pase corto · hasta " + shortNeed, "Pase largo · tarjeta completa"] :
           s.zone === 1 ? ["Rematar", "Avanzar al área"] : ["Rematar desde el área"];
         const moves = s.zone === 0 ? ["short", "long"] : s.zone === 1 ? ["shot", "short"] : ["shot"];
         return {
           title: "Equipo " + (s.active + 1) + " en " + ["mitad de cancha", "tres cuartos", "el área"][s.zone],
-          progress, body: Kit.helper("Marcador " + s.goals.join(" – ")), buttons,
-          choose(i) { s.move = moves[i]; s.phase = "quiz"; }
+          progress, body: Kit.helper("Marcador " + s.goals.join(" – ") + ". El pase corto pide hasta " + shortNeed + " aciertos y el remate hasta " + shotNeed + "."), buttons,
+          choose(i) { s.move = moves[i]; s.phase = "quiz"; Kit.showDraw(s, "posesiones", s.cursor); }
         };
       }
       if (s.phase === "feedback") return {
@@ -325,17 +412,19 @@
         buttons: ["Seguir"],
         choose() {
           if (s.next === "turnover") endPossession(s);
-          else { s.move = s.next; s.phase = s.next === "line" ? "line" : "quiz"; }
+          else {
+            s.move = s.next; s.phase = s.next === "line" ? "line" : "quiz";
+            if (s.phase === "quiz") Kit.showDraw(s, "posesiones", s.cursor);
+          }
         }
       };
       const card = s.deck[s.cursor % s.deck.length];
       const keeper = s.move === "save";
-      const fromArea = s.zone === 2 && (keeper || s.move === "shot");
-      const count = s.move === "long" ? card.parts.length : fromArea ? Math.min(2, card.parts.length) : 1;
+      const count = s.move === "long" ? card.parts.length : Math.min(card.parts.length, keeper ? s.zone === 2 ? 3 : 2 : s.move === "shot" ? shotNeed : shortNeed);
       const parts = card.parts.slice(0, count);
       return {
         private: leader(keeper ? 1 - s.active : s.active), tag: keeper ? "Atajada" : "Ataque", progress,
-        body: Kit.callout(card.title, card.intro),
+        body: Kit.callout(card.title, card.intro) + Kit.footballDiagram(card),
         fields: parts.map((part, i) => Kit.pickField("p" + i, part.label, part.options)),
         accept(value) {
           const correct = parts.every((part, i) => value["p" + i] === part.correct);

@@ -16,9 +16,12 @@
     ["¿Cuántas teclas tiene un piano estándar?", 88, "teclas", "Organología"]
   ];
   const ROUNDS = 5;
+  const stakes = s => s.stakes || [1, 1, 2];
 
   function startQ(s) {
-    s.q = QS[s.order[s.round]];
+    s.q = s.questions?.[s.order[s.round]] || QS[s.order[s.round]];
+    Kit.showDraw(s, "estimaciones", s.round);
+    s.stakes = Kit.scenario(s, "riesgos-contrarios", [[2, 3, 4], [1, 2, 3], [1, 2]]);
     s.ranges = []; s.bets = []; s.cursor = 0; s.phase = "range";
   }
 
@@ -28,14 +31,16 @@
     const span = Math.max(1, Math.abs(a) * 0.1);
     const widths = s.ranges.map(([lo, hi]) => hi - lo);
     const best = Math.min(...widths.filter((_, i) => inside[i]), Infinity);
+    if (s.adaptive) Kit.recordSkill(s, "estimacion/" + s.id, widths.filter((width, i) => inside[i] && width <= 2 * span).length, n);
     const delta = s.players.map(() => 0);
     s.ranges.forEach(([lo, hi], i) => {
       if (inside[i]) delta[i] += widths[i] === best ? 3 : 1;
       else { const dist = a < lo ? lo - a : a - hi; delta[i] -= dist > span ? 2 : 1; }
     });
+    const [reward, loss, penalty] = stakes(s);
     s.bets.forEach((target, i) => {
       if (target < 0) return;
-      if (!inside[target]) { delta[i] += 1; delta[target] -= 2; } else delta[i] -= 1;
+      if (!inside[target]) { delta[i] += reward; delta[target] -= penalty; } else delta[i] -= loss;
     });
     s.delta = delta; s.inside = inside;
     delta.forEach((d, i) => { s.scores[i] += d; });
@@ -49,13 +54,17 @@
     rules: [
       "Cada ronda hay una pregunta numérica. Cada persona carga en secreto un mínimo y un máximo (no un número). Hay 5 preguntas.",
       "Se revelan todos los rangos y, antes de mostrar la respuesta, cada persona puede apostar en contra del rango de otra («no contiene la respuesta») o no apostar.",
-      "Entre quienes acertaron, el rango más angosto suma 3 y el resto 1. Quien queda afuera pierde 1 (o 2 si está lejos). Una apuesta en contra que acierta suma 1 y el dueño del rango pierde 2; si falla, pierde 1 quien apostó."
+      "Entre quienes acertaron, el rango más angosto suma 3 y el resto 1. Quien queda afuera pierde 1 (o 2 si está lejos). Cada ronda anuncia los premios y pérdidas de apostar en contra."
     ],
     fmt: v => v + " pts",
 
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
-      s.order = Kit.shuffle([...Array(QS.length).keys()], Kit.rng(s));
+      const bank = [...QS, ...Kit.numericalCases("interval")];
+      s.adaptive = true;
+      const selected = Kit.planIndexes(s, "estimaciones", bank, ROUNDS, undefined, undefined, Kit.numericalPriority(s));
+      s.questions = selected.map(index => bank[index]);
+      s.order = s.questions.map((_, index) => index);
       s.round = 0;
       startQ(s);
       return s;
@@ -64,11 +73,13 @@
     view(s) {
       const n = s.players.length, progress = { cur: s.round + 1, total: ROUNDS, label: "Pregunta" };
       const q = Kit.callout("Pregunta (" + s.q[2] + ")", s.q[0]);
+      const [reward, loss, penalty] = stakes(s);
+      const risk = Kit.helper("Apuesta en contra · +" + reward + " si acertás, −" + loss + " si fallás. Si acertás, el rango cuestionado pierde " + penalty + ".");
       if (s.phase === "range") {
         const seat = s.cursor;
         return {
           title: s.players[seat], tag: "Tu rango", progress, private: seat,
-          body: `${q}${Kit.form("range", Kit.field("lo", "Mínimo", `type="number" step="any" required`) + Kit.field("hi", "Máximo", `type="number" step="any" required`), "Sellar")}`
+          body: `${q}${risk}${Kit.form("range", Kit.field("lo", "Mínimo", `type="number" step="any" required`) + Kit.field("hi", "Máximo", `type="number" step="any" required`), "Sellar")}`
         };
       }
       if (s.phase === "bet") {
@@ -77,12 +88,12 @@
         const opts = [{ value: -1, label: "No apuesto" }, ...s.players.map((p, i) => ({ value: i, label: p + " (" + s.ranges[i][0] + " a " + s.ranges[i][1] + ")" })).filter(o => o.value !== seat)];
         return {
           title: "Apuestas en contra", tag: "Turno de " + s.players[seat], progress,
-          body: `${q}<ul>${list}</ul>${Kit.form("bet", Kit.choices("t", s.players[seat] + ": ¿contra qué rango apostás que NO contiene la respuesta?", opts, "-1", false), "Confirmar")}`
+          body: `${q}${risk}<ul>${list}</ul>${Kit.form("bet", Kit.choices("t", s.players[seat] + ": ¿contra qué rango apostás que NO contiene la respuesta?", opts, "-1", false), "Confirmar")}`
         };
       }
       return {
         title: "Resultado", tag: "Respuesta: " + s.q[1] + " " + s.q[2], progress,
-        body: `${Kit.helper("Fuente a verificar: " + s.q[3])}<ul>${s.players.map((p, i) => `<li>${Kit.esc(p)}: ${s.ranges[i][0]} a ${s.ranges[i][1]} ${s.inside[i] ? "✔" : "✘"} ${s.bets[i] >= 0 ? "· apostó contra " + Kit.esc(s.players[s.bets[i]]) : ""}</li>`).join("")}</ul>
+        body: `${Kit.helper(s.q[3])}<ul>${s.players.map((p, i) => `<li>${Kit.esc(p)}: ${s.ranges[i][0]} a ${s.ranges[i][1]} ${s.inside[i] ? "✔" : "✘"} ${s.bets[i] >= 0 ? "· apostó contra " + Kit.esc(s.players[s.bets[i]]) : ""}</li>`).join("")}</ul>
           ${Kit.scoreList(s.players, s.delta, v => (v > 0 ? "+" : "") + v)}<div>${Kit.btn(s.round + 1 >= ROUNDS ? "Terminar" : "Siguiente", "next")}</div>`
       };
     },
@@ -99,7 +110,7 @@
       }
       if (s.phase === "bet" && name === "bet") {
         const t = Number(v.t);
-        if (!(t === -1 || (t >= 0 && t < n && t !== s.cursor))) return "Elegí una opción válida.";
+        if (!Number.isInteger(t) || !(t === -1 || (t >= 0 && t < n && t !== s.cursor))) return "Elegí una opción válida.";
         s.bets[s.cursor] = t; s.cursor++;
         if (s.cursor >= n) resolve(s);
         return "";

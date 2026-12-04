@@ -6,7 +6,10 @@
   const SCHEMES = [
     { id: "433", label: "4-3-3 ofensivo", w: [1.3, 1.0, 0.7] },
     { id: "442", label: "4-4-2 equilibrado", w: [1.0, 1.0, 1.0] },
-    { id: "541", label: "5-4-1 defensivo", w: [0.7, 1.0, 1.3] }
+    { id: "541", label: "5-4-1 defensivo", w: [0.7, 1.0, 1.3] },
+    { id: "352", label: "3-5-2 domina el medio", w: [0.9, 1.35, 0.75] },
+    { id: "4231", label: "4-2-3-1 protege el eje", w: [0.85, 1.2, 0.95] },
+    { id: "343", label: "3-4-3 arriesga atrás", w: [1.2, 1.15, 0.65] }
   ];
   const beats = (a, b) => (a + 1) % 4 === b;
   const leagueRounds = n => Math.min(3, n % 2 ? n : n - 1);
@@ -44,9 +47,12 @@
     let edge = (rating(s, a, ta) - rating(s, b, tb)) / 6;
     if (beats(ta.sty, tb.sty)) edge += 0.8;
     if (beats(tb.sty, ta.sty)) edge -= 0.8;
+    const [favorite, intensity, fatigue] = s.pitch || [null, 0, 0.6];
+    if (ta.sty === favorite) edge += intensity;
+    if (tb.sty === favorite) edge -= intensity;
     if (!second) {
-      if (s.last[a] === ta.sty) edge -= 0.6;
-      if (s.last[b] === tb.sty) edge += 0.6;
+      if (s.last[a] === ta.sty) edge -= fatigue;
+      if (s.last[b] === tb.sty) edge += fatigue;
     } else {
       if (ta.charla) edge += 0.8;
       if (tb.charla) edge -= 0.8;
@@ -62,6 +68,7 @@
   }
 
   function startMatches(s, list, isFinal) {
+    s.pitch = Kit.scenario(s, "plan-de-cada-fecha", [[0, 1, 2, 3], [0.4, 0.6, 0.9], [0.6, 0.9, 1.2]]);
     s.matches = list.map(([a, b]) => ({ a, b, tA: null, tB: null, stA: null, stB: null, g1: null, g2: null, pen: null }));
     s.queue = list.flat();
     s.cursor = 0;
@@ -104,7 +111,7 @@
     summary: "Dirigí tu plantel en duelos tácticos: elegí esquema y estilo, mirá el primer tiempo y da vuelta el partido en el entretiempo.",
     rules: [
       "Cada persona dirige un plantel con ataque, medio y defensa equilibrados (son planteles abstractos, sin jugadores reales). Antes de cada partido elige en secreto un esquema (4-3-3, 4-4-2 o 5-4-1) y un estilo.",
-      "Los estilos forman un círculo: Presión alta vence a Posesión, Posesión vence a Bloque bajo, Bloque bajo vence a Contraataque y Contraataque vence a Presión alta. Repetir el mismo estilo cansa. En el entretiempo ves cómo te planteó el rival y podés cambiar de estilo, hacer un cambio ofensivo o defensivo (3 por torneo) y usar una Charla Técnica (3 por torneo).",
+      "Los estilos forman un círculo de ventajas. Cada fecha anuncia qué estilo recibe un empujón extra y cuánto cuesta repetir el estilo anterior. En el entretiempo ves el planteo rival y podés ajustar.",
       "Liga corta de hasta 3 fechas (victoria 3, empate 1) y Gran Final entre los dos mejores, con penales si hay empate. El campeón suma 6 puntos más."
     ],
     fmt: value => value + " pts",
@@ -130,6 +137,7 @@
       const total = leagueRounds(n) + 1;
       const progress = { cur: Math.min(s.isFinal ? total : s.fixture + 1, total), total, label: s.isFinal ? "Gran Final" : "Fecha" };
       const scoreLine = (m, g) => `${Kit.esc(s.players[m.a])} ${g[0]} - ${g[1]} ${Kit.esc(s.players[m.b])}`;
+      const pitch = s.pitch ? Kit.helper("Ventaja de la fecha · " + STYLES[s.pitch[0]] + " +" + s.pitch[1] + ". Fatiga por repetir · −" + s.pitch[2] + ".") : "";
       if (s.phase === "pt") {
         const seat = s.queue[s.cursor];
         const q = s.squad[seat];
@@ -137,7 +145,7 @@
         const rival = seat === m.a ? m.b : m.a;
         return {
           title: s.players[seat], tag: "Planteo del primer tiempo", progress, private: seat,
-          body: `${Kit.callout("Tu plantel", "Ataque " + q.att + " · Medio " + q.mid + " · Defensa " + q.def)}${Kit.helper("Rival: " + s.players[rival] + (s.last[seat] >= 0 ? " · tu último estilo fue " + STYLES[s.last[seat]] + " (repetirlo cansa)." : ""))}
+          body: `${Kit.callout("Tu plantel", "Ataque " + q.att + " · Medio " + q.mid + " · Defensa " + q.def)}${pitch}${Kit.helper("Rival: " + s.players[rival] + (s.last[seat] >= 0 ? " · tu último estilo fue " + STYLES[s.last[seat]] + " (repetirlo cansa)." : ""))}
             ${Kit.form("pt", `${Kit.choices("esq", "Esquema", SCHEMES.map(x => ({ value: x.id, label: x.label })))}${Kit.choices("sty", "Estilo", STYLES.map((name, i) => ({ value: i, label: name })))}`, "Confirmar planteo")}`
         };
       }
