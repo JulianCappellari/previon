@@ -27,3 +27,4 @@
 - 2026-12-05 P-20261205-023: pide resolver los pendientes (Prófugo, rediseños, mesa real, datos históricos).
 - 2026-12-05 P-20261205-024: repite el pedido de reauditar cada juego.
 - 2026-12-05 P-20261205-025: favoritos, búsqueda por nombre, cancelar partida, reglas con negrita, pulir el grafo y reauditar.
+- 2026-12-05 P-20261205-026: nueva reauditoría pedida.

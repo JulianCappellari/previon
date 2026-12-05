@@ -149,7 +149,7 @@
   }
 
   Kit.register({
-    id: "sala-espejos", title: "La Sala de Espejos", category: "Experimental", color: "#f4cce1", glyph: "🪞",
+    id: "sala-espejos", parallel: s => ["look", "ballot"].includes(s.phase), title: "La Sala de Espejos", category: "Experimental", color: "#f4cce1", glyph: "🪞",
     min: 4, max: 10, time: "12–15 min", device: "1 celu",
     summary: "Todos miran el mismo acertijo… pero a una o dos personas la app les cambió la pantalla sin avisar.",
     rules: [

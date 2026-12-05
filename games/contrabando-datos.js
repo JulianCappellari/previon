@@ -75,7 +75,7 @@
   }
 
   Kit.register({
-    id: "contrabando-datos", title: "Contrabando de Datos", category: "Conocimiento", color: "#ffc6a6", glyph: "📦",
+    id: "contrabando-datos", parallel: s => ["role", "nominate", "vote", "accuse"].includes(s.phase), title: "Contrabando de Datos", category: "Conocimiento", color: "#ffc6a6", glyph: "📦",
     min: 4, max: 10, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Agentes y saboteadores trafican datos. Armen un dossier de datos verdaderos sin que se cuelen los contaminados.",
     rules: [

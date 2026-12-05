@@ -56,7 +56,7 @@
   }
 
   Kit.register({
-    id: "prestado", title: "Prestado", category: "Psicología", color: "#fff0c9", glyph: "🎭",
+    id: "prestado", parallel: s => s.phase === "write", title: "Prestado", category: "Psicología", color: "#fff0c9", glyph: "🎭",
     min: 4, max: 10, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Contás una anécdota tuya, la de otra persona como si fuera tuya, o una inventada. El grupo interroga y adivina cuál es.",
     rules: [

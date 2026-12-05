@@ -29,7 +29,7 @@
     s.angle = Kit.take(s, "debate", debateAngles);
   }
   register(flow({
-    id: "minoria-ruidosa", title: "Minoría Ruidosa", category: "Debate", glyph: "📣", color: "#ffc1a1",
+    id: "minoria-ruidosa", parallel: s => ["vote", "revote"].includes(s.phase), title: "Minoría Ruidosa", category: "Debate", glyph: "📣", color: "#ffc1a1",
     options: mode("Formato", "Minoría Ruidosa", "Oveja Negra"),
     summary: "Defendé el lado menos elegido e intentá que la mesa cambie de idea.",
     rules: [

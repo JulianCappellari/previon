@@ -157,7 +157,7 @@
         const challengers = all.filter(i => i !== s.actor);
         return {
           title: name + " declara " + s.move.length + " de valor " + ranks[s.rank],
-          body: helper("La pila tiene " + s.pile.length + " cartas. Si más de uno quiere desafiar, habla el primero."),
+          body: helper("La pila tiene " + s.pile.length + (s.pile.length === 1 ? " carta" : " cartas") + ". Si más de uno quiere desafiar, habla el primero."),
           fields: [pickField("seat", "¿Quién desconfía?", labels(s.players, challengers), true)], submit: "Desconfiar",
           accept({ seat }) {
             const honest = s.move.every(id => id % 13 === s.rank);
@@ -199,7 +199,7 @@
     s.nightVotes = []; s.last = []; s.village = null;
   }
   register(flow({
-    id: "pueblo-fantasmas", title: "Pueblo con Fantasmas", category: "Engaño", glyph: "👻", min: 5, color: "#d4ccfc",
+    id: "pueblo-fantasmas", parallel: s => s.phase === "role", title: "Pueblo con Fantasmas", category: "Engaño", glyph: "👻", min: 5, color: "#d4ccfc",
     summary: "El pueblo intenta encontrar al bando oculto con una pista de quienes salieron.",
     rules: [
       "Cada persona mira su rol en privado. De noche el bando oculto elige a alguien para dejar afuera. De día, quienes siguen en juego debaten y votan a quién sacar.",

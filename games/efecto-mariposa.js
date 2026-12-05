@@ -94,7 +94,7 @@
   }
 
   Kit.register({
-    id: "efecto-mariposa", title: "Efecto Mariposa", category: "Lógica", color: "#c9d9ff", glyph: "🦋",
+    id: "efecto-mariposa", parallel: s => ["hand", "plan"].includes(s.phase), title: "Efecto Mariposa", category: "Lógica", color: "#c9d9ff", glyph: "🦋",
     min: 4, max: 10, time: "20–25 min", device: "1 celu que se pasa",
     summary: "Ordenen los 6 eslabones que llevan de un martes tranquilo a un final delirante. Algunos tienen agenda oculta.",
     rules: [

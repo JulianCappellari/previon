@@ -2,7 +2,7 @@
 
 (() => {
   const { flow, variant, callout, helper, list, pickField, textField, scoreList, source, rng, shuffle, norm } = Kit;
-  const add = (id, key, title, spec) => variant(id, key, title, flow({ id, title, ...spec }));
+  const add = (id, key, title, spec) => variant(id, key, title, flow({ id, title, parallel: s => s.phase === "answer", ...spec }));
   const clubs2025 = "https://www.fifa.com/en/tournaments/mens/club-world-cup/usa-2025/articles/teams-dates-venue-groups-draw-matches-tickets";
   const champions = "https://www.uefa.com/uefachampionsleague/news/0275-1541637ad1db-88aeeefefefd-1000--all-time-honours-board/";
   const mens = "https://www.fifa.com/es/articles/todos-los-mundiales-de-la-historia-campeones-sedes-y-mejores-jugadores";

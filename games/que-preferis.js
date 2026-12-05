@@ -75,7 +75,7 @@
   }
 
   Kit.register({
-    id: "que-preferis", title: "¿Qué preferís?", category: "Psicología", color: "#ffe9a8", glyph: "⚖️",
+    id: "que-preferis", parallel: s => s.phase === "pick", title: "¿Qué preferís?", category: "Psicología", color: "#ffe9a8", glyph: "⚖️",
     min: 2, max: 12, time: "10–20 min", device: "1 celu que se pasa",
     options: [
       { name: "cat", legend: "Tema", default: -1, choices: [{ value: -1, label: "Todos los temas" }, ...CATS.map((c, i) => ({ value: i, label: c }))] },

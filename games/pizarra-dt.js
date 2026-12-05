@@ -106,7 +106,7 @@
   const table = s => s.players.map((name, i) => ({ i, name })).sort((x, y) => s.pts[y.i] - s.pts[x.i] || (s.gf[y.i] - s.ga[y.i]) - (s.gf[x.i] - s.ga[x.i]) || s.gf[y.i] - s.gf[x.i]);
 
   Kit.register({
-    id: "pizarra-dt", title: "La Pizarra del DT", category: "Fútbol", color: "#b7e3a5", glyph: "📋",
+    id: "pizarra-dt", parallel: s => ["pt", "st"].includes(s.phase), title: "La Pizarra del DT", category: "Fútbol", color: "#b7e3a5", glyph: "📋",
     min: 4, max: 12, time: "20–25 min", device: "1 celu que se pasa",
     summary: "Dirigí tu plantel en duelos tácticos: elegí esquema y estilo, mirá el primer tiempo y da vuelta el partido en el entretiempo.",
     rules: [

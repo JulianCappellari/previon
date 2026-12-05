@@ -248,6 +248,7 @@ const Kit = (() => {
         const state = entry.def.create(players, opts, seed);
         return { ...state, id, variant: entry.key };
       },
+      parallel: s => Boolean(selected(s).parallel?.(s)),
       view: s => selected(s).view(s),
       act: (s, name, value) => selected(s).act(s, name, value),
       auto: (s, r) => selected(s).auto(s, r),

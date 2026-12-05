@@ -57,7 +57,7 @@
     return boards;
   }
   add({
-    id: "once-raro", title: "Once raro", min: 2, max: 12, time: "6–14 min",
+    id: "once-raro", title: "Once raro", min: 2, max: 12, time: "6–14 min", parallel: s => s.phase === "answer",
     summary: "Completá puestos abiertos con futbolistas reales. Cada acierto poco repetido paga más.",
     rules: [
       "Leé qué condición tiene cada puesto. Escribí el nombre de un futbolista que la cumpla o un guion si preferís dejar ese puesto libre.",
@@ -219,7 +219,7 @@
       "https://fcbayern.com/frauen/de/news/2021/05/fcb-frauen-verpflichten-saki-kumagai-von-olympique-lyon"]
   ];
   add({
-    id: "chamuyo-futbol", title: "Chamuyo de cancha", min: 3, max: 12, time: "8–15 min",
+    id: "chamuyo-futbol", parallel: s => ["write", "vote"].includes(s.phase), title: "Chamuyo de cancha", min: 3, max: 12, time: "8–15 min",
     summary: "Inventá un dato futbolero creíble y distinguí el oficial entre las opciones.",
     rules: [
       "Lean la frase con el hueco. Cada persona inventa en privado una forma creíble de completarla y carga solamente el texto que falta.",
@@ -307,7 +307,7 @@
     }, 0));
   }
   add({
-    id: "prode-banda", title: "Prode de la banda", min: 2, max: 12, time: "Entre fechas",
+    id: "prode-banda", parallel: s => s.phase === "predict", title: "Prode de la banda", min: 2, max: 12, time: "Entre fechas",
     summary: "Cargá cuatro cruces, pronostiquen y guarden la fecha. Los puntos se conocen al cargar los resultados.",
     options: [{ name: "mode", legend: "Pronóstico", default: 2, choices: [
       { value: 1, label: "Marcador exacto · premio extra" }, { value: 0, label: "Sólo local, empate o visitante" },

@@ -54,6 +54,7 @@
       "En Al Blanco, alguien recibe un objetivo secreto de respuestas afirmativas y escribe su pregunta. El resto vota y estima el total real. La persona que escribió suma por acercarse a su objetivo y quienes votaron, por acertar el total."
     ],
     fmt: v => v + " pts",
+    parallel: s => s.phase === "answer" || s.phase === "estimate",
 
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);

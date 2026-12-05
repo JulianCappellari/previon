@@ -104,7 +104,7 @@
   }
 
   Kit.register({
-    id: "laboratorio", title: "Laboratorio", category: "Estrategia", color: "#d7e8ff", glyph: "🧪",
+    id: "laboratorio", parallel: s => s.phase === "input", title: "Laboratorio", category: "Estrategia", color: "#d7e8ff", glyph: "🧪",
     min: 4, max: 15, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Experimentos clásicos de teoría de juegos en microjuegos de dos minutos, con un perfil de reputación de cada persona.",
     rules: [

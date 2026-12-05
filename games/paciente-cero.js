@@ -8,7 +8,7 @@
   const canCheck = s => s.tests[s.cursor] && (!s.windows || s.windows.includes(s.round));
 
   Kit.register({
-    id: "paciente-cero", title: "Paciente Cero", category: "Experimental", color: "#d9f5e3", glyph: "🦠",
+    id: "paciente-cero", parallel: s => s.phase === "vote", title: "Paciente Cero", category: "Experimental", color: "#d9f5e3", glyph: "🦠",
     min: 6, max: 15, time: "45–60 min (de fondo)", device: "1 celu que se pasa",
     summary: "Un contagio se propaga con los brindis reales de la noche. Se deduce quién es el Paciente Cero a partir del registro público.",
     rules: [

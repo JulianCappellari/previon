@@ -101,7 +101,7 @@
 
   Kit.rehearsalCases = cases;
   Kit.register(Kit.flow({
-    id: "ensayo-contrarreloj", title: "Ensayo contrarreloj", category: "Lógica", color: "#c9d9ff", glyph: "⏱️",
+    id: "ensayo-contrarreloj", parallel: s => s.phase === "answer", title: "Ensayo contrarreloj", category: "Lógica", color: "#c9d9ff", glyph: "⏱️",
     min: 2, max: 12, time: "12–18 min",
     summary: "Dos equipos, tareas encadenadas y un solo refuerzo. Descubrí dónde ahorrará más tiempo.",
     rules: [

@@ -574,3 +574,17 @@ legend { font-weight: 830; padding: 0; margin-bottom: 6px; }
 .rules-list li::before { content: counter(rule); position: absolute; left: 12px; top: 10px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--white); font-size: 13px; font-weight: 800; }
 .rules-list .rule-lead, .rules-list .rule-line { display: block; }
 .rules-list .rule-line { margin-top: 3px; }
+
+/* Sala multidispositivo */
+.room-code { font-size: clamp(2.6rem, 14vw, 4.2rem); font-weight: 900; letter-spacing: .18em; text-align: center; margin: 4px 0; font-variant-numeric: tabular-nums; }
+.room-roster { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
+.room-roster li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--white); font-weight: 700; }
+.room-roster .dot { width: 10px; height: 10px; border-radius: 50%; background: #2f9e44; flex: none; }
+.room-roster .off .dot { background: #b0a79f; }
+.room-roster li small { margin-left: auto; color: var(--muted); font-weight: 600; }
+.room-roster .link-button { margin-left: auto; background: none; border: 0; color: #93240f; font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; }
+.room-banner { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: #fff4cc; font-weight: 700; font-size: .92rem; }
+.room-wait { text-align: center; }
+.room-wait .pulse { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); margin: 14px auto; animation: room-pulse 1.2s ease-in-out infinite; }
+@keyframes room-pulse { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .room-wait .pulse { animation: none; opacity: .6; } }

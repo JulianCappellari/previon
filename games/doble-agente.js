@@ -34,7 +34,7 @@
   }
 
   Kit.register({
-    id: "doble-agente", title: "Doble Agente en la Previa", category: "Psicología", color: "#ffe48a", glyph: "🕶️",
+    id: "doble-agente", parallel: s => ["role", "wake"].includes(s.phase), title: "Doble Agente en la Previa", category: "Psicología", color: "#ffe48a", glyph: "🕶️",
     min: 5, max: 12, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Interpol contra Sindicato, con agentes durmientes que cambian de bando en la ronda 3. ¿Quién sigue de tu lado?",
     rules: [

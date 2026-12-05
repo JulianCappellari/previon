@@ -26,6 +26,7 @@
       "El objetivo es que todos escriban lo mismo. El puntaje es compartido y sube cuanto antes coincidan, con un máximo de ocho rondas para lograrlo."
     ],
     fmt: v => v + " pts",
+    parallel: s => s.phase === "write",
 
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
@@ -44,7 +45,7 @@
         const last = s.rounds[s.rounds.length - 1];
         return {
           title: s.converged ? "¡Telepatía total!" : "Todavía no coinciden", tag: "Ronda " + s.rounds.length, progress,
-          body: `<ul>${last.map((w, i) => `<li>${Kit.esc(s.players[i])}: <strong>${Kit.esc(w)}</strong></li>`).join("")}</ul>${Kit.helper(s.converged ? "Convergieron en " + s.rounds.length + " rondas." : "Escriban una palabra que conecte todas estas.")}<div>${Kit.btn(s.converged ? "Ver resultado" : "Siguiente ronda", "next")}</div>`
+          body: `<ul>${last.map((w, i) => `<li>${Kit.esc(s.players[i])}: <strong>${Kit.esc(w)}</strong></li>`).join("")}</ul>${Kit.helper(s.converged ? "Convergieron en " + s.rounds.length + (s.rounds.length === 1 ? " ronda." : " rondas.") : "Escriban una palabra que conecte todas estas.")}<div>${Kit.btn(s.converged ? "Ver resultado" : "Siguiente ronda", "next")}</div>`
         };
       }
       const seat = s.cursor;
@@ -82,7 +83,7 @@
       return "Ese paso no está disponible.";
     },
 
-    final(s) { return Kit.helper(s.converged ? "Sincronía total en " + s.rounds.length + " rondas." : "No lograron converger: la próxima sale."); },
+    final(s) { return Kit.helper(s.converged ? "Sincronía total en " + s.rounds.length + (s.rounds.length === 1 ? " ronda." : " rondas.") : "No lograron converger: la próxima sale."); },
 
     auto(s, r) {
       if (s.phase === "reveal") return ["next", ""];

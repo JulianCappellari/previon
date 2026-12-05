@@ -27,7 +27,7 @@
   }
 
   Kit.register({
-    id: "congreso", title: "El Congreso", category: "Estrategia", color: "#e8e0f5", glyph: "🏛️",
+    id: "congreso", parallel: s => ["agenda", "vote"].includes(s.phase), title: "El Congreso", category: "Estrategia", color: "#e8e0f5", glyph: "🏛️",
     min: 4, max: 8, time: "25–35 min", device: "1 celu que se pasa",
     summary: "Cada persona es un legislador con una agenda secreta. Se aprueban leyes con votos, favores y promesas que se pueden romper.",
     rules: [

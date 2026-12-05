@@ -328,7 +328,7 @@
     s.targetCount = Kit.take(s, "coincidencia-ideal-" + s.players.length, [2, 3, 4].filter(count => count < s.players.length));
   }
   register(flow({
-    id: "ni-tan-raro", title: "Ni Tan Raro", category: "Palabras y actuación", glyph: "🧩", color: "#bfdaca",
+    id: "ni-tan-raro", parallel: s => s.phase === "answer", title: "Ni Tan Raro", category: "Palabras y actuación", glyph: "🧩", color: "#bfdaca",
     summary: "Pensá palabras que se le ocurran a un par de amigos. Si las pone toda la mesa, no valen.",
     rules: [
       "Leé la letra inicial, las categorías y el número de coincidencias que pide la ronda. Escribí una palabra por categoría en privado.",
@@ -387,7 +387,7 @@
     s.cursor = 0; s.logs = []; s.votes = []; s.phase = "relay";
   }
   register(flow({
-    id: "cadena-pinchada", title: "Cadena Pinchada", category: "Engaño", glyph: "⛓️", color: "#f2cee0",
+    id: "cadena-pinchada", parallel: s => s.phase === "vote", title: "Cadena Pinchada", category: "Engaño", glyph: "⛓️", color: "#f2cee0",
     options: mode("Canal", "Texto de memoria", "Susurro", "Mímica", "Sin saboteador"),
     summary: "Pasá una frase de memoria. Alguien quiere que al último le llegue una palabra de más.",
     rules: [

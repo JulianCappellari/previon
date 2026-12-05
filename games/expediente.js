@@ -97,7 +97,7 @@
   const listHtml = items => items.length ? `<ul>${items.map(i => `<li>${Kit.esc(i)}</li>`).join("")}</ul>` : Kit.helper("Todavía nada.");
 
   Kit.register({
-    id: "expediente", title: "Expediente", category: "Lógica", color: "#ffd9b8", glyph: "🗂️",
+    id: "expediente", parallel: s => ["read", "vote", "unmask"].includes(s.phase), title: "Expediente", category: "Lógica", color: "#ffd9b8", glyph: "🗂️",
     min: 4, max: 12, time: "25–35 min", device: "1 celu que se pasa",
     summary: "Caso policial con evidencia repartida entre todos. Puede haber un Encubridor con una carta falsa y alguien con una pista contaminada.",
     rules: [

@@ -138,7 +138,7 @@
   };
 
   Kit.register({
-    id: "sobreviviente", title: "Sobreviviente", category: "Conocimiento", color: "#d6f5d0", glyph: "👻",
+    id: "sobreviviente", parallel: s => s.phase === "answer", title: "Sobreviviente", category: "Conocimiento", color: "#d6f5d0", glyph: "👻",
     min: 5, max: 12, time: "10–15 min", device: "1 celu que se pasa",
     summary: "Trivia con eliminación: quien se equivoca queda fuera pero vuelve como Fantasma y maldice a los que siguen vivos.",
     rules: [

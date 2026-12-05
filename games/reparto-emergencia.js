@@ -60,7 +60,7 @@
 
   Kit.repartoCases = cases;
   Kit.register(Kit.flow({
-    id: "reparto-emergencia", title: "Reparto de emergencia", category: "Lógica", color: "#e5dcff", glyph: "🎭",
+    id: "reparto-emergencia", parallel: s => s.phase === "answer", title: "Reparto de emergencia", category: "Lógica", color: "#e5dcff", glyph: "🎭",
     min: 2, max: 12, time: "10–18 min",
     summary: "Falta cubrir un puesto. Elegí la única capacitación que permite repartir todos los roles.",
     rules: [

@@ -67,7 +67,7 @@
   }
 
   Kit.register({
-    id: "ultimo-vuelo", title: "Último Vuelo a Ezeiza", category: "Historias", color: "#e7c7ff", glyph: "✈️",
+    id: "ultimo-vuelo", parallel: s => ["read", "alloc"].includes(s.phase), title: "Último Vuelo a Ezeiza", category: "Historias", color: "#e7c7ff", glyph: "✈️",
     min: 4, max: 10, time: "25–35 min", device: "1 celu que se pasa",
     summary: "Varados por una tormenta con 3 asientos disponibles: ¿juntan un chárter para todos o se pelean cada lugar?",
     rules: [

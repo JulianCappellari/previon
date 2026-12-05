@@ -171,7 +171,7 @@
   }
 
   Kit.register({
-    id: "codigo-bunker", title: "Código Búnker", category: "Lógica", color: "#c9d9ff", glyph: "🔐",
+    id: "codigo-bunker", parallel: s => s.phase === "read", title: "Código Búnker", category: "Lógica", color: "#c9d9ff", glyph: "🔐",
     min: 3, max: 10, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Una clave de 5 dígitos distintos y reglas repartidas entre todos. Compren escaneos, negocien y abran el búnker antes que nadie.",
     rules: [

@@ -122,7 +122,7 @@
   }
 
   Kit.register({
-    id: "bolsa-valores", title: "Bolsa de Valores Humana", category: "Cultura", color: "#b9d4fa", glyph: "📈",
+    id: "bolsa-valores", parallel: s => ["invest", "answer"].includes(s.phase), title: "Bolsa de Valores Humana", category: "Cultura", color: "#b9d4fa", glyph: "📈",
     min: 3, max: 12, time: "15–20 min", device: "1 celu",
     summary: "No hace falta saber la respuesta: hace falta saber quién en la mesa la sabe. Invertí en tus amigos.",
     rules: [

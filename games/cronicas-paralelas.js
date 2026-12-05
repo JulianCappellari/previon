@@ -80,7 +80,7 @@
   }
 
   Kit.register({
-    id: "cronicas-paralelas", title: "Crónicas Paralelas", category: "Historias", color: "#e7c7ff", glyph: "📖",
+    id: "cronicas-paralelas", parallel: s => ["setup", "vote", "mvp"].includes(s.phase), title: "Crónicas Paralelas", category: "Historias", color: "#e7c7ff", glyph: "📖",
     min: 4, max: 10, time: "30–40 min", device: "1 celu que se pasa",
     summary: "Una aventura de 5 actos protagonizada por ustedes, con sus objetos ridículos, miedos absurdos y talentos dudosos.",
     rules: [

@@ -34,7 +34,7 @@
   }
 
   Kit.register({
-    id: "partido-arreglado", title: "Partido Arreglado", category: "Fútbol", color: "#ffe0c4", glyph: "💸",
+    id: "partido-arreglado", parallel: s => ["role", "vote", "accuse"].includes(s.phase), title: "Partido Arreglado", category: "Fútbol", color: "#ffe0c4", glyph: "💸",
     min: 5, max: 10, time: "25–30 min", device: "1 celu que se pasa",
     summary: "El plantel juega una final de cinco jugadas, pero uno de los jugadores está comprado y quiere perderla.",
     rules: [

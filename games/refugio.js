@@ -31,7 +31,7 @@
   }
 
   Kit.register({
-    id: "refugio", title: "Refugio", category: "Cooperación", color: "#e4ead8", glyph: "🏚️",
+    id: "refugio", parallel: s => ["role", "vote", "accuse"].includes(s.phase), title: "Refugio", category: "Cooperación", color: "#e4ead8", glyph: "🏚️",
     min: 5, max: 10, time: "40–60 min", device: "1 celu que se pasa",
     summary: "El grupo sobrevive seis noches con raciones limitadas. Cada noche dos exploradores informan por qué ruta salir, pero uno del grupo es saboteador.",
     rules: [

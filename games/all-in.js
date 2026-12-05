@@ -118,7 +118,7 @@
   const stageName = ["Antes de las pistas", "Pista pública 1", "Pista pública 2", "Pista pública 3"];
 
   Kit.register({
-    id: "all-in", title: "All In", category: "Conocimiento", color: "#ffd0d8", glyph: "🃏",
+    id: "all-in", parallel: s => s.phase === "seal", title: "All In", category: "Conocimiento", color: "#ffd0d8", glyph: "🃏",
     min: 3, max: 8, time: "20–30 min", device: "1 celu que se pasa",
     summary: "Póker donde la mano es una pregunta numérica: pistas privadas de calidad desigual, pistas públicas y reescritura pagada.",
     rules: [

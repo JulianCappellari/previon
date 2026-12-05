@@ -481,6 +481,7 @@
   function quiz(info, getDeck) {
     return Kit.flow({
       ...info, category: "Fútbol", color: "#bde8a6", glyph: "⚽", min: 2, max: 12,
+      parallel: s => s.phase === "answer",
       start(s) {
         s.adaptive = true;
         s.deck = getDeck(s).map(card => focusCard(variedCard(card, s), s));

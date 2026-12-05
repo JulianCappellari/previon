@@ -27,3 +27,6 @@
 - 2026-12-05 PREVION-023: Prófugo sorteado + revancha; rediseño de Golpe, Sala de Espejos y Subasta; 225 pruebas PASS.
 - 2026-12-05 PREVION-024: tercera pasada (botones muertos, entradas basura); fix Telepatía, textos Cártel y Oráculo; 226 PASS.
 - 2026-12-05 PREVION-025: favoritos, búsqueda, cancelar partida desde portada, reglas con negrita, grafo con Eurocopa/Copa América/Mundial femenino, precarga del banco de fútbol; 228 PASS.
+- 2026-12-05 PREVION-026: reauditoría sin cambios de código. Barrido en Chrome de los 99 juegos (vista y reglas) sin errores; balance por roles medido con bots, no concluyente (Prófugo, Paciente Cero, Refugio).
+- PREVION-022 (2026-12-05, Claude Code): modo "Jugar en red" (sala multidispositivo, anfitrión autoritativo, PeerJS). room.js (lógica pura), room-ui.js (red+UI), fase paralela vía `parallel(s)` en juegos. 237 pruebas PASS. Pendiente: probar en celus reales, ampliar `parallel` a más juegos, Nivel 3. Ver docs/MULTIDISPOSITIVO.md.
+- PREVION-023 (2026-12-05, Claude Code): pulido de la sala en red: `parallel` en 30+ juegos (verificado equivalente a turnos), latidos, retomar sala del anfitrión, sanitización, aviso accesible, repetir juego, prueba de interfaz con jsdom. 241 pruebas PASS (2 se omiten sin jsdom). Pendiente: probar con celus reales; sin commit.

@@ -59,7 +59,7 @@
   }
 
   Kit.register({
-    id: "tribunal-medianoche", title: "Tribunal de Medianoche", category: "Historias", color: "#e7c7ff", glyph: "⚖️",
+    id: "tribunal-medianoche", parallel: s => s.phase === "roles", title: "Tribunal de Medianoche", category: "Historias", color: "#e7c7ff", glyph: "⚖️",
     min: 5, max: 12, time: "30–40 min", device: "1 celu que se pasa",
     summary: "Un juicio donde las pruebas cambian en vivo: tachá, plantá pistas falsas y descubrí quién manipuló qué.",
     rules: [

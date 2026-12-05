@@ -48,7 +48,7 @@
   }
 
   Kit.register({
-    id: "margen-error", title: "Margen de Error", category: "Conocimiento", color: "#e0f0ff", glyph: "🎯",
+    id: "margen-error", parallel: s => s.phase === "range", title: "Margen de Error", category: "Conocimiento", color: "#e0f0ff", glyph: "🎯",
     min: 3, max: 12, time: "10–15 min", device: "1 celu que se pasa",
     summary: "Respondés con un rango en vez de un número. Un rango angosto da mucho, uno enorme es seguro pero da poco, y podés apostar contra el rango de otra persona.",
     rules: [

@@ -46,7 +46,7 @@
   }
 
   Kit.register({
-    id: "golpe-banco", title: "El Golpe al Banco Central", category: "Historias", color: "#e7c7ff", glyph: "🏦",
+    id: "golpe-banco", parallel: s => ["plan", "pick"].includes(s.phase), title: "El Golpe al Banco Central", category: "Historias", color: "#e7c7ff", glyph: "🏦",
     min: 4, max: 10, time: "25–30 min", device: "1 celu que se pasa",
     summary: "Una banda coordina el asalto a cuatro salas y, en la bóveda, cada uno decide si cubre a todos o traiciona.",
     rules: [
