@@ -215,7 +215,7 @@ const Kit = (() => {
     };
     CATALOG.push({
       id: def.id, title: def.title, category: def.category, color: def.color, cover: def.cover || def.color,
-      min: def.min, max: def.max || 8, time: def.time, glyph: def.glyph, summary: def.summary,
+      min: def.min, max: def.max || 8, time: def.time, image: def.image || "covers/" + def.id + ".webp", summary: def.summary,
       rules: def.rules, options: def.options || [], module: true, device: def.device || "", recent: Boolean(def.recent)
     });
     if (variants[def.id]) attachVariants(def.id);

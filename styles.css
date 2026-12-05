@@ -509,7 +509,6 @@ legend { font-weight: 830; padding: 0; margin-bottom: 6px; }
 }
 
 /* Juegos modulares */
-.cover-glyph { font-size: 4.4rem; line-height: 1; filter: drop-shadow(2px 3px 0 rgb(32 28 27 / .18)); user-select: none; }
 .g-form { display: grid; gap: 14px; }
 .alert-line { color: #93240f; font-weight: 800; }
 .time-up output { color: #93240f; font-weight: 950; }

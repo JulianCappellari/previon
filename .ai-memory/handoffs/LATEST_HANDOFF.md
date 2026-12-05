@@ -2,16 +2,16 @@
 - From agent: Codex
 - To agent: any
 - Timestamp: 2026-12-04 (America/Buenos_Aires)
-- Branch / HEAD: Repositorio Git, HEAD 2cccca6 al iniciar, con trabajo previo sin commit.
-- Active task ID: PREVION-013
-- Prompt IDs: P-20261204-013
+- Branch / HEAD: main. Las portadas se prepararon sobre 93edfb6. Consultar Git para la revisión actual.
+- Active task ID: PREVION-014
+- Prompt IDs: P-20261204-014
 - Status: DONE
-- Verified completed work: Búsqueda con vetos y caminos comprobables. 96 tarjetas de Rutas y desvíos. Nueva ficha Ensayo contrarreloj con 230 escenarios y motor exacto. Prototipo de emparejamiento para Reparto de emergencia. dist/ y previon-pwa.zip versión 8dfd27d92d1be0e0.
-- Unfinished work and known failures: Reparto de emergencia aún no se ubica en catálogo. Pendientes dificultad presencial y auditoría histórica de los vínculos de fútbol del banco.
-- Tests: 193 pruebas Node PASS. Chrome verificó Ensayo completo, variante offline y veto/atajo del Hilo Rojo en cinco anchos. ZIP cotejado contra los 98 archivos de dist y fuentes.
-- Decisions / invariants: Trayectorias y relaciones de compañeros conservan semánticas propias. Las tarjetas de ruta tienen un mínimo único en el banco. Los casos de planificación requieren una intervención óptima única. El reparto sigue como prototipo con motor comprobado.
-- Next action: Evaluar dificultad con una mesa real. Si se quiere llevar el reparto al catálogo, conectar el motor probado al traspaso y puntaje.
-- Read next: [Contexto](../PROJECT_CONTEXT.md), [checkpoint](../ACTIVE_TASK.md), [sesión](../sessions/2026-12/PREVION-013.md).
+- Verified completed work: 98 portadas WebP en el catálogo, con 92 ilustraciones nuevas y las seis originales. dist/ y previon-pwa.zip versión 77d2270b2027e0e0.
+- Unfinished work and known failures: Sin fallos detectados en portadas. Pendientes previos intactos en la sesión PREVION-013.
+- Tests: 194 pruebas Node PASS. Chrome verificó las 98 portadas online y offline, filtro por teclado y cinco anchos. ZIP de 190 archivos igual a dist y fuentes.
+- Decisions / invariants: Cada ficha tiene su WebP. La carga del catálogo es diferida y el worker precachea el conjunto. Los nombres de juego se mantienen como texto.
+- Next action: Si se incorpora un juego, adjuntar su portada correspondiente.
+- Read next: [Contexto](../PROJECT_CONTEXT.md), [checkpoint](../ACTIVE_TASK.md), [sesión](../sessions/2026-12/PREVION-014.md).
 - Confidence: Código, pruebas y navegador local verificados. Hosting público y balance presencial pendientes.
 
 

@@ -350,8 +350,7 @@ function renderCatalog() {
   byId("game-grid").innerHTML = visible.map(config => `
     <article class="game-card" style="--color:${config.color}; --cover:${config.cover || config.color}">
       <div class="cover">
-        ${config.glyph ? `<span class="cover-glyph" aria-hidden="true">${config.glyph}</span>` :
-          `<img src="assets/${config.image}" alt="" width="440" height="440" loading="lazy">`}
+        <img src="assets/${html(config.image)}" alt="" width="440" height="440" loading="lazy" decoding="async">
         <span class="cover-tag">${config.category}</span>
       </div>
       <div class="card-body">

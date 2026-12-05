@@ -11,6 +11,19 @@ for (const file of fs.readdirSync(dir).filter(name => name.endsWith(".js")).sort
   new Function("Kit", "CATALOG", fs.readFileSync(path.join(dir, file), "utf8"))(Kit, CATALOG);
 }
 
+test("cada ficha del catálogo tiene una portada WebP propia", () => {
+  const { CATALOG: original } = require("../data.js");
+  const images = new Set();
+  for (const entry of [...original, ...CATALOG]) {
+    assert.match(entry.image, /^(covers\/)?[a-z0-9-]+\.webp$/, entry.id);
+    assert.ok(!images.has(entry.image), entry.id + " comparte portada con otro juego");
+    images.add(entry.image);
+    const file = fs.readFileSync(path.join(__dirname, "..", "assets", entry.image));
+    assert.equal(file.toString("ascii", 0, 4), "RIFF", entry.id);
+    assert.equal(file.toString("ascii", 8, 12), "WEBP", entry.id);
+  }
+});
+
 function bot(seed) {
   let a = seed;
   return () => {

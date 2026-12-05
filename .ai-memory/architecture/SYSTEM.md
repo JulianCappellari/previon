@@ -1,11 +1,12 @@
 # System
 
-Updated 2026-12-04. Agent Codex. Verificado hasta PREVION-013.
+Updated 2026-12-04. Agent Codex. Verificado hasta PREVION-014.
 
 - index.html carga styles.css, data.js, engine.js, kit.js, games/*.js y app.js con scripts diferidos. tools/sync-games.js enlaza los archivos de juegos en orden alfabético.
 - data.js contiene catálogo, reglas, bancos base y combinaciones para los seis juegos originales. Minuto 90 enfrenta decisiones entre pares, con rivales rotativos.
 - engine.js guarda estado de mesa, turno y puntajes y aplica las reglas sin DOM. Node importa el mismo código para verificarlo.
 - Kit.register agrega fichas al catálogo. Kit.flow convierte etapas y campos declarados en pantallas y valida acciones. Kit.variant agrega versiones a la ficha original y despacha usando la edición guardada en el estado.
+- Cada ficha declara una imagen WebP. Kit.register usa assets/covers/<id>.webp para los módulos y data.js conserva las seis ilustraciones originales. El catálogo carga diferidamente. El worker precachea cada imagen y una prueba confirma el enlace por ficha.
 - Kit.nextSeed avanza una secuencia de 32 bits distinta por ficha. Kit.draw prioriza huellas inéditas y luego las menos recientes. Kit.scenario recorre combinaciones de dimensiones finitas. El historial usa claves previon.draw.v1 en localStorage y fallback en memoria, sin nombres ni respuestas privadas.
 - Kit.skillTier y Kit.recordSkill calibran por dominio con un máximo de 12 proporciones de aciertos. La prioridad de nivel no se adelanta a una huella inédita. Los juegos registran resultados agregados al resolver cada ronda.
 - games/futbol-banco.js usa el mismo cálculo para los puntos y la devolución. Resume resultados por tarjeta y alimenta cuatro conceptos (orden, pruebas, vínculos y tablas) por área. La selección usa los conceptos débiles como desempate dentro del nivel preferido.
