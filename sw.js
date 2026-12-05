@@ -1,8 +1,8 @@
 "use strict";
 /* Generado por tools/build-sw.js. */
-const VERSION = "b77f7bd5e6d95eee";
+const VERSION = "99eabfe77c0abbaf";
 const FILES = {
-  "app.js": "2f554bc1acfea2ff13cf2faffa523b3f4408caadfd53637a097355ba751ebac8",
+  "app.js": "454a9b173fc5db87ddf22091d8b4b7827ffbc774593d6b174bbfe110c6990ed9",
   "assets/codigo.webp": "2ea64e155286113b64e65723b22a28821132f17a297bd2c39720182351173062",
   "assets/covers/abogado-diablo-sa.webp": "556a265da6f485fe2bad15b205d9531fd28f7b99980962ecaf575c6def4ba95a",
   "assets/covers/all-in.webp": "d471af105457140e9728a6e27fa0c87b4e70e4f729b235cc5a344322a01f6117",
@@ -98,17 +98,18 @@ const FILES = {
   "assets/covers/var-cabina.webp": "34ec40e5fb862b7e51d6eccc7e73955e9e3469ae925ee4dedffdb5edcea1cbd3",
   "assets/covers/voz-cambiada.webp": "e7532dd9714574fcd7dff6611ff776394f488281a99719ef5a65ac39b46594a8",
   "assets/domino.webp": "8f0c9a54a8ac98c9968c684e84403287545427997e5648a192882c6f6835950d",
-  "assets/favicon.png": "6a4fa1e2fb60e807155442911c2e4a5faef7fcbe47d35f4a8fb4663a1e3014b3",
+  "assets/favicon.png": "48f33677f45bf429c40d435f06a8bfb9779fcf9e09a3259ec7f25c4fd2bb3cff",
   "assets/futbol.webp": "41e64cf5a040922668061885b7d5ae1b95859c4ea87370a7f59a4e66bb1e12ad",
-  "assets/icons/apple-touch-icon.png": "8b7dd4357f7ee3b094860cfae87c5cfa8b588f79eacfb6a6b1e9547020bf9491",
-  "assets/icons/icon-192.png": "289d79ff7a25a582dc95138f49c9d9adabd6fe2c7c4e3ddbfb1484ec7b2894c2",
-  "assets/icons/icon-512.png": "2ac9335ad7bdb46783e4b06b32dba34df6b06e48a27236df70e504aff775e217",
-  "assets/icons/maskable-512.png": "0058f07e3d5f68234ade92b582a6ffea73e230f4e964cc0474bf39db99f41be4",
+  "assets/icons/apple-touch-icon.png": "b6211ecc068751d76c64f89b5d5cc13ea41343520c0332ec5a46c4d402e7361f",
+  "assets/icons/icon-192.png": "58e541c9c646e18513f3413e5b2cdc4b07677cc86a3dc1f85f46c65a2182af9b",
+  "assets/icons/icon-512.png": "73ebe1906ef8d0c2f702e6e6bd2b3d729c35986ad1614ef0237a2a81e9d77b2b",
+  "assets/icons/maskable-512.png": "5df71b71ee2ac5ca076a5b60412d5d9012fdcac292cfff80f1ecbb113ffa8000",
   "assets/lectura.webp": "a3fb2b8bf2c6dcb4d8f867940ca2ac622cc5e6e3918306788320137d33f49e61",
+  "assets/og-image.png": "df717cf5625461e790b9858e30569fd654ff66d688b3e508a5fbe10df8832ff1",
   "assets/pacto.webp": "39ff4953642bf79e3880023e95280a3021b05f93ef7bc0dbf15574a13faacba7",
   "assets/previon.webp": "4560cfcc0330e9fe9f6e46958b564a10638b4e3bbd8d2f3fa7fad3b688c72af9",
   "assets/subasta.webp": "4abc0ceeea946861092bf37a02e2868aaa984af36600ae3f4460ee1328a1ddf8",
-  "data.js": "2f4eb73c3fc852fe1ac38e664213506f80dd4a35218128dd4419251e9fe59a42",
+  "data.js": "f1e0efb2b481da84c39c1277f9a40c2c6c559bcebdf1c72935d3c1e990717949",
   "engine.js": "0fe6c452072a3caca2cd56905141085354fb276f9069182a4b67a785907692ab",
   "games/abogado-diablo-sa.js": "e1f987cb14983af984de818df63f688a754e95b9edf44738f7dc621e60c891fb",
   "games/all-in.js": "60ea3cc5d593408375ad8d13c7df9dc898501bcba4f9491df2bd80fffadf4e61",
@@ -140,7 +141,7 @@ const FILES = {
   "games/expediente.js": "fbe4fd7940771be1d50f89f2464bc8baf6b653b49d4f37a63285b031db94a75f",
   "games/farol-enciclopedico.js": "c1d993584f738a3c0e625b6eace6eac2f8e3326d717f59b11b647cebd1d8062c",
   "games/futbol-banco.js": "89e732499c9b4d5973b5369ff1feccf95da039361085e598c23828dd44fff64d",
-  "games/futbol-fabrica.js": "ffb4e6211ca1281c028d2a6f3bc77d69ea8848afa88e886497d07421bc638ad9",
+  "games/futbol-fabrica.js": "4cc41ad0f04a7a774d43594ae2e0180c84ac4163c9ba98398bc530864af340a8",
   "games/futbol-formatos.js": "e9f48b0680606731ebb0e590cce1c66abdf74e1786f409b8aa25b4906cd24b2a",
   "games/futbol-grafo.js": "14970245390ea0ad989d33efe60453183035089c8cd3c667c8e8302af607ee5b",
   "games/futbol-inferencias.js": "b1413a30b0e99945116e212e22aaa642b96bee9d093b842691dce26e211e2f42",
@@ -182,20 +183,21 @@ const FILES = {
   "games/social-roles.js": "128d0811427f921b6b99566a0f318e3a509c550c473c2a62d3007592c3669fcc",
   "games/social-variantes.js": "ef5aca2db9ad141e2e802a9e7bbea63de64e0257b6d2807afe16639555ef59b2",
   "games/subasta-tiempo.js": "5a0c3ead16745658b4d8a673f4a67f497bb53f458cb973ca73f3e62287f792e1",
-  "games/telepatia.js": "338c769b7519c93951d2bf930439a2c05075e1e982ef8188adf825baaa13fefb",
+  "games/telepatia.js": "8f58979ba83594c019421cba3c8b302e9cac3776736747878adbdb777b35bca5",
   "games/titulares-manana.js": "6453372e27d23aef90392190dbead40cb652183915a9a7d8c1e91e2efa2dc4af",
   "games/tribunal-medianoche.js": "75757aedae1d72ae1b944cd69e20a91267d13d57ff86e1a07ca7cf20d098b130",
   "games/trunfo-ciegas.js": "b0474223b447bbeb9b1d6734a67e50137e50639b388d15a3245d9a8a4b1cea5d",
   "games/ultimo-vuelo.js": "b5e9b711ffdf0d1ba3499939d8cd131a0817719af93602ef3ca819e97d53e4f2",
   "games/var-cabina.js": "3f8fc7c9c271ac0fd86c321d37a35332ba000d0634504184d01db78bd4065772",
-  "index.html": "3ae6f04a417d881cf64d5fd96952ce75ecc435c6c61a78ee288049a174ebb4ac",
+  "index.html": "15e017a59c9f645038b328a9c32242820b0232e5500450c65a0c22b171bce00a",
   "kit.js": "9544980403988b067208b3569818c5df1f2683f5f99be3bc81aba918488462cb",
   "manifest.webmanifest": "6ebe2318a77e25c454626aa26c192472f5d9fa44f2e28b02780eaab3934470cb",
   "pwa.js": "581a5b601c5fd0652233d5b8eca72bcdcdae0c8fe409688bb3f247c371a16ab8",
-  "room-ui.js": "905b85f7c8f4798bbbb84a6e9df76506b8026fafb505e07d66664f6f49fa6eba",
+  "room-ui.js": "25741531063619ffc4259023f0f2fc001ec463b44392e53e40ea8f7b611f3389",
   "room.js": "1785c39957df364ac3778c4060b5c029cc9b01cf2c878424ffae1c1ff6a7774e",
-  "styles.css": "890788198e54a26847dae6b759008799d0c5b504d19dd6a6b8cb1b2a34aeddd0",
-  "vendor/peerjs.min.js": "7604d8c31bec4f134b0d15c2d80b1d095ea18af005354f439f14291fcd7b4168"
+  "styles.css": "52017bf90eb1c5fc4eb58a9d8bdd18b7db54c35f831e011e612f935e5dee5657",
+  "vendor/peerjs.min.js": "7604d8c31bec4f134b0d15c2d80b1d095ea18af005354f439f14291fcd7b4168",
+  "vendor/qrcode.js": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c"
 };
 
 const SCOPE = self.registration.scope;

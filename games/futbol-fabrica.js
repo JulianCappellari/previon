@@ -573,8 +573,23 @@
           ...rows.map(row => part("¿En qué país se juega «" + row[2] + "»?", row[3], [Object.keys(confederationOf).find(country => country !== row[3])]))
         ],
         rows.map(row => row[0] + "–" + row[1] + " es «" + row[2] + "» (" + row[3] + ")").join(". ") + ".",
-        "", { pairs: 3 }));
+        "", { pairs: 3, level: 3 }));
     }
+  }
+  // Escalones previos: sin ellos, el 99 % del área de clubes eran tarjetas de seis respuestas y nadie podía bajar de nivel.
+  const mixCard = (rows, level) => card("Mesa de clásicos · " + rows.map(row => row[0]).join(" / "),
+    rows.length === 1 ? "Identificá al rival del club en el cruce nombrado y después el país donde se juega." :
+      "Dos clásicos se mezclaron en la grilla. Identificá al rival de cada club en el cruce nombrado y después el país donde se juega.",
+    [
+      ...rows.map(row => part("Rival de " + row[0] + " en «" + row[2] + "»", row[1], row[5].slice(0, 1))),
+      ...rows.map(row => part("¿En qué país se juega «" + row[2] + "»?", row[3], [Object.keys(confederationOf).find(country => country !== row[3])]))
+    ],
+    rows.map(row => row[0] + "–" + row[1] + " es «" + row[2] + "» (" + row[3] + ")").join(". ") + ".",
+    "", { pairs: rows.length, level });
+  for (const row of rivalries) mixCards.push(mixCard([row], 1));
+  for (let i = 0; i < count; i++) for (const step of [3, 7, 11]) {
+    const rows = [rivalries[i], rivalries[(i + step) % count]];
+    if (new Set(rows.flatMap(row => row.slice(0, 2))).size === 4 && rows[0][3] !== rows[1][3]) mixCards.push(mixCard(rows, 2));
   }
   expanded["tribunas-gemelas"].push(...mixCards);
 })();

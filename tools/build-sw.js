@@ -5,7 +5,7 @@ const path = require("node:path");
 const { createHash } = require("node:crypto");
 
 const root = path.resolve(__dirname, "..");
-const shared = ["index.html", "manifest.webmanifest", "styles.css", "data.js", "engine.js", "kit.js", "pwa.js", "room.js", "room-ui.js", "vendor/peerjs.min.js", "app.js"];
+const shared = ["index.html", "manifest.webmanifest", "styles.css", "data.js", "engine.js", "kit.js", "pwa.js", "room.js", "room-ui.js", "vendor/peerjs.min.js", "vendor/qrcode.js", "app.js"];
 const assetTypes = { ".png": "image/png", ".webp": "image/webp" };
 
 function publicFiles(folder) {

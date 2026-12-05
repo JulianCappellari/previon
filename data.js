@@ -252,6 +252,26 @@ function deductionCodes(pool) {
 
 const codeBank = [...CODE_CARDS, ...generatedCodes];
 
+/* Condiciones que cada pista impone sobre un código (x, y, z). Sirven para contar cuántos códigos siguen siendo posibles. */
+function codeConstraints({ answer, kind, rules }) {
+  const [a, b, c] = [...answer].map(Number);
+  if (rules) return rules.map(name => (...code) => CODE_CLUE_RULES[name].value(a, b, c) === CODE_CLUE_RULES[name].value(...code));
+  return {
+    offset: [(x, y, z) => a + b + c === x + y + z, (x, y) => b - a === y - x, (_, y, z) => c - b === z - y],
+    product: [(x, y, z) => a + b + c === x + y + z, (x, _, z) => a * c === x * z, (x, _, z) => (a < c) === (x < z)],
+    weighted: [(x, y, z) => 2 * a + b + 2 * c === 2 * x + y + 2 * z, (x, y, z) => a + b + c === x + y + z, (x, _, z) => a - c === x - z],
+    pairs: [(x, y) => a + b === x + y, (_, y, z) => b + c === y + z, (x, _, z) => a + c === x + z]
+  }[kind];
+}
+
+const ALL_CODES = Array.from({ length: 1000 }, (_, index) => String(index).padStart(3, "0")).filter(code => new Set(code).size === 3);
+
+/* Códigos que cumplen las primeras `clues` pistas abiertas de la carta. */
+function codeCandidates(card, clues) {
+  const rules = codeConstraints(card).slice(0, clues);
+  return ALL_CODES.filter(code => rules.every(rule => rule(...[...code].map(Number))));
+}
+
 const estimatesBySetup = Array.from({ length: 32 }, (_, i) => {
   const people = 12 + i, rounds = 3 + i % 11, extra = 3 + i % 5;
   const total = people * rounds * (rounds - 1) / 2;
@@ -331,4 +351,4 @@ const BANK = {
   lectura: [...INTENT_CARDS, ...generatedIntents, ...newIntents]
 };
 
-if (typeof module !== "undefined") module.exports = { CATALOG, BANK, CODE_CLUE_RULES };
+if (typeof module !== "undefined") module.exports = { CATALOG, BANK, CODE_CLUE_RULES, codeCandidates };

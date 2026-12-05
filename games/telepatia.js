@@ -11,6 +11,9 @@
     ["Entre cuatro y seis letras", word => word.length >= 4 && word.length <= 6],
     ["Al menos cinco letras y contiene una «a»", word => word.length >= 5 && word.includes("a")]
   ];
+  /* En mesas grandes exigir a todos la misma palabra era casi imposible: se admite que una cuarta parte de la mesa quede afuera. */
+  const need = n => n <= 4 ? n : n - Math.floor(n / 4);
+  const biggestGroup = words => { const counts = new Map(); words.forEach(w => counts.set(canon(w), (counts.get(canon(w)) || 0) + 1)); return Math.max(...counts.values()); };
   const ruleFor = s => s.rulesOfRound && prompts[s.rulesOfRound[s.rounds.length % s.rulesOfRound.length]];
   const prohibited = s => s.rounds.length ? s.rounds.at(-1) : s.seeds;
   const allowed = (s, word) => !ruleFor(s) || (ruleFor(s)[1](Kit.norm(word)) && !prohibited(s).some(item => canon(item) === canon(word)));
@@ -23,7 +26,7 @@
       "Lean las dos palabras iniciales. En secreto, cada persona escribe una sola palabra que pueda conectar las dos.",
       "Se revelan todas las respuestas juntas. Si no coincidieron, esas palabras se convierten en el nuevo punto de partida. Buscá una que las conecte respetando la condición de letras de la ronda.",
       "No podés volver a cargar tal cual una de las palabras que te toca conectar. Elegí pensando también en cómo puede estar asociando el resto.",
-      "El objetivo es que todos escriban lo mismo. El puntaje es compartido y sube cuanto antes coincidan, con un máximo de ocho rondas para lograrlo."
+      "El objetivo es que todos escriban lo mismo. Con más de cuatro personas alcanza con que coincida toda la mesa menos una cuarta parte. El puntaje es compartido y sube cuanto antes coincidan, con un máximo de ocho rondas para lograrlo."
     ],
     fmt: v => v + " pts",
     parallel: s => s.phase === "write",
@@ -44,8 +47,8 @@
       if (s.phase === "reveal") {
         const last = s.rounds[s.rounds.length - 1];
         return {
-          title: s.converged ? "¡Telepatía total!" : "Todavía no coinciden", tag: "Ronda " + s.rounds.length, progress,
-          body: `<ul>${last.map((w, i) => `<li>${Kit.esc(s.players[i])}: <strong>${Kit.esc(w)}</strong></li>`).join("")}</ul>${Kit.helper(s.converged ? "Convergieron en " + s.rounds.length + (s.rounds.length === 1 ? " ronda." : " rondas.") : "Escriban una palabra que conecte todas estas.")}<div>${Kit.btn(s.converged ? "Ver resultado" : "Siguiente ronda", "next")}</div>`
+          title: s.converged ? (s.complete ? "¡Telepatía total!" : "¡Casi todos!") : "Todavía no coinciden", tag: "Ronda " + s.rounds.length, progress,
+          body: `<ul>${last.map((w, i) => `<li>${Kit.esc(s.players[i])}: <strong>${Kit.esc(w)}</strong></li>`).join("")}</ul>${Kit.helper(s.converged ? (s.complete ? "Convergieron en " : "Coincidió casi toda la mesa en ") + s.rounds.length + (s.rounds.length === 1 ? " ronda." : " rondas.") : "Escriban una palabra que conecte todas estas." + (n > 4 ? " Falta que coincidan " + need(n) + " de " + n + "." : ""))}<div>${Kit.btn(s.converged ? "Ver resultado" : "Siguiente ronda", "next")}</div>`
         };
       }
       const seat = s.cursor;
@@ -65,7 +68,10 @@
         s.cur[s.cursor] = w; s.cursor++;
         if (s.cursor >= n) {
           s.rounds.push(s.cur.slice()); s.cur = []; s.cursor = 0;
-          s.converged = new Set(s.rounds[s.rounds.length - 1].map(canon)).size === 1;
+          const group = biggestGroup(s.rounds[s.rounds.length - 1]);
+          s.best = Math.max(s.best || 0, group);
+          s.converged = group >= need(n);
+          s.complete = group === n;
           s.phase = "reveal";
         }
         return "";
@@ -83,7 +89,7 @@
       return "Ese paso no está disponible.";
     },
 
-    final(s) { return Kit.helper(s.converged ? "Sincronía total en " + s.rounds.length + (s.rounds.length === 1 ? " ronda." : " rondas.") : "No lograron converger: la próxima sale."); },
+    final(s) { return Kit.helper(s.converged ? (s.complete ? "Sincronía total en " : "Casi toda la mesa coincidió en ") + s.rounds.length + (s.rounds.length === 1 ? " ronda." : " rondas.") : "No lograron converger: la próxima sale."); },
 
     auto(s, r) {
       if (s.phase === "reveal") return ["next", ""];

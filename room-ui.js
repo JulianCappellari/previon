@@ -25,16 +25,37 @@
   const randomToken = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), n => n.toString(16).padStart(2, "0")).join("");
   const cleanCode = value => String(value || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 
-  function loadPeer() {
-    if (window.Peer) return Promise.resolve();
-    peerLoader ||= new Promise((resolve, reject) => {
+  function loadScript(src, message) {
+    return new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "vendor/peerjs.min.js";
+      script.src = src;
       script.onload = resolve;
-      script.onerror = () => { peerLoader = null; reject(new Error("No se pudo cargar el módulo de salas.")); };
+      script.onerror = () => reject(new Error(message));
       document.head.append(script);
     });
+  }
+
+  function loadPeer() {
+    if (window.Peer) return Promise.resolve();
+    peerLoader ||= loadScript("vendor/peerjs.min.js", "No se pudo cargar el módulo de salas.").catch(error => { peerLoader = null; throw error; });
     return peerLoader;
+  }
+
+  /* El QR se dibuja en el celu del anfitrión con una librería local: el enlace de la sala no sale a ningún servicio. */
+  function qrSvg(text) {
+    if (typeof qrcode !== "function") return "";
+    const code = qrcode(0, "M");
+    code.addData(text);
+    code.make();
+    return code.createSvgTag({ cellSize: 4, margin: 8, scalable: true, alt: "Código QR para unirse a la sala", title: "QR de la sala" });
+  }
+
+  function showQr() {
+    const slot = byId("room-qr");
+    if (!slot || !net || !/^https?:$/.test(location.protocol)) return;
+    const draw = () => { try { slot.innerHTML = qrSvg(joinLink()); } catch { slot.textContent = ""; } };
+    if (typeof qrcode === "function") draw();
+    else loadScript("vendor/qrcode.js", "").then(draw, () => {});
   }
 
   /* El HTML de los juegos lo arma el celu anfitrión: antes de mostrarlo en otro celu se descartan scripts, manejadores y enlaces peligrosos. */
@@ -91,7 +112,9 @@
   function renderLobbyHost() {
     const players = net.logic.roster();
     show(card("Armen la sala", "Esperando a la mesa", `
-      <p class="helper">Cada persona entra desde su celu a Previón → «Jugar en red» y escribe este código.</p>
+      <p class="helper">Escaneá el QR con la cámara del celu, o entrá a Previón → «Jugar en red» y escribí el código.</p>
+      <div class="room-qr" id="room-qr"></div>
+      <p class="helper room-or">o escribí el código</p>
       <p class="room-code" aria-label="Código de la sala">${html(net.code)}</p>
       <div class="dialog-actions"><button class="button button-outline" type="button" data-room="share">Compartir enlace</button></div>
       ${rosterHtml(players, true)}
@@ -101,6 +124,7 @@
       <p class="helper">⚡ = todas las personas responden a la vez. Cada celu muestra sólo lo suyo.</p>
       <p class="error" role="alert" id="room-error" tabindex="-1"></p>
       <div class="dialog-actions"><button class="button button-dark" type="button" data-room="start">Empezar ${icon("arrow")}</button></div>`));
+    showQr();
   }
 
   function pickedTitle() { return Kit.games[net.picked]?.title || ""; }

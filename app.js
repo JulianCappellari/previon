@@ -963,11 +963,20 @@ function turnPanel(card, draft) {
   return { title: player, tag: stageName(), body };
 }
 
+/* Cuántos códigos siguen siendo posibles con las pistas abiertas; con pocos, se listan para que el cálculo sea una elección y no un tanteo. */
+function codeNarrowing(card) {
+  const left = codeCandidates(card, game.clueCount);
+  if (left.length === 1) return helper("Con estas pistas queda un solo código posible: " + left[0] + ".");
+  if (left.length <= 10) return helper("Quedan " + left.length + " códigos posibles: " + left.join(" · ") + ".");
+  return helper("Quedan " + left.length + " códigos posibles. Cada pista nueva descarta varios.");
+}
+
 function codeForm(card, draft) {
   const clueList = card.clues.slice(0, game.clueCount).map(clue => `<li>${html(clue)}</li>`).join("");
   const available = card.clues.length > game.clueCount;
   return `<div class="callout"><p class="callout-label">Pistas abiertas · ${game.clueCount} de ${card.clues.length}</p>
     <ol class="clues" id="clue-list" tabindex="-1">${clueList}</ol></div>
+    ${codeNarrowing(card)}
     ${helper("Si acertás ahora, sumás " + Previon.codePoints(game, game.clueCount) + " " + (game.clueCount === 3 ? "punto." : "puntos."))}
     ${available ? `<div class="turn-tools">${actionButton("Pedir otra pista", "clue", "plus", "outline")}</div>` : ""}
     ${playForm(`<label class="field" for="code-guess">Tu código

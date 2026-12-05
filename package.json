@@ -6,7 +6,7 @@
   "scripts": {
     "sync": "node tools/sync-games.js",
     "build": "node tools/sync-games.js && node tools/build-sw.js --publish",
-    "test": "node --test tests/modules.test.js tests/engine.test.js tests/pwa.test.js tests/audit-fixes.test.js tests/room.test.js tests/room-ui.test.js",
+    "test": "node --test tests/modules.test.js tests/engine.test.js tests/pwa.test.js tests/audit-fixes.test.js tests/room.test.js tests/room-ui.test.js tests/difficulty.test.js",
     "serve": "python -m http.server 8765 --bind 127.0.0.1 --directory dist"
   }
 }

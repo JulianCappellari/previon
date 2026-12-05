@@ -588,3 +588,7 @@ legend { font-weight: 830; padding: 0; margin-bottom: 6px; }
 .room-wait .pulse { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); margin: 14px auto; animation: room-pulse 1.2s ease-in-out infinite; }
 @keyframes room-pulse { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .room-wait .pulse { animation: none; opacity: .6; } }
+.room-qr { width: min(240px, 62vw); margin: 4px auto; background: #fff; border-radius: 12px; padding: 4px; border: 1.5px solid var(--line); }
+.room-qr:empty { display: none; }
+.room-qr svg { display: block; width: 100%; height: auto; }
+.room-or { text-align: center; margin: 0; }
