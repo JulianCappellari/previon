@@ -28,3 +28,4 @@
 - 2026-12-05 P-20261205-024: repite el pedido de reauditar cada juego.
 - 2026-12-05 P-20261205-025: favoritos, búsqueda por nombre, cancelar partida, reglas con negrita, pulir el grafo y reauditar.
 - 2026-12-05 P-20261205-026: nueva reauditoría pedida.
+- 2026-12-05 P-20261205-028: seguir ampliando el repertorio de preguntas, respuestas y otros contenidos de los juegos. Criterios: aumentar situaciones jugables, verificar respuestas, preservar rotación y partidas guardadas. En curso.

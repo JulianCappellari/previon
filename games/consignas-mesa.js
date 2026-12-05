@@ -15,10 +15,10 @@
       "Respondé sin usar una palabra de contenido que haya dicho el portador anterior."
     ]],
     "coartada": [["prep", "ansA", "ansB"], "control de coherencia", [
-      "La fiscalía exige que las respuestas no contradigan el orden de la llegada y la salida.",
-      "Cada sospechoso tiene que explicar un mismo detalle desde su propio lugar en la escena.",
-      "La fiscalía pide un indicio que permita distinguir la coartada bien ensayada de un recuerdo real.",
-      "Las respuestas tienen que sostenerse al cambiar quién de los dos cuenta primero la historia."
+      "Respuestas con ancla: cada respuesta tiene que incluir un dato concreto (hora, lugar, objeto o persona), no sólo «sí» o «no».",
+      "Perspectiva propia: si una pregunta pide lo que cada uno vio desde su lugar, las dos respuestas pueden diferir mientras no se contradigan.",
+      "Nada de personas ni lugares nuevos: los detalles que se agreguen tienen que haberse acordado en la preparación.",
+      "La fiscalía puede pedir una sola ampliación por sospechoso, sin cambiar la pregunta."
     ]],
     "contrabando": [["tell"], "regla de continuidad", [
       "Recuperá algo que se mencionó antes y cambiale el sentido. Si abrís, dejá un detalle para el siguiente.",

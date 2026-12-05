@@ -1,6 +1,6 @@
 "use strict";
 /* Generado por tools/build-sw.js. */
-const VERSION = "99eabfe77c0abbaf";
+const VERSION = "f83e0415fcd15178";
 const FILES = {
   "app.js": "454a9b173fc5db87ddf22091d8b4b7827ffbc774593d6b174bbfe110c6990ed9",
   "assets/codigo.webp": "2ea64e155286113b64e65723b22a28821132f17a297bd2c39720182351173062",
@@ -118,10 +118,11 @@ const FILES = {
   "games/calculo-numerico.js": "99eb7250084850b97269e24d251a4b09457fcfa0d90b482818be96688c3fc687",
   "games/cartel-medianoche.js": "c609c230921ce31ff5d049be5914387c42fb56162ac2b9972b88508b7086c13c",
   "games/censo.js": "f4cb26af4606939a568b42c2d1f010f91c5790e2d478804f1311b28780c37e59",
-  "games/coartada.js": "a068109efcb732c574e61d83f6bf5de400e4188310e901186f236d0387075a3a",
+  "games/coartada-casos.js": "92c49498e5916a4a540231272fe05e9df39d7eb2a3b5476b4d1144c445834b1a",
+  "games/coartada.js": "ca5da9a2a7f40676d08eb6cb507cc288103c081196f0d7055db520d12e00f6aa",
   "games/codigo-bunker.js": "52854810a71a2b2e62e2cafa7b7d93f3bdde97281c2645f373f70eeba43ee057",
   "games/congreso.js": "c4894406faa38e0c86f4383b754744bce401fed7e0f31dd00c61f7d2023f0b23",
-  "games/consignas-mesa.js": "fb3cf811e73fff2a8427bbc3a090ef965d79f7ac54ad1a134f094112405e12d6",
+  "games/consignas-mesa.js": "5fa55c5dfbb8559e630973c7cd46035ec08ba737881c310319e0a3f907dfb060",
   "games/contrabando-datos.js": "d67f5bc59ee609cc53078b6de067f370b2d4d0468f4d3136faae2b5c11951b3a",
   "games/contrabando.js": "40c1c9ca6a56fae972e7779c11c65525540ae578a6eb15f3544181d1ebd9f6c0",
   "games/cronicas-paralelas.js": "5cf3d5049048e0156d7456135c144c4e6a583b56cc0148c9ceed38ec2b02a14a",
@@ -189,7 +190,7 @@ const FILES = {
   "games/trunfo-ciegas.js": "b0474223b447bbeb9b1d6734a67e50137e50639b388d15a3245d9a8a4b1cea5d",
   "games/ultimo-vuelo.js": "b5e9b711ffdf0d1ba3499939d8cd131a0817719af93602ef3ca819e97d53e4f2",
   "games/var-cabina.js": "3f8fc7c9c271ac0fd86c321d37a35332ba000d0634504184d01db78bd4065772",
-  "index.html": "15e017a59c9f645038b328a9c32242820b0232e5500450c65a0c22b171bce00a",
+  "index.html": "80e7de505454c8d17d30cf1aeb09337b979e2bf1f62665b174847fe5922740c8",
   "kit.js": "9544980403988b067208b3569818c5df1f2683f5f99be3bc81aba918488462cb",
   "manifest.webmanifest": "6ebe2318a77e25c454626aa26c192472f5d9fa44f2e28b02780eaab3934470cb",
   "pwa.js": "581a5b601c5fd0652233d5b8eca72bcdcdae0c8fe409688bb3f247c371a16ab8",

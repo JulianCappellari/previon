@@ -423,6 +423,87 @@
     return pool;
   }
 
+  function thirdPlaceCards() {
+    const names = ["A", "B", "C", "D"];
+    const pairs = names.flatMap((name, i) => names.slice(i + 1).map(other => name + " y " + other));
+    const pool = [];
+    const ranking = rows => [0, 1, 2, 3].sort((a, b) =>
+      rows[b][0] - rows[a][0] || rows[b][1] - rows[a][1] || rows[b][2] - rows[a][2] ||
+      rows[a][3] - rows[b][3] || a - b);
+    const topTwo = order => order.slice(0, 2).map(i => names[i]).sort().join(" y ");
+    for (const points of [3, 4, 5, 6]) for (const balance of [-1, 0, 1]) {
+      for (const otherBalance of [-1, 0, 1]) for (const goals of [2, 3, 4, 5]) {
+        for (const sanction of [1, 2, 3]) {
+          const rows = [
+            [points, balance, goals, 3],
+            [points, otherBalance, 3, 2],
+            [points - 1, 0, goals - 1, 1],
+            [points - 1, 1, 2, 4]
+          ];
+          const before = ranking(rows);
+          const penalized = before[0];
+          const after = ranking(rows.map(([pts, ...rest], i) => [pts - (i === penalized ? sanction : 0), ...rest]));
+          if (topTwo(before) === topTwo(after)) continue;
+          const changed = names[penalized];
+          const title = "Mejores terceros · " + [points, balance, otherBalance, goals, sanction].join("/");
+          const table = [["Equipo", "Puntos", "Dif. de gol", "Goles a favor", "Amarillas"],
+            ...rows.map((row, i) => [names[i], ...row.map(String)])];
+          const explain = order => order.map(i => names[i]).join(" → ");
+          pool.push(card(title,
+            "Cuatro terceros de grupos distintos disputan dos plazas en un torneo ficticio. Ordená por puntos, diferencia de gol, goles a favor, menos amarillas y, si todo empata, A antes que B antes que C antes que D.",
+            [
+              part("¿Quién queda primero entre los terceros?", names[before[0]], names),
+              part("¿Qué dos equipos avanzan con la tabla actual?", topTwo(before), pairs),
+              part("Si a " + changed + " le quitan " + sanction + (sanction === 1 ? " punto" : " puntos") +
+                " por sanción, ¿qué dos equipos avanzan?", topTwo(after), pairs)
+            ],
+            "Orden original: " + explain(before) + ". Con la sanción, " + changed + " queda con " +
+              (rows[penalized][0] - sanction) + " puntos y el orden pasa a " + explain(after) + ".",
+            "", { table, level: 2 }));
+        }
+      }
+    }
+    return pool;
+  }
+
+  function venueCards() {
+    const pool = [];
+    const outcomes = ["A", "B", "Empate"];
+    const better = (a, b) => a === b ? "Empate" : a > b ? "A" : "B";
+    for (const home of [2, 4, 6]) for (const away of [2, 4, 6]) {
+      if (home === away) continue;
+      for (const high of [5, 6, 7, 8]) for (const low of [1, 2, 3, 4]) {
+        for (const homeEdge of [-1, 0, 1]) for (const awayEdge of [-1, 0, 1]) {
+          const goals = [home * high, away * low, away * (high + homeEdge), home * (low + awayEdge)];
+          const homeLeader = better(high, high + homeEdge);
+          const awayLeader = better(low, low + awayEdge);
+          const overall = better(goals[0] + goals[1], goals[2] + goals[3]);
+          const equalWeight = better(high + low, high + homeEdge + low + awayEdge);
+          if (overall === equalWeight) continue;
+          const table = [["Equipo", "Condición", "Goles", "Tiros"], ...[
+            ["A", "Local", goals[0], 10 * home], ["A", "Visitante", goals[1], 10 * away],
+            ["B", "Local", goals[2], 10 * away], ["B", "Visitante", goals[3], 10 * home]
+          ].map(row => row.map(String))];
+          const title = "Local, visitante y total · " + [home, away, high, low, homeEdge, awayEdge].join("/");
+          pool.push(card(title,
+            "Compará la proporción de goles por tiro en una muestra ficticia. Para el total real sumá goles y tiros. Al hacer que ambas condiciones pesen igual, promediá las dos proporciones.",
+            [
+              part("¿Quién convirtió una proporción mayor de local?", homeLeader, outcomes),
+              part("¿Y de visitante?", awayLeader, outcomes),
+              part("¿Quién convirtió más por tiro en el total real?", overall, outcomes),
+              part("Si local y visitante pesan igual, ¿quién queda arriba?", equalWeight, outcomes)
+            ],
+            "En el total real A tiene " + (goals[0] + goals[1]) + " goles de " + 10 * (home + away) +
+              " tiros y B tiene " + (goals[2] + goals[3]) + " de " + 10 * (home + away) +
+              ". Con el mismo peso por condición, A promedia " + ((high + low) * 5) + " % y B " +
+              ((high + homeEdge + low + awayEdge) * 5) + " %.",
+            "", { table, level: 3 }));
+        }
+      }
+    }
+    return pool;
+  }
+
   function pressureCards() {
     const branches = [
       ["Lateral", "Pivote", "Interior"],
@@ -469,8 +550,8 @@
     "pista-que-separa": diagnosticCards,
     "conexiones-plantel": [...new Map(criteriaCards.map(item => [item.title, item])).values()],
     "un-caso-alcanza": exceptionCards,
-    "tabla-cuadro": [...leagueCards(), ...playoffCards()],
-    "laboratorio-numeros": [...metricCards(), ...conversionCards()],
+    "tabla-cuadro": [...leagueCards(), ...playoffCards(), ...thirdPlaceCards()],
+    "laboratorio-numeros": [...metricCards(), ...conversionCards(), ...venueCards()],
     "sala-video": [...tacticalCards(), ...pressureCards()],
     "rebobina-fallo": [...restartCards, ...goalRestarts]
   };

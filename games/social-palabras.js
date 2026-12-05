@@ -27,7 +27,35 @@
     ["ornitorrinco", "animal", "Es un mamífero que pone huevos", "Se alimenta principalmente de hojas altas"],
     ["mantarraya", "animal", "Tiene aletas anchas", "Respira aire en la superficie para vivir"],
     ["espejismo", "fenómeno", "Puede aparecer sobre una ruta caliente", "Solo se produce en el desierto"],
-    ["marea", "fenómeno", "Se puede predecir con bastante anticipación", "Depende principalmente del viento"]
+    ["marea", "fenómeno", "Se puede predecir con bastante anticipación", "Depende principalmente del viento"],
+    ["amplificador", "objeto", "Modifica la intensidad de una señal", "Sirve para guardar grabaciones sin reproducirlas"],
+    ["sacacorchos", "objeto", "Parte del mecanismo suele tener forma de espiral", "Funciona cortando un círculo en la tapa"],
+    ["embudo", "objeto", "Tiene una abertura notablemente más ancha que la otra", "Su función es medir cuánto líquido pasó"],
+    ["anemómetro", "objeto", "Puede tener pequeñas cazoletas que giran", "Mide principalmente la temperatura ambiente"],
+    ["metrónomo", "objeto", "Marca intervalos regulares", "Sirve para cambiar la altura de una nota"],
+    ["calibrar", "verbo", "Puede requerir comparar con un patrón", "Consiste en reemplazar la pieza que se está midiendo"],
+    ["intercalar", "verbo", "Agrega elementos entre otros que ya estaban", "Borra los elementos de todas las posiciones pares"],
+    ["encastrar", "verbo", "Suele importar la forma de las dos piezas", "Se consigue doblando ambas piezas sin unirlas"],
+    ["decantar", "verbo", "Puede separar componentes de una mezcla", "Solo se puede hacer calentando hasta que hierva"],
+    ["emplatar", "verbo", "Puede incluir decidir dónde va cada ingrediente", "Ocurre antes de empezar a preparar la comida"],
+    ["tramoyista", "profesión", "Trabaja con cambios de escenario", "Su trabajo principal es revisar las entradas del público"],
+    ["sonidista", "profesión", "Ajusta señales que se mezclan entre sí", "Decide el color de las luces en escena"],
+    ["relojero", "profesión", "Usa herramientas para piezas muy chicas", "Se dedica principalmente a armar cerraduras"],
+    ["luthier", "profesión", "Puede ajustar una caja de resonancia", "Su tarea principal es dirigir un ensayo"],
+    ["restaurador", "profesión", "Intenta conservar parte del material original", "Siempre tiene que reemplazar el objeto entero"],
+    ["planetario", "lugar", "Suele tener un techo que sirve para proyectar", "Está pensado para observar el cielo solo a través de una ventana"],
+    ["bóveda", "lugar", "Se controla quién tiene acceso", "Está diseñada principalmente para ventilar un edificio"],
+    ["hemeroteca", "lugar", "Una fecha puede servir para encontrar un ejemplar", "Conserva principalmente herramientas y maquetas"],
+    ["vestuario", "lugar", "Puede ser un paso intermedio antes de salir a escena", "Su función principal es vender las entradas"],
+    ["salina", "lugar", "La evaporación puede cambiar lo que queda en el suelo", "Se usa principalmente para obtener agua potable"],
+    ["eco", "fenómeno", "La distancia cambia cuánto tarda en percibirse", "Se produce solamente si la fuente se mueve"],
+    ["condensación", "fenómeno", "Puede formar gotas en un vidrio frío", "Transforma las gotas en vapor a medida que enfrían"],
+    ["sombra", "fenómeno", "Cambia según la posición de una fuente de luz", "Necesita que la luz atraviese por completo el objeto"],
+    ["avestruz", "animal", "Se desplaza con facilidad por tierra", "Sus alas se usan para migrar por aire"],
+    ["calamar", "animal", "Puede expulsar tinta cuando se siente amenazado", "Su estructura más visible es una concha exterior"],
+    ["murciélago", "animal", "Muchos se orientan con sonidos", "Es un ave de plumaje corto"],
+    ["armadillo", "animal", "Tiene placas que le protegen parte del cuerpo", "Su cobertura está hecha de plumas rígidas"],
+    ["castor", "animal", "Modifica el entorno construyendo con madera", "Levanta sus refugios lejos de cursos de agua"]
   ];
   function beginFront(s) {
     const n = s.players.length;
@@ -141,7 +169,39 @@
     ["bicisenda", ["bicicleta", "calle", "carril", "pedalear", "tránsito", "casco", "ciclista", "pintura"]],
     ["péndulo", ["reloj", "peso", "oscilar", "cuerda", "tiempo", "balancear", "vaivén", "gravedad"]],
     ["marioneta", ["títere", "hilos", "mano", "muñeco", "teatro", "mover", "controlar", "cuerda"]],
-    ["rompecabezas", ["pieza", "armar", "imagen", "encajar", "puzle", "completar", "forma", "borde"]]
+    ["rompecabezas", ["pieza", "armar", "imagen", "encajar", "puzle", "completar", "forma", "borde"]],
+    ["embudo", ["líquido", "verter", "botella", "boca", "ancho", "estrecho", "cono", "derramar"]],
+    ["metrónomo", ["música", "pulso", "ritmo", "tempo", "tiempo", "tictac", "pendular", "regular"]],
+    ["cajón", ["mueble", "abrir", "guardar", "tirador", "madera", "ropa", "cómoda", "deslizar"]],
+    ["regleta", ["enchufe", "cable", "corriente", "toma", "interruptor", "aparato", "electricidad", "zapatilla"]],
+    ["velcro", ["abrojo", "pegado", "tira", "ajuste", "tela", "ganchos", "unir", "cierre"]],
+    ["burlete", ["puerta", "ventana", "aire", "frío", "rendija", "goma", "sellar", "borde"]],
+    ["calesita", ["girar", "caballo", "plaza", "sortija", "infancia", "subir", "vuelta", "parque"]],
+    ["peaje", ["ruta", "cabina", "pagar", "barrera", "autopista", "auto", "pasar", "ticket"]],
+    ["camarín", ["actor", "espejo", "maquillaje", "teatro", "cambio", "ropa", "escenario", "privado"]],
+    ["molinete", ["girar", "entrada", "pasar", "barrera", "subte", "validador", "brazo", "boleto"]],
+    ["portaequipaje", ["auto", "valija", "techo", "viaje", "cargar", "barras", "bolso", "atar"]],
+    ["horquilla", ["bici", "rueda", "suspensión", "metal", "delantera", "brazos", "ángulo", "estructura"]],
+    ["carretel", ["hilo", "enrollar", "bobina", "vuelta", "pesca", "costura", "giro", "cilindro"]],
+    ["trípode", ["tres", "patas", "cámara", "soporte", "estabilidad", "foto", "altura", "apoyar"]],
+    ["bandeja", ["llevar", "plato", "mesa", "mozo", "vaso", "fuente", "apoyar", "servir"]],
+    ["garlopa", ["madera", "cepillo", "alisar", "carpintero", "hoja", "viruta", "banco", "superficie"]],
+    ["mosquetón", ["gancho", "cuerda", "escalada", "seguro", "metal", "apertura", "cerrar", "resorte"]],
+    ["guirnalda", ["colgar", "fiesta", "decorar", "tira", "luces", "adornos", "papel", "banderines"]],
+    ["resorte", ["espiral", "metal", "estirar", "comprimir", "rebote", "fuerza", "vuelta", "elasticidad"]],
+    ["precinto", ["sellar", "plástico", "cortar", "cierre", "sujetar", "tira", "paquete", "ajustar"]],
+    ["tragaluz", ["techo", "ventana", "luz", "vidrio", "claridad", "cielo", "pared", "abertura"]],
+    ["cepo", ["auto", "rueda", "bloquear", "traba", "multa", "estacionar", "metal", "inmovilizar"]],
+    ["broche", ["ropa", "colgar", "pinza", "sostener", "tender", "apretar", "resorte", "agarrar"]],
+    ["mirilla", ["puerta", "ojo", "mirar", "afuera", "visita", "agujero", "lente", "pasillo"]],
+    ["estantería", ["estante", "libros", "guardar", "repisa", "mueble", "ordenar", "altura", "exhibir"]],
+    ["embalaje", ["paquete", "proteger", "cartón", "burbuja", "transporte", "caja", "envolver", "envío"]],
+    ["nivel", ["burbuja", "horizontal", "recto", "medir", "inclinación", "herramienta", "pared", "plomada"]],
+    ["bastidor", ["marco", "tela", "cuadro", "bordar", "estructura", "sujetar", "tensar", "madera"]],
+    ["fachada", ["frente", "edificio", "calle", "ventana", "entrada", "pared", "exterior", "vista"]],
+    ["persignarse", ["cruz", "mano", "gesto", "frente", "pecho", "hombro", "iglesia", "bendición"]],
+    ["bypass", ["desvío", "alternativo", "circuito", "evitar", "paso", "conectar", "camino", "rodear"]],
+    ["calco", ["copiar", "papel", "dibujo", "transparente", "trazar", "contorno", "reproducir", "marcar"]]
   ];
   function beginTaboo(s) { Kit.showDraw(s, "tabues", s.round); s.phase = "block"; s.blocked = []; }
   register(flow({
@@ -380,6 +440,31 @@
     "anotó primero tres nombres y después tachó solo el que estaba repetido"
   ];
   chainCards.push(...chainPlaces.flatMap(([place, role, target]) => chainIncidents.map(incident => [place + ", " + role + " " + incident + ".", target])));
+  const moreChainPlaces = [
+    ["En la feria", "la vendedora", "brújula"], ["En el club", "el entrenador", "sandía"],
+    ["En la radio", "la conductora", "escalera"], ["En el museo", "el guía", "cacerola"],
+    ["En la terminal", "la chofer", "bufanda"], ["En el comedor", "el cocinero", "paracaídas"],
+    ["En el estudio", "la técnica", "lavarropas"], ["En la costanera", "el pescador", "semáforo"],
+    ["En el hotel", "la recepcionista", "tortuga"], ["En el vivero", "el encargado", "trompeta"],
+    ["En la imprenta", "la operaria", "patineta"], ["En la juguetería", "el cajero", "termo"]
+  ];
+  const chainObjects = [
+    ["boleto", "boletos"], ["cuaderno", "cuadernos"], ["plato", "platos"], ["sobre", "sobres"],
+    ["guante", "guantes"], ["tornillo", "tornillos"], ["libro", "libros"], ["vaso", "vasos"],
+    ["pañuelo", "pañuelos"], ["frasco", "frascos"]
+  ];
+  const chainActions = [
+    (one, many) => "escondió un " + one + " arriba y dejó dos " + many + " abajo",
+    (one, many) => "prestó dos " + many + " antes de descubrir un " + one + " rojo",
+    (one, many) => "puso un " + one + " al revés y alineó tres " + many,
+    one => "le puso la fecha del martes a un " + one + " que llegó el jueves",
+    (one, many) => "numeró tres " + many + " y guardó un " + one + " sin número",
+    (one, many) => "envió cuatro " + many + " al norte y se quedó con un " + one,
+    (one, many) => "vio dos " + many + " frente a la puerta y un " + one + " detrás",
+    (one, many) => "prometió entregar tres " + many + " y mandó un " + one + " verde"
+  ];
+  chainCards.push(...moreChainPlaces.flatMap(([place, role, target]) => chainObjects.flatMap(([one, many]) =>
+    chainActions.map(action => [place + ", " + role + " " + action(one, many) + ".", target]))));
   function beginChain(s) {
     Kit.showDraw(s, "frases", s.round);
     s.exactTarget = Kit.take(s, "tamanos-de-la-cadena", [7, 8, 9, 10]);

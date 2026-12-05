@@ -53,7 +53,76 @@
         }, 3, budgets);
       }
     }
-    return { allIn, interval, stocks: stocks.concat(budgets) };
+    const market = stocks.concat(budgets);
+    for (const people of [24, 30, 36, 42, 48, 54]) {
+      for (const size of [4, 5, 6, 7, 8, 9]) {
+        for (const rate of [2, 3, 4, 5, 6]) {
+          const groups = Math.floor(people / size);
+          const playing = groups * size;
+          const cards = playing * rate + groups * 2;
+          remember({
+            q: "Un torneo acepta " + people + " inscriptos. Solo se arman mesas completas de " + size +
+              ". Hay " + rate + " cartas por participante que juega y dos más por mesa. ¿Cuántas cartas hacen falta?",
+            a: cards, lo: 0, hi: 400,
+            src: "Hay " + groups + " mesas completas y juegan " + playing + " personas. Son " + playing +
+              " × " + rate + " cartas individuales y " + groups * 2 + " para las mesas."
+          }, rate > 4 ? 3 : 2, allIn);
+          const single = size * rate;
+          const saving = 2 * rate;
+          const refund = rate * 3;
+          const cost = groups * (single - saving) + (people - playing) * rate - refund;
+          remember({
+            q: "Compran " + people + " entradas. Cada una cuesta " + rate + " créditos, pero por cada pack completo de " +
+              size + " entradas descuentan " + saving + ". Lo que sobra se compra suelto. Al final hay un reintegro único de " +
+              refund + ". ¿Cuánto pagaron en total?",
+            a: cost, lo: 0, hi: 350,
+            src: "Se pagan " + groups + " packs a " + (single - saving) + " y " + (people - playing) +
+              " entradas sueltas a " + rate + ". Después se descuentan " + refund + "."
+          }, 3, allIn);
+          const subtotal = people * (size * 4 + rate);
+          const discount = 5 * rate;
+          const fee = 5 * (size - 3);
+          const afterDiscount = subtotal * (100 - discount) / 100;
+          remember([
+            "Una mesa compra " + people + " fichas a " + (size * 4 + rate) + " créditos por ficha. Al subtotal le hacen un " +
+              discount + " % de descuento. Al monto rebajado le agregan un " + fee + " % de recargo. ¿Cuál es el total final? Redondeá a centésimos.",
+            Math.round(subtotal * (100 - discount) * (100 + fee) / 100) / 100, "créditos",
+            "Subtotal " + subtotal + ". La rebaja deja " + afterDiscount + ". El recargo se calcula sobre esa cifra."
+          ], 3, interval);
+          const confirmed = Math.min(groups, rate - 1);
+          const closed = confirmed * size;
+          const refunded = people - closed;
+          const income = closed * (size + rate) + refunded * rate;
+          remember([
+            "Se cobran " + people + " reservas a " + (size + rate) + " créditos. Solo se confirman " + confirmed +
+              " grupos de " + size + ". A las reservas sin confirmar les reintegran " + size + " créditos a cada una. ¿Cuánto queda recaudado?",
+            income, "créditos",
+            "Quedan " + closed + " reservas al precio completo y " + refunded + " que aportan " +
+              rate + " créditos cada una después del reintegro."
+          ], 2, interval);
+          const capacity = people * size;
+          const held = (size - 1) * rate;
+          const bought = rate * (people - 2);
+          remember({
+            cat: "Inventario y merma",
+            q: "El depósito tiene " + people + " cajas de " + size + " fichas. Se reservan " + held +
+              " fichas para el turno siguiente y llegan " + rate + " bolsas con " + (people - 2) +
+              " fichas cada una. ¿Cuántas fichas hay disponibles para usar ahora?",
+            a: capacity - held + bought, tol: size + rate, unit: "fichas"
+          }, 2, market);
+          const first = people + 2 * rate;
+          const second = 3 * people + 3 * (size - 6);
+          remember({
+            cat: "Abonos y consumos",
+            q: "Un local ofrece dos planes para " + people + " usos. El primero cuesta " + first + " de base y " + size +
+              " por uso. El segundo cuesta " + second + " de base y " + (size - 2) +
+              " por uso. Si comprás el plan más barato, ¿cuántos créditos gastás contando el costo de base?",
+            a: Math.min(first + people * size, second + people * (size - 2)), tol: size, unit: "créditos"
+          }, 3, market);
+        }
+      }
+    }
+    return { allIn, interval, stocks: market };
   }
   const cases = numericalCases();
   Kit.numericalCases = id => cases[id];

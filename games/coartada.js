@@ -2,53 +2,58 @@
 
 /* Coartada: dos sospechosos arman una coartada, la fiscalía los interroga por separado y después deciden entre bancar o delatar (dilema del prisionero). */
 (() => {
-  const CRIMES = [
-    "El sábado a las 3 AM desapareció el cartel del bar «El Tano». Dicen que estaban juntos en un cumpleaños.",
-    "Alguien se llevó el último fernet de la heladera del club. Ellos aseguran que estuvieron mirando una película.",
-    "Desapareció el gnomo del jardín del vecino. Los sospechosos juran que pasaron la tarde en una pizzería.",
-    "Se esfumó la bandera del club de la terraza. Dicen que estaban en una reunión de consorcio.",
-    "Alguien dibujó un bigote en la estatua de la plaza. Los dos dicen que estaban jugando al truco.",
-    "En el festejo sobraron diez cajas vacías y faltó el regalo. Los dos dicen que salieron un rato a buscar hielo.",
-    "El premio del torneo apareció en el lugar de la copa de un cumple. Los dos sostienen que ayudaban a acomodar sillas.",
-    "Se intercambiaron las etiquetas de dos tortas. Los dos dicen que esperaban su pedido en la vereda.",
-    "El proyector mostró las fotos de un viaje en lugar de la película. Los dos aseguran que estaban haciendo fila para comprar pochoclo.",
-    "Una valija idéntica quedó en el hall del club. Los dos dicen que acompañaban a un amigo a buscar la suya.",
-    "Apareció pintada de verde la puerta del kiosco del barrio. Los dos juran que estaban en un casamiento.",
-    "Faltó una torta entera en el cumpleaños de la abuela. Los dos dicen que estaban buscando velitas.",
-    "Alguien cambió todas las fotos de la pared del club por selfies. Los dos aseguran que estaban en una clase de cerámica.",
-    "Desapareció la pelota firmada que se exhibía en el buffet. Los dos dicen que habían ido a comprar empanadas.",
-    "El timbre del edificio sonó toda la noche. Los dos sostienen que estaban en un cine, viendo una película larga.",
-    "Se llevaron las sillas de la plaza durante la feria. Los dos cuentan que ayudaban a un amigo con la mudanza.",
-    "Alguien le puso un sombrero al busto del fundador. Los dos dicen que estaban en un karaoke.",
-    "Desaparecieron las llaves de la sede la noche antes de la asamblea. Los dos afirman que cenaban en lo de un familiar.",
-    "El cartel de «Prohibido pisar el pasto» amaneció del otro lado de la reja. Los dos dicen que estaban en una clínica por una torcedura.",
-    "Se vaciaron las bolsas de hielo del evento benéfico. Los dos aseguran que repartían volantes en la esquina.",
-    "Alguien reemplazó la música del casamiento por cumbia sin que nadie lo notara. Los dos dicen que estaban sacándose fotos en el jardín.",
-    "Faltó el trofeo del campeonato de truco. Los dos dicen que estaban acomodando mesas en el salón de al lado.",
-    "La cartelera de anuncios amaneció con mensajes escritos al revés. Los dos dicen que estaban viendo un partido en un bar.",
-    "Se esfumó la guitarra del rincón de música del club. Los dos juran que estaban en una charla de vecinos.",
-    "Alguien cortó la luz de la fiesta justo cuando salía la torta. Los dos dicen que estaban en la terraza mirando las estrellas.",
-    "Apareció un disfraz de pingüino en la oficina del presidente del consorcio. Los dos dicen que estaban en un bingo."
-  ];
-  const QS = [
-    "¿Qué música sonaba cuando llegaron?", "¿Quién pagó la última ronda?", "¿De qué color era el mantel (o la mesa)?", "¿Alguien lloró o gritó?",
-    "¿Qué comieron primero?", "¿Cómo volvieron?", "¿Quién llegó último?", "¿Qué clima hacía?", "¿Cuánta gente había, más o menos?",
-    "¿Qué pasó a la medianoche?", "¿Había alguna mascota?", "¿Quién contó el chiste más malo?", "¿Qué había en la tele?", "¿Qué se rompió o se cayó?",
-    "¿Qué estaba haciendo tu compañero justo antes de que alguien los interrumpiera?", "¿Qué objeto dejaron en un lugar y después movieron?",
-    "¿En qué orden pasaron las dos cosas más inesperadas?", "¿Qué habrían visto desde el lugar donde estaba tu compañero?",
-    "¿Quién propuso cambiar el plan y qué estaba haciendo la otra persona?", "¿Qué detalle de la llegada se puede corroborar con otra persona?",
-    "¿Qué fue lo primero que hicieron al reencontrarse?", "¿Qué indicio usarías para saber cuánto tiempo estuvieron ahí?"
-  ];
-  const ROUNDS = 3, NQ = 5;
+  /* Los casos (acusación, coartada declarada y bancos de preguntas por escenario) viven en coartada-casos.js. */
+  const CASES = Kit.coartadaCases || [];
+  const KINDS = ["t", "e", "n", "s", "r"];
+  const KIND_NAME = { t: "Horarios", e: "Lugar", n: "Lo que pasó", s: "Sentidos", r: "Responsabilidades" };
+  const KIND_RULE = {
+    t: "Coinciden si las horas son parecidas (unos 15 minutos de diferencia) y el orden no se contradice.",
+    e: "Coinciden si describen el mismo lugar, aunque lo vean desde ángulos distintos.",
+    n: "Coinciden si cuentan los mismos hechos en el mismo orden, aunque uno dé más detalle.",
+    s: "Coinciden si lo que cada uno vio u oyó es compatible con el lugar y el momento.",
+    r: "Coinciden si el reparto de quién hizo qué es el mismo o se complementa."
+  };
+  const PATTERNS = { suave: [1, 1, 1, 2, 2], mixto: [1, 1, 2, 2, 3], exigente: [1, 2, 2, 3, 3] };
+  const ROUNDS = 3, NQ = 5, SCHEMA = 2;
+
+  /* Banco completo de un caso: las preguntas propias más las que se derivan de su acusación y su coartada. */
+  function bank(c) {
+    const out = { t: [...c.q.t], e: [...c.q.e], n: [...c.q.n], s: [...c.q.s], r: [...c.q.r] };
+    out.t.push([2, "La acusación dice que " + c.cuando + ". Mientras tanto, ¿qué estaban haciendo ustedes en " + c.donde + "?"]);
+    out.t.push([3, "Dicen que estuvieron " + c.franja + ". ¿Qué momento de ese lapso pueden señalar con una hora concreta?"]);
+    if (!out.e.some(item => item[0] === 3 && /tarda|cuadras|lejos|traslado/.test(item[1]))) out.e.push([3, "¿Cuánto se tarda en ir desde " + c.donde + " hasta " + c.lugar + " y cómo se hace el camino?"]);
+    out.r.push([2, "Si hubiera que confirmar con otra persona que estuvieron en " + c.donde + ", ¿a quién le preguntarían y qué diría?"]);
+    return out;
+  }
+  const total = c => KINDS.reduce((n, k) => n + bank(c)[k].length, 0);
+
+  /* Elige una pregunta por eje, con una mezcla de niveles según la dificultad y sin repetir las vistas en la partida. */
+  function pickQuestions(s, c) {
+    const r = Kit.rng(s), all = bank(c);
+    const levels = [...(PATTERNS[s.opts?.nivel] || PATTERNS.mixto)];
+    for (let i = levels.length - 1; i > 0; i--) { const j = Kit.int(r, i + 1); [levels[i], levels[j]] = [levels[j], levels[i]]; }
+    const order = KINDS.map((kind, i) => ({ kind, level: levels[i] })).sort(() => r() - 0.5);
+    const seen = new Set(s.seenQ || []);
+    const picked = order.map(({ kind, level }) => {
+      const ranked = [0, 1, 2].map(d => all[kind].filter(item => Math.abs(item[0] - level) === d));
+      let pool = ranked.map(group => group.filter(item => !seen.has(item[1]))).find(group => group.length);
+      pool = pool || ranked.find(group => group.length);
+      const [lv, text] = Kit.draw(s, "coartada-" + c.id + "-" + kind, pool, 1, item => item[1])[0];
+      return { kind, level: lv, text };
+    });
+    s.seenQ = [...seen, ...picked.map(item => item.text)];
+    return picked;
+  }
 
   function startRound(s) {
     const r = Kit.rng(s);
     const n = s.players.length;
     s.a = s.round % n; s.b = (s.a + 1 + Kit.int(r, n - 1)) % n;
     if (s.b === s.a) s.b = (s.a + 1) % n;
-    s.crime = Kit.drawIndexes(s, "casos", CRIMES, 1)[0];
-    s.qs = [...Kit.drawIndexes(s, "interrogatorio", QS, NQ - 2, Array.from({ length: 14 }, (_, i) => i)),
-      ...Kit.drawIndexes(s, "coherencia", QS, 2, QS.flatMap((_, i) => i >= 14 ? [i] : []))];
+    s.sch = SCHEMA;
+    s.caso = Kit.drawIndexes(s, "casos", CASES, 1)[0];
+    const picked = pickQuestions(s, CASES[s.caso]);
+    s.qs = picked.map(item => item.text); s.qk = picked.map(item => item.kind); s.ql = picked.map(item => item.level);
     s.ansA = []; s.ansB = []; s.choice = {};
     s.phase = "prep";
   }
@@ -64,6 +69,9 @@
       "Con menos coincidencias, la fiscalía suma. Si solo un sospechoso delata, se salva de perder puntos y la penalidad recae en su pareja. Si eligen lo mismo, pierden un punto cada uno."
     ],
     fmt: v => v + " pts",
+    tools: { cases: CASES, bank, KINDS, PATTERNS, pickQuestions },
+    options: [{ name: "nivel", legend: "Dificultad del interrogatorio", default: "mixto", choices: [
+      { value: "suave", label: "Suave", hint: "Preguntas fáciles de anticipar" }, { value: "mixto", label: "Mixto" }, { value: "exigente", label: "Exigente", hint: "Más preguntas de detalle" }] }],
 
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
@@ -74,14 +82,20 @@
     view(s) {
       const progress = { cur: s.round + 1, total: ROUNDS, label: "Caso" };
       const A = s.players[s.a], B = s.players[s.b];
-      const qHtml = `<ol>${s.qs.map(q => `<li>${Kit.esc(QS[q])}</li>`).join("")}</ol>`;
+      if (s.sch !== SCHEMA || !CASES[s.caso]) {
+        return { title: "Caso de una versión anterior", tag: "Coartada", progress, body: `${Kit.helper("Este caso se guardó con un formato viejo de Coartada. Arrancá uno nuevo; los puntos ya ganados se conservan.")}<div>${Kit.btn("Empezar un caso nuevo", "reset")}</div>` };
+      }
+      const c = CASES[s.caso];
+      const qHtml = `<ol>${s.qs.map((q, i) => `<li><small>${Kit.esc(KIND_NAME[s.qk[i]])}</small> ${Kit.esc(q)}</li>`).join("")}</ol>`;
       if (s.phase === "prep") {
+        const ficha = `${Kit.callout("Acusación", c.acusacion)}${Kit.callout("Lo que dicen " + A + " y " + B, c.dicen + " Estuvieron " + c.franja + ".")}${Kit.helper("Para la acusación, " + c.cuando + ".")}`;
+        const ejes = `<p>La fiscalía va a preguntar sobre cinco aspectos de su coartada. Armen una versión común de cada uno:</p><ul>${c.ejes.map(e => `<li>${Kit.esc(e)}</li>`).join("")}</ul>`;
         return {
           title: "Los sospechosos: " + A + " y " + B, tag: "Preparación", progress,
-          body: `${Kit.callout("Acusación", CRIMES[s.crime])}${Kit.helper(A + " y " + B + ": tienen 90 segundos a solas, lejos de la fiscalía, para armar la coartada. La fiscalía mira estas preguntas: ")}${qHtml}${Kit.timer(90, "Preparar coartada")}<div>${Kit.btn("Empieza el interrogatorio", "go")}</div>`
+          body: `${ficha}${Kit.helper(A + " y " + B + ": tienen 90 segundos a solas, lejos de la fiscalía, para inventar los detalles que falten.")}${ejes}${Kit.timer(90, "Preparar coartada")}<details><summary>Preguntas de la fiscalía (sólo para quienes interrogan)</summary>${qHtml}</details><div>${Kit.btn("Empieza el interrogatorio", "go")}</div>`
         };
       }
-      const forms = who => Kit.form(who, s.qs.map((q, i) => Kit.field("q" + i, QS[q])).join(""), "Guardar respuestas");
+      const forms = who => Kit.form(who, `${Kit.helper("Recordá: " + c.dicen + " Estuvieron " + c.franja + ".")}` + s.qs.map((q, i) => Kit.field("q" + i, q)).join(""), "Guardar respuestas");
       if (s.phase === "ansA") return { title: "Interrogan a " + A, tag: "Respuestas de " + A + " (" + B + " espera afuera)", progress, body: forms("ansA") };
       if (s.phase === "ansB") return { title: "Interrogan a " + B, tag: "Respuestas de " + B + " (" + A + " espera afuera)", progress, body: forms("ansB") };
       if (s.phase === "choose") {
@@ -94,7 +108,7 @@
       if (s.phase === "judge") {
         return {
           title: "La fiscalía decide", tag: "¿Qué respuestas coinciden?", progress,
-          body: Kit.form("judge", s.qs.map((q, i) => Kit.checks("m", QS[q], [{ value: i, label: A + ": " + (s.ansA[i] || "—") + " · " + B + ": " + (s.ansB[i] || "—") + " → coinciden" }])).join(""), "Calcular")
+          body: Kit.form("judge", s.qs.map((q, i) => Kit.checks("m", q, [{ value: i, label: A + ": " + (s.ansA[i] || "—") + " · " + B + ": " + (s.ansB[i] || "—") + " → coinciden", hint: KIND_NAME[s.qk[i]] + ": " + KIND_RULE[s.qk[i]] }])).join(""), "Calcular")
         };
       }
       return {
@@ -104,7 +118,8 @@
     },
 
     act(s, name, v) {
-      const n = s.players.length;
+      if (name === "reset" && (s.sch !== SCHEMA || !CASES[s.caso])) { startRound(s); return ""; }
+      if (s.sch !== SCHEMA || !CASES[s.caso]) return "Ese paso no está disponible.";
       if (s.phase === "prep" && name === "go") { s.phase = "ansA"; return ""; }
       if ((s.phase === "ansA" || s.phase === "ansB") && name === s.phase) {
         const arr = s.qs.map((_, i) => (v["q" + i] || "").trim());
@@ -150,6 +165,7 @@
     final() { return Kit.helper("Los puntos negativos son castigos: se pagan como decida el grupo (puntos, prendas o un brindis opcional)."); },
 
     auto(s, r) {
+      if (s.sch !== SCHEMA || !CASES[s.caso]) return ["reset", ""];
       if (s.phase === "prep") return ["go", ""];
       if (s.phase === "ansA" || s.phase === "ansB") { const o = {}; s.qs.forEach((_, i) => { o["q" + i] = "resp " + Kit.int(r, 9); }); return [s.phase, o]; }
       if (s.phase === "choose") return ["choose", { c: Kit.pick(["bank", "tell"], r) }];

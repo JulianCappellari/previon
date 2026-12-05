@@ -27,6 +27,63 @@
     ["¿Cuál es el planeta más grande del Sistema Solar?", ["jupiter"]],
     ["¿Qué director técnico ganó el Mundial 1986 con Argentina?", ["bilardo", "carlos bilardo"]]
   ];
+  // Keep the original indexes for saved duels. Each family rotates independently.
+  const openFamilies = [OPEN.map((_, i) => i), [], [], [], []];
+  function addOpen(family, text, answer) {
+    openFamilies[family].push(OPEN.length);
+    OPEN.push([text, [String(answer)]]);
+  }
+  for (const size of [4, 5, 6, 7, 8, 9]) {
+    for (const count of [4, 5, 6, 7, 8, 9, 10, 11]) {
+      for (const extra of [1, 2, 3]) {
+        const total = size * count + extra;
+        addOpen(1, "Con " + total + " personas y cupo de " + size + " por mesa, ¿cuántas mesas quedan completas?", count);
+        addOpen(3, "Un reloj gana " + extra + " minutos por hora. Después de " + (size + count * 6) +
+          " horas reales, ¿cuántos minutos se adelantó?", extra * (size + count * 6));
+        addOpen(4, "La suma de " + count + " resultados es " + total + ". Si sacás el resultado " +
+          (size + extra) + ", ¿qué promedio tienen los demás?", size);
+      }
+    }
+  }
+  for (const count of [4, 5, 6, 7, 8, 9, 10, 11]) {
+    for (const extra of [1, 2, 3]) {
+      addOpen(2, count + " equipos se enfrentan " + extra + " veces por pareja. ¿Cuántos partidos hay en total?",
+        extra * count * (count - 1) / 2);
+    }
+  }
+  const optionsOf = (text, actual, candidates, s) => {
+    const chosen = Kit.sample([...new Set(candidates)].filter(value => value !== actual), s.round >= 4 ? 7 : 6, Kit.rng(s));
+    const answers = Kit.shuffle([actual, ...chosen], Kit.rng(s));
+    return [text, answers, answers.indexOf(actual)];
+  };
+  const scenes = [
+    ["Luces", "Audio", "Telón", "Cámara"], ["Olla", "Horno", "Tabla", "Bandeja"],
+    ["Campera", "Bufanda", "Gorro", "Botas"], ["Guitarra", "Bajo", "Piano", "Batería"],
+    ["Rojo", "Azul", "Verde", "Violeta"], ["Norte", "Sur", "Este", "Oeste"],
+    ["Llave", "Mapa", "Vaso", "Reloj"], ["Tren", "Subte", "Barco", "Micro"]
+  ];
+  const arrangements = values => values.length === 1 ? [values] :
+    values.flatMap(value => arrangements(values.filter(other => other !== value)).map(tail => [value, ...tail]));
+  const orders = arrangements([0, 1, 2, 3]);
+  function orderedQuestion(s) {
+    const [items, order] = Kit.scenario(s, "orden-de-las-fichas", [scenes, orders]);
+    const [a, b, c, d] = order.map(i => items[i]);
+    const text = b + " va inmediatamente antes de " + c + ". " + a + " va antes de " + b +
+      " y " + d + " va después de " + c + ". ¿En qué orden van?";
+    const label = indexes => indexes.map(i => items[i]).join(" → ");
+    return optionsOf(text, label(order), orders.map(label), s);
+  }
+  const tones = [["Roja", "Azul"], ["Verde", "Violeta"], ["Naranja", "Blanca"], ["Negra", "Gris"]];
+  const symbols = [["círculo", "triángulo"], ["estrella", "rombo"], ["cuadrado", "cruz"], ["luna", "sol"]];
+  const marks = [["un punto", "dos puntos"], ["una raya", "dos rayas"], ["borde liso", "borde doble"], ["un sello", "dos sellos"]];
+  function filterQuestion(s) {
+    const [tone, symbol, mark, a, b, c] = Kit.scenario(s, "tres-rasgos", [tones, symbols, marks, [0, 1], [0, 1], [0, 1]]);
+    const label = (x, y, z) => tone[x] + " · " + symbol[y] + " · " + mark[z];
+    const candidates = [0, 1].flatMap(x => [0, 1].flatMap(y => [0, 1].map(z => label(x, y, z))));
+    const text = "Buscá una ficha que no sea " + tone[1 - a].toLowerCase() + ", tenga " + symbol[b] +
+      " y no tenga " + mark[1 - c] + ". ¿Cuál es?";
+    return optionsOf(text, label(a, b, c), candidates, s);
+  }
   const CURSES = [
     { v: "niebla", n: "Niebla", d: "La pregunta aparece 3 segundos tarde" },
     { v: "temblor", n: "Temblor", d: "Las opciones tiemblan" },
@@ -37,7 +94,13 @@
 
   const alive = s => s.players.map((_, i) => i).filter(i => !s.out[i]);
   const ghosts = s => s.players.map((_, i) => i).filter(i => s.out[i]);
-  const ok = (given, accepted) => accepted.includes(Kit.norm(given).replace(/[^a-z0-9 ]/g, ""));
+  const ok = (given, accepted) => {
+    const answer = Kit.norm(given);
+    if (accepted.length === 1 && /^\d+$/.test(accepted[0])) {
+      return /^\+?\d+$/.test(answer) && Number(answer) === Number(accepted[0]);
+    }
+    return accepted.includes(answer.replace(/[^a-z0-9 ]/g, ""));
+  };
   const questionFor = s => s.question || MC[s.q];
   const trials = [
     (all, per, first) => [
@@ -76,15 +139,20 @@
   const limitFor = (s, seat) => (s.curses[seat].includes("reloj") ? 6 : 10) * 1000;
   function armClock(s) { s.watch = s.phase === "answer" ? { ms: limitFor(s, s.cursor), until: 0, expire: "late" } : null; }
 
-  function nextQuestion(s) {
+  function numericalQuestion(s) {
     const [kind, all, per, first] = Kit.scenario(s, "problemas", [
       trials.map((_, i) => i), Array.from({ length: 24 }, (_, i) => 12 + i), [3, 4, 5, 6, 7, 8, 9], [2, 3, 4, 5, 6],
     ]);
     const [prompt, actual] = trials[kind](all, per, first);
     const candidates = kind === 0 ? [actual, actual - first, actual + first, actual - per, actual + per, actual + all, actual - all, actual - 1, actual + 1] :
       [actual, actual + 1, Math.max(0, actual - 1), actual + 2, Math.max(0, actual - 2), actual + 3, actual + 4, actual + 5];
-    const answers = Kit.shuffle([...new Set(candidates)].slice(0, s.round >= 4 ? 8 : 7).map(String), Kit.rng(s));
-    s.question = [prompt, answers, answers.indexOf(String(actual))];
+    return optionsOf(prompt, String(actual), candidates.concat(actual + 6, actual + 7).map(String), s);
+  }
+
+  function nextQuestion(s) {
+    const family = Kit.take(s, "familias-de-pregunta", ["cálculo", "orden", "rasgos"]);
+    s.question = family === "orden" ? orderedQuestion(s) :
+      family === "rasgos" ? filterQuestion(s) : numericalQuestion(s);
     s.curses = s.players.map(() => []);
     s.curseBy = s.players.map(() => null);
     s.wrong = [];
@@ -106,7 +174,8 @@
   }
 
   function pickOpen(s) {
-    return Kit.drawIndexes(s, "resurreccion", OPEN, 1)[0];
+    const family = Kit.take(s, "tipos-de-pregunta-abierta", [0, 1, 2, 3, 4]);
+    return Kit.drawIndexes(s, "resurreccion", OPEN, 1, openFamilies[family])[0];
   }
 
   function finish(s, A) {
