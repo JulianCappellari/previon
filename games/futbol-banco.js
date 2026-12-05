@@ -26,7 +26,14 @@
   const yesNo = ["Se sostiene", "No se sostiene"];
 
   const banks = [
-    { id: "mapa-futbolero", title: "Mapa futbolero", area: 0, summary: "Ubicá clubes por país y confederación en tarjetas de todo el mundo.", cards: [
+    { id: "mapa-futbolero", title: "Mapa futbolero", area: 0, summary: "Ubicá clubes por país y confederación en tarjetas de todo el mundo.",
+      rules: [
+        "En cada tarjeta, ubicá los clubes que aparecen. Según la consigna, te van a pedir el país, la confederación o ambos datos.",
+        "Lean el enunciado juntos y después respondan uno por uno, en privado. Cada respuesta correcta suma un punto. Si la consigna vincula dos respuestas, revisá las dos para llevarte el puntaje completo.",
+        "En Ciudades y distancia elegís entre ciudades. Una ciudad errada todavía puede sumar si queda cerca: la tarjeta indica las distancias que pagan 3, 2 o 1 punto.",
+        "Al cierre se muestran la ubicación y la explicación. Gana quien sume más en las tarjetas."
+      ],
+      cards: [
       t("Cuatro pasaportes", "Asigná un sello a cada participante del Mundial de Clubes 2025.", match(
         ["Al Ahly", "Urawa Red Diamonds", "Auckland City", "Monterrey"],
         ["México · Concacaf", "Japón · AFC", "Nueva Zelanda · OFC", "Egipto · CAF"], [3, 1, 2, 0]
@@ -40,7 +47,14 @@
         ["México · Concacaf", "Corea del Sur · AFC", "Estados Unidos · Concacaf", "Sudáfrica · CAF"], [1, 3, 0, 2]
       ), "Ulsan es surcoreano, Sundowns sudafricano, Pachuca mexicano y Seattle estadounidense. Dos sellos comparten confederación.", fifaLista)
     ] },
-    { id: "tribunas-gemelas", title: "Tribunas gemelas", area: 0, summary: "Emparejá rivales y poneles el nombre de su clásico.", cards: [
+    { id: "tribunas-gemelas", title: "Tribunas gemelas", area: 0, summary: "Emparejá rivales y poneles el nombre de su clásico.",
+      rules: [
+        "Leé qué equipos o nombres de clásicos aparecen en la tarjeta. Elegí la pareja de rivales o el nombre del cruce, según lo que te pidan en cada campo.",
+        "Todos resuelven la misma tarjeta por separado. Algunas respuestas están vinculadas: acertar el nombre del cruce puede requerir haber identificado bien antes a los rivales.",
+        "Si se destaca un bloque decisivo, resolvé las dos partes para que cuenten sus puntos. Las demás se corrigen según lo que acertaste.",
+        "La solución aparece cuando todos terminaron. Gana quien acumule más puntos."
+      ],
+      cards: [
       t("Glasgow, El Cairo y Uruguay", "Elegí el rival y el nombre del clásico. La etiqueta vale si también acertás el rival.", [
         ...match(["Rival de Celtic", "Rival de Al Ahly", "Rival de Peñarol"], ["Zamalek", "Rangers", "Nacional"], [1, 0, 2]),
         ...match(["Clásico de Celtic", "Clásico de Al Ahly", "Clásico de Peñarol"], ["Clásico uruguayo", "Old Firm", "Derbi de El Cairo"], [1, 2, 0])
@@ -56,7 +70,14 @@
         part("River–Boca", ["Superclásico", "Old Firm", "Clásico uruguayo"], 0)
       ], "El Old Firm corresponde a Celtic y Rangers. Nacional–Peñarol es el clásico uruguayo y River–Boca es el Superclásico.", "https://spfl.co.uk/news/celtic-v-rangers-6th-october-2002")
     ] },
-    { id: "archivo-selecciones", title: "Archivo de selecciones", area: 1, summary: "Reconocé a qué selección representó cada futbolista y qué Mundiales ganó cada país.", cards: [
+    { id: "archivo-selecciones", title: "Archivo de selecciones", area: 1, summary: "Reconocé a qué selección representó cada futbolista y qué Mundiales ganó cada país.",
+      rules: [
+        "En cada tarjeta, relacioná futbolistas, países y ediciones de torneos de selecciones. Fijate si te piden una camiseta, una sede, un campeón u otro dato de esa edición.",
+        "Respondé en privado, con las opciones de cada campo. Si se señala un bloque decisivo, sus dos respuestas tienen que estar bien para cobrar ese bloque.",
+        "Al revelar, comparen lo que eligieron con la explicación y consulten la fuente cuando esté disponible.",
+        "Cada tarjeta aporta al marcador. Gana quien sume más puntos."
+      ],
+      cards: [
       t("Dos Mundiales, cuatro destinos", "Mayores FIFA. Corte masculino 2022 y femenino 2023.", match(
         ["Alemania", "Japón", "Brasil", "México"], ["Solo femenino", "Ninguno", "Ambos", "Solo masculino"], [2, 0, 3, 1]
       ), "Alemania ganó ambos, Japón el femenino, Brasil el masculino y México ninguno en ese corte.", femenino),
@@ -67,7 +88,14 @@
         ["Estados Unidos", "España", "Francia", "Canadá"], ["Ninguno", "Ambos", "Solo femenino", "Solo masculino"], [2, 1, 3, 0]
       ), "Estados Unidos ganó el femenino, España ambos, Francia el masculino y Canadá ninguno.", historial)
     ] },
-    { id: "el-orden", title: "El orden", area: 1, summary: "Reconstruí carreras o rankings. Cada pareja en el orden correcto suma.", cards: [
+    { id: "el-orden", title: "El orden", area: 1, summary: "Reconstruí carreras o rankings. Cada pareja en el orden correcto suma.",
+      rules: [
+        "Leé qué hay que ordenar y en qué sentido. Según la tarjeta puede ser el recorrido de un futbolista o un ranking. Ubicá un elemento por puesto, sin repetir.",
+        "No hace falta clavar toda la lista para sumar. Cada par de elementos que quedó en el orden relativo correcto vale un punto, aunque alguno haya quedado corrido de su posición.",
+        "Si aparece un tramo decisivo, sus tres puestos tienen que quedar exactos para evitar el descuento de hasta dos puntos.",
+        "Todos resuelven en privado. Al cierre se muestra el orden correcto y los puntos de cada persona."
+      ],
+      cards: [
       order("Los clubes de Son Heung-min", ["Tottenham", "Hamburgo", "Bayer Leverkusen"], [1, 2, 0], son),
       order("La trayectoria de Saki Kumagai", ["Bayern Múnich", "Urawa Red Diamonds", "Olympique Lyonnais", "FFC Frankfurt"],
         [1, 3, 2, 0], saki),
@@ -76,7 +104,14 @@
         explanation: "Real Madrid (15), Milan (7), Ajax (4) y Chelsea (2), al corte de la tarjeta." },
       order("Ordená el primer paso de Neymar por estos tres clubes", ["PSG", "Santos", "Barcelona"], [1, 2, 0], neymar)
     ] },
-    { id: "pista-que-separa", title: "La pista que separa", area: 0, summary: "Elegí qué dato distingue dos hipótesis antes de arriesgar una respuesta.", cards: [
+    { id: "pista-que-separa", title: "La pista que separa", area: 0, summary: "Elegí qué dato distingue dos hipótesis antes de arriesgar una respuesta.",
+      rules: [
+        "Leé los casos iniciales y pensá qué dos explicaciones podrían encajar. Antes de responder, elegí un caso nuevo para ponerlas a prueba.",
+        "Una buena prueba es un caso para el que las dos explicaciones esperarían resultados distintos. Elegí en privado y usá lo que te devuelve para completar la tarjeta.",
+        "Una prueba que distingue las explicaciones da un punto además de los aciertos de las respuestas. Si la prueba es el requisito decisivo de esa tarjeta, una elección que no distingue deja la tarjeta sin puntos.",
+        "Al final se explica qué distinguía cada caso. Gana quien haya sumado más."
+      ],
+      cards: [
       t("Qué torneos entran", "Pasaron Eurocopa y Copa América. La Premier no pasó.", [
         part("Regla elegida", ["Torneos oficiales de selecciones mayores", "Torneos continentales de clubes o selecciones mayores"], 0)
       ], "El Mundial femenino pasa y la Libertadores queda afuera. La liga argentina no separa las reglas.", mundial, { probes: [
@@ -96,7 +131,15 @@
         { label: "Eurocopa", result: "No pasa", useful: false }
       ] })
     ] },
-    { id: "conexiones-plantel", title: "Conexiones de plantel", area: 1, summary: "Descubrí el vínculo que explica los nombres y descartá al intruso.", cards: [
+    { id: "conexiones-plantel", title: "Conexiones de plantel", area: 1, summary: "Descubrí el vínculo que explica los nombres y descartá al intruso.",
+      rules: [
+        "En la versión Original, buscá el vínculo entre nombres. La tarjeta puede pedir un club en común, un futbolista que conecte dos clubes o el nombre que queda afuera de una relación.",
+        "Elegí tus respuestas en privado. Revisá el bloque decisivo si aparece: sus partes tienen que ser correctas para que puntúe.",
+        "En Grilla de 16, asigná los clubes a cuatro vínculos con cuatro nombres en cada uno. Cada grupo completo suma dos puntos. Si falla el vínculo decisivo, cada grupo correcto queda en un punto.",
+        "En Rutas y desvíos, conectá dos clubes alternando clubes y futbolistas que pasaron por ambos clubes vecinos. Identificá la ruta más corta del banco y calculá el desvío si se veta un club.",
+        "Los vínculos correctos se muestran al terminar de responder. Gana quien sume más puntos."
+      ],
+      cards: [
       t("La foto de cinco", "Messi, Cristiano, Modrić, Benzema e Iniesta.", [
         part("¿Quién queda afuera?", ["Messi", "Iniesta", "Modrić", "Benzema", "Cristiano"], 1),
         part("¿Qué comparten los cuatro restantes?", ["Ganaron el Mundial masculino", "Jugaron en el Real Madrid", "Ganaron el Balón de Oro"], 2)
@@ -110,7 +153,14 @@
         part("¿Qué comparten los demás?", ["Ganaron el Mundial femenino", "Ganaron el Mundial masculino", "Son de la UEFA"], 0)
       ], "México no ganó el Mundial femenino. Las otras cuatro selecciones sí.", femenino)
     ] },
-    { id: "un-caso-alcanza", title: "Un caso alcanza", area: 1, summary: "Derribá una afirmación absoluta con un contraejemplo y su prueba.", cards: [
+    { id: "un-caso-alcanza", title: "Un caso alcanza", area: 1, summary: "Derribá una afirmación absoluta con un contraejemplo y su prueba.",
+      rules: [
+        "Leé la afirmación completa. Para derribar una frase que dice «todos» o «ninguno», alcanza con encontrar un caso que cumpla las condiciones y la contradiga.",
+        "En Original, elegí el caso y la prueba solicitada entre las opciones. Si la prueba depende del caso, primero tiene que estar bien el caso para que la prueba sume.",
+        "En Respuesta abierta, escribí el caso y los datos que lo respaldan. La app corrige con un banco de ejemplos: suma un punto por el caso reconocido y otro si completaste toda su evidencia.",
+        "Después de que responda la mesa se muestran ejemplos y su explicación. Gana quien sume más."
+      ],
+      cards: [
       t("«Nadie ganó Libertadores y Champions»", "Elegí un futbolista y el par de clubes que prueba que se equivoca.", [
         part("Contraejemplo", ["Neymar", "Mbappé", "Haaland"], 0),
         part("Club de Libertadores → club de Champions", ["PSG → Santos", "Santos → Barcelona", "Barcelona → Santos"], 1)
@@ -124,7 +174,14 @@
         part("En qué liga juega ese club", ["Italia", "Inglaterra", "Países Bajos"], 2)
       ], "Ajax es campeón y pertenece a Países Bajos.", champions)
     ] },
-    { id: "tabla-cuadro", title: "La tabla y el cuadro", area: 2, summary: "Calculá rutas de clasificación y verificá qué cambia con otra posición.", cards: [
+    { id: "tabla-cuadro", title: "La tabla y el cuadro", area: 2, summary: "Calculá rutas de clasificación y verificá qué cambia con otra posición.",
+      rules: [
+        "Leé la tabla y el reglamento de la tarjeta. Tené en cuenta los puntos, los desempates y cómo se cruzan los equipos según sus posiciones.",
+        "Calculá por separado el resultado o la clasificación que pide cada campo. Si la tarjeta propone cambiar un resultado o una posición, rehacé el cálculo para ese escenario.",
+        "Pasen el celu y respondan en privado. Cada acierto suma según la corrección que anuncia la tarjeta. En un bloque decisivo tienen que estar bien las dos partes.",
+        "Al final de la tarjeta se muestra el cálculo. El marcador de la partida suma lo conseguido en cada una."
+      ],
+      cards: [
       t("Clasifican dos", "A tiene 8, B 7, C 6 y D 6 puntos. Quedan A–D y B–C. Victoria 3, empate 1.", [
         part("¿Qué mínimo garantiza que A pase?", ["Derrota", "Empate", "Victoria"], 1),
         part("¿Qué combinación lo deja afuera?", ["Pierde A y gana B", "Empata A y gana B", "Gana A y empatan B y C"], 0)
@@ -139,7 +196,14 @@
         part("¿Qué mira el que aún tiene chances?", ["El ranking de terceros", "La tabla de los primeros", "Solo los puntos del primero"], 0)
       ], "En 2026 avanzaban ocho terceros. En el Mundial de Clubes 2025 avanzaron dos por grupo.", mundial)
     ] },
-    { id: "rebobina-fallo", title: "Rebobiná el fallo", area: 2, summary: "Dos jugadas casi iguales. Elegí ambos fallos y el detalle que cambia el cobro.", cards: [
+    { id: "rebobina-fallo", title: "Rebobiná el fallo", area: 2, summary: "Dos jugadas casi iguales. Elegí ambos fallos y el detalle que cambia el cobro.",
+      rules: [
+        "Compará dos jugadas parecidas. Mirá qué cambió entre la primera y la segunda antes de elegir qué cobrarías en cada una.",
+        "Marcá los fallos y el detalle reglamentario que justifica el cambio o que explica por qué se mantiene. Cada persona responde por su cuenta.",
+        "Cada acierto suma según la tarjeta. Si se marcan dos partes decisivas, hay que acertar las dos para llevarse el bloque.",
+        "Cuando todos responden se revela el criterio de la jugada. Gana quien acumule más puntos."
+      ],
+      cards: [
       t("¿De dónde viene la pelota?", "Dos atacantes esperan adelantados. A recibe directo de un lateral de su equipo. En B, un compañero toca la pelota después del lateral y el atacante sigue en posición de fuera de juego justo en ese toque. Ambos juegan la pelota.", [
         part("Fallo en A", verdict, 0), part("Fallo en B", verdict, 1),
         part("La diferencia decisiva", ["El toque del compañero", "La velocidad del saque", "La zona del lateral"], 0)
@@ -152,7 +216,14 @@
         part("Fallo en A", verdict, 3), part("Fallo en B", verdict, 4)
       ], "Se permite marcar directo de saque de arco en el arco rival. Si va directo al propio, es córner para el rival.", "https://www.theifab.com/laws/latest/the-goal-kick/")
     ] },
-    { id: "sala-video", title: "Sala de video", area: 3, summary: "Encontrá el pase, reconstruí una formación o leé la referencia defensiva.", cards: [
+    { id: "sala-video", title: "Sala de video", area: 3, summary: "Encontrá el pase, reconstruí una formación o leé la referencia defensiva.",
+      rules: [
+        "Leé la jugada, el esquema o la secuencia que aparece. Según la tarjeta, vas a reconstruir posiciones, relacionar movimientos o elegir cómo resolver una situación táctica.",
+        "Antes de marcar, fijate a qué jugador o zona corresponde cada opción. Contestá en privado para que el resto pueda resolver la misma situación por su cuenta.",
+        "Sumás por las partes correctas. Si aparece un bloque decisivo, sus dos partes tienen que coincidir con la solución para que puntúe.",
+        "Al cierre se muestra la explicación táctica. Gana quien acumule más puntos."
+      ],
+      cards: [
       t("El pase invisible", "El central tiene bloqueado el pase directo al interior. El cinco puede recibir y tocar de primera al interior libre. El nueve está marcado. Tenés dos pases.", [
         part("La mejor secuencia bajo esos límites", ["Central → nueve", "Central → cinco → interior", "Central → interior"], 1),
         part("¿Qué hace el cinco?", ["Fija al arquero", "Ofrece otro ángulo", "Completa la línea defensiva"], 1)
@@ -166,7 +237,14 @@
         part("Qué carril dejó libre", ["La banda derecha", "El central", "La banda izquierda"], 1)
       ], "En esta secuencia siguió al ocho y abandonó el centro.")
     ] },
-    { id: "laboratorio-numeros", title: "Laboratorio de números", area: 4, summary: "Leé los datos y decidí qué titular está realmente respaldado.", cards: [
+    { id: "laboratorio-numeros", title: "Laboratorio de números", area: 4, summary: "Leé los datos y decidí qué titular está realmente respaldado.",
+      rules: [
+        "Leé la tabla y buscá qué mide cada columna. Un total, un promedio y un porcentaje comparan cosas distintas: usá la medida que pide la consigna.",
+        "Elegí la conclusión y, cuando se pida, el cálculo o dato que la sostiene. Cada persona carga su respuesta en privado.",
+        "Los aciertos suman durante la partida. Si dos partes forman el bloque decisivo, necesitás ambas correctas para que cuenten esos puntos.",
+        "La app muestra el razonamiento al cierre, cuando ya respondió toda la mesa."
+      ],
+      cards: [
       t("Dos delanteros", "A: 1.800 min, 8 goles y 5 xG. B: 900 min, 6 goles y 8 xG. Datos ficticios.", match(
         ["A hizo más goles", "B hizo más goles por 90", "A superó sus goles esperados", "B definirá mejor el año que viene"], yesNo, [0, 0, 0, 1]
       ), "A tiene 8 contra 6, B marca 0,60 por 90 contra 0,40 y A supera sus xG en 3. El rendimiento futuro no se deduce.", glosarioXg,
@@ -403,11 +481,6 @@
   function quiz(info, getDeck) {
     return Kit.flow({
       ...info, category: "Fútbol", color: "#bde8a6", glyph: "⚽", min: 2, max: 12,
-      rules: info.rules || [
-        "La mesa recibe la misma tarjeta. Pasá el celu y cerrá tu respuesta en privado.",
-        "Cada acierto suma un punto. El bloque decisivo exige acertar las dos respuestas. Para ordenar, suman las parejas en orden y el tramo indicado requiere sus posiciones exactas.",
-        "Al responder todos, se revela la solución, la explicación y la fuente cuando corresponde."
-      ],
       start(s) {
         s.adaptive = true;
         s.deck = getDeck(s).map(card => focusCard(variedCard(card, s), s));
@@ -457,10 +530,10 @@
     id: "copa-saber-futbol", title: "Copa del Saber", cup: true, time: "15–25 min",
     summary: "Dos desafíos por área, con la misma importancia para clubes, selecciones, reglas, táctica y datos.",
     rules: [
-      "Todos resuelven dos tarjetas de cada una de las cinco áreas del fútbol.",
-      "Cada área vale hasta 20 puntos según la proporción de aciertos. El máximo total es 100.",
-      "El nivel de cada área se calibra con el rendimiento de la mesa. El bloque indicado puede exigir dos o tres respuestas correctas.",
-      "Cada copa terminada se suma al Carnet de Hincha, que conserva un promedio por área en este navegador."
+      "Juegan diez tarjetas, dos por área: clubes, selecciones, reglas, táctica y datos. La tarjeta es la misma para toda la mesa y cada persona responde en privado.",
+      "El formato cambia de una tarjeta a otra. Podés tener que elegir respuestas, ordenar una lista o probar un caso. Leé el enunciado y el requisito decisivo, si aparece, antes de confirmar.",
+      "Lo que acertaste se convierte en una proporción dentro de su área. Las cinco valen hasta 20 puntos cada una, así que el total máximo es 100.",
+      "Al cierre de cada tarjeta se revela la explicación. Gana quien tenga el mejor total y el Carnet de Hincha muestra cómo quedó el desempeño por área."
     ],
     final: s => Kit.footballAreas.map((area, index) =>
       Kit.helper(area + " · " + s.players.map((player, seat) =>

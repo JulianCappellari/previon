@@ -376,7 +376,54 @@ test("Ensayo contrarreloj descarta empates y conserva las rondas inéditas al ab
   } finally { Kit.useDrawStorage(undefined); }
 });
 
-test("el prototipo de reparto reasigna roles y comprueba que sólo una capacitación arregla el grupo", () => {
+test("Ensayo ajusta el próximo caso sin revelar los aciertos privados antes del cierre", () => {
+  const def = Kit.games["ensayo-contrarreloj"];
+  const storage = new Map();
+  Kit.useDrawStorage({ read: key => storage.get(key), write: (key, value) => storage.set(key, value) });
+  try {
+    const strong = def.create(["Ana", "Beto"], {}, 71);
+    assert.equal(strong.deck[0].level, 2);
+    assert.equal(strong.deck.length, 1);
+    assert.equal(def.act(strong, "pick", 0), "");
+    const { winner, options } = strong.deck[0];
+    const answer = { area: winner, finish: options[winner].result.total };
+    assert.equal(def.act(strong, "form", answer), "");
+    assert.doesNotMatch(def.view(strong).body, /La mesa acertó/);
+    assert.equal(def.act(strong, "form", answer), "");
+    assert.match(def.view(strong).body, /La mesa acertó el refuerzo en 2 de 2/);
+    assert.deepEqual(strong.scores, [3, 3]);
+    const resumed = JSON.parse(JSON.stringify(strong));
+    assert.equal(def.act(resumed, "pick", 0), "");
+    assert.equal(resumed.deck[1].level, 3);
+    assert.notEqual(resumed.deck[1].id, resumed.deck[0].id);
+    assert.equal(storage.get("ensayo-contrarreloj/ensayos").length, 2);
+
+    const weak = def.create(["Ana", "Beto"], {}, 71);
+    const other = weak.deck[0].options.find(option => option.index !== weak.deck[0].winner);
+    assert.equal(def.act(weak, "pick", 0), "");
+    for (let seat = 0; seat < 2; seat++) assert.equal(def.act(weak, "form", { area: other.index, finish: other.result.total }), "");
+    assert.deepEqual(weak.feedback, { choices: 0, estimates: 2 });
+    assert.equal(def.act(weak, "pick", 0), "");
+    assert.equal(weak.deck[1].level, 1);
+  } finally { Kit.useDrawStorage(undefined); }
+});
+
+test("una partida anterior de Ensayo conserva el caso que ya tenía reservado", () => {
+  const def = Kit.games["ensayo-contrarreloj"];
+  const s = def.create(["Ana", "Beto"], {}, 19);
+  delete s.adaptive;
+  delete s.feedback;
+  s.deck = Kit.rehearsalCases().slice(0, 3);
+  s.phase = "result";
+  const reserved = s.deck[1].id;
+  assert.equal(def.act(s, "pick", 0), "");
+  assert.equal(s.deck[s.round].id, reserved);
+  assert.equal(def.act(s, "pick", 0), "");
+  const { winner, options } = s.deck[s.round];
+  assert.equal(def.act(s, "form", { area: winner, finish: options[winner].result.total }), "");
+});
+
+test("el motor de reparto reasigna roles y comprueba que sólo una capacitación arregla el grupo", () => {
   assert.deepEqual(Kit.maximumMatching([["A", "B"], ["A"]]), [{ person: 0, role: "B" }, { person: 1, role: "A" }]);
   const sizes = new Set();
   for (let seed = 0; seed < 40; seed++) {
@@ -391,6 +438,43 @@ test("el prototipo de reparto reasigna roles y comprueba que sólo una capacitac
     }
   }
   assert.deepEqual([...sizes].sort(), [5, 6]);
+});
+
+test("los casos de reparto certifican el cuello de botella y la única capacitación", () => {
+  for (const size of [5, 6, 7]) {
+    const cards = Kit.repartoCases(size);
+    assert.ok(cards.length >= 60);
+    assert.equal(new Set(cards.map(card => card.id)).size, cards.length);
+    for (const card of cards) {
+      assert.equal(card.cast.length, size);
+      assert.equal(card.before.length, size - 1);
+      assert.equal(card.fixes.length, 5);
+      assert.ok(card.bottleneck.people.length > card.bottleneck.roles.length);
+      assert.deepEqual(new Set(card.bottleneck.roles), new Set(card.bottleneck.people.flatMap(person => card.choices[person])));
+      assert.equal(card.fixes.filter(fix => fix.matching.length === size).length, 1);
+      assert.equal(card.fixes[card.correct].matching.length, size);
+      assert.ok(card.fixes.every(({ person, role }) => !card.choices[person].includes(role)));
+    }
+  }
+});
+
+test("Reparto rechaza roles duplicados, puntúa cualquier reparto válido y escala la segunda ronda", () => {
+  const def = Kit.games["reparto-emergencia"];
+  const s = def.create(["Ana", "Beto"], {}, 19);
+  assert.equal(def.act(s, "pick", 0), "");
+  const card = s.card;
+  const duplicate = Object.fromEntries(card.cast.map((_, index) => ["role" + index, 0]));
+  assert.match(def.act(s, "form", { training: card.correct, ...duplicate }), /rol distinto/);
+  assert.equal(s.cursor, 0);
+  const fix = card.fixes[card.correct];
+  const fields = Object.fromEntries(fix.matching.map(({ person, role }) => ["role" + person, card.roleNames.indexOf(role)]));
+  assert.equal(def.act(s, "form", { training: card.correct, ...fields }), "");
+  assert.doesNotMatch(def.view(s).body, /Ver un reparto posible/);
+  assert.equal(def.act(s, "form", { training: card.correct, ...fields }), "");
+  assert.deepEqual(s.scores, [5, 5]);
+  assert.match(def.view(s).body, /Ver un reparto posible/);
+  assert.equal(def.act(s, "pick", 0), "");
+  assert.equal(s.card.cast.length, 7);
 });
 
 test("la Copa completa los recorridos para todas las mesas y ritmos compatibles", () => {
@@ -430,6 +514,109 @@ test("la Copa reproduce una ruta por semilla y prioriza juegos que la mesa no ac
   assert.ok(alternative.games.every(id => !first.games.includes(id)));
   const quick = Kit.planCup(CATALOG, { ...options, pace: "agil" });
   assert.ok(quick.minMinutes + quick.maxMinutes <= first.minMinutes + first.maxMinutes);
+});
+
+test("el límite de Copa acepta el mínimo viable y rechaza cualquier máximo inferior", () => {
+  for (let size = 3; size <= 12; size++) {
+    for (const count of [3, 5, 7]) {
+      const upper = CATALOG.filter(entry => {
+        const def = Kit.games[entry.id];
+        return !def.coop && !def.unranked && entry.category !== "Cooperación" && size >= entry.min && size <= entry.max &&
+          /^1 celu\b/.test(entry.device) && /min$/.test(entry.time);
+      }).map(entry => Number(entry.time.match(/(\d+) min$/)[1])).sort((a, b) => a - b);
+      const minimum = upper.slice(0, count).reduce((total, max) => total + max, 0);
+      assert.equal(Kit.minimumCupTime(CATALOG, size, count), minimum);
+      const context = { size, count, pace: "estrategico", seed: 60 };
+      assert.equal(Kit.planCup(CATALOG, { ...context, limit: minimum - 1 }), null);
+      const route = Kit.planCup(CATALOG, { ...context, limit: minimum });
+      assert.equal(route.maxMinutes, minimum);
+      assert.equal(new Set(route.games).size, count);
+    }
+  }
+});
+
+test("la Copa se inclina por las preferencias de la mesa dentro del tope de tiempo", () => {
+  const ids = ["bomba-reglas", "censo", "el-oraculo", "coartada"];
+  const catalog = CATALOG.filter(entry => ids.includes(entry.id))
+    .map(entry => ({ ...entry, category: "Lógica", time: "5 min" }));
+  const favorite = "censo";
+  const opinions = Array.from({ length: 24 }, () => ({ id: favorite, rating: 1 }));
+  let neutral = 0;
+  let learned = 0;
+  for (let seed = 0; seed < 30; seed++) {
+    const options = { size: 6, count: 3, seed, limit: 15 };
+    if (Kit.planCup(catalog, options).games.includes(favorite)) neutral++;
+    const result = Kit.planCup(catalog, { ...options, opinions });
+    if (result.games.includes(favorite)) {
+      learned++;
+      assert.equal(result.favorites[favorite], "game");
+    }
+    const longFavorite = new Map([[favorite, { min: 10, max: 10 }]]);
+    const constrained = Kit.planCup(catalog, { ...options, opinions, estimates: longFavorite });
+    assert.ok(!constrained.games.includes(favorite));
+    assert.equal(constrained.maxMinutes, 15);
+  }
+  assert.ok(learned > neutral, JSON.stringify({ learned, neutral }));
+});
+
+test("Hipótesis guía pruebas distintas que reducen las reglas compatibles al publicarse", () => {
+  const def = Kit.games.hipotesis;
+  const s = def.create(["Ana", "Beto", "Carla"], {}, 113);
+  const preview = Kit.hypothesisExperiment(s.board, Kit.rng({ seed: 12 }));
+  assert.ok(preview.pass > 0 && preview.pass < preview.total);
+  assert.ok(s.board.every(row => JSON.stringify(row.t) !== JSON.stringify(preview.t)));
+  assert.notEqual(JSON.stringify(Kit.hypothesisExperiment(s.board, Kit.rng({ seed: 12 }), [preview.t]).t), JSON.stringify(preview.t));
+  const original = JSON.stringify(s.board);
+  const budget = s.credits[0];
+  assert.match(def.act(s, "turn", { a: "hyp", h: 1.5 }), /Elegí una hipótesis/);
+  assert.equal(def.act(s, "guide", ""), "");
+  assert.equal(def.act(s, "guide", ""), "");
+  assert.equal(JSON.stringify(s.board), original);
+  assert.notDeepEqual(s.acts[0].t, s.acts[1].t);
+  assert.equal(s.credits[0], budget - 1);
+  assert.equal(def.act(s, "turn", { a: "pass" }), "");
+  assert.equal(s.phase, "result");
+  assert.equal(s.res.inference.before, preview.total);
+  assert.ok(s.res.inference.after < preview.total);
+  assert.equal(s.board.filter(row => row.tag.startsWith("guía de")).length, 2);
+  assert.match(def.view(s).body, /Reglas compatibles al inicio y al cierre/);
+});
+
+test("los aciertos de Hipótesis se registran como proporción anónima de la ronda", () => {
+  const def = Kit.games.hipotesis;
+  const s = def.create(["Ana", "Beto", "Carla"], {}, 89);
+  assert.equal(def.act(s, "turn", { a: "hyp", h: s.rule }), "");
+  assert.equal(def.act(s, "turn", { a: "pass" }), "");
+  assert.equal(def.act(s, "turn", { a: "pass" }), "");
+  assert.deepEqual(s.skill["logica/hipotesis"], [1]);
+  assert.ok(s.scores[0] > 0);
+});
+
+test("Practicar exige evidencia y conserva compatibilidad, tiempo, filtro y rotación", () => {
+  const original = require("../data.js").CATALOG;
+  const catalog = [...original, ...CATALOG];
+  const storage = new Map();
+  Kit.useDrawStorage({ read: key => storage.get(key), write: (key, value) => storage.set(key, value) });
+  try {
+    const state = {};
+    for (let i = 0; i < 3; i++) {
+      Kit.recordSkill(state, "logica/hipotesis", 0, 10);
+      Kit.recordSkill(state, "logica/codigo", 5, 10);
+      Kit.recordSkill(state, "futbol/4/tablas", 10, 10);
+    }
+    Kit.recordSkill(state, "ensayo/refuerzos", 0, 10);
+    const practice = Kit.practiceGoals();
+    assert.deepEqual(new Set(practice.keys()), new Set(["hipotesis", "codigo"]));
+    assert.deepEqual(practice.get("hipotesis"), { label: "deducir reglas", accuracy: 0, samples: 3 });
+    const options = { size: 3, seed: 88, practice };
+    const pick = Kit.recommendGame(catalog, options);
+    assert.equal(pick.id, "hipotesis");
+    assert.deepEqual(pick.training, practice.get("hipotesis"));
+    assert.equal(Kit.recommendGame(catalog, { ...options, shown: [pick.id] }).id, "codigo");
+    assert.equal(Kit.recommendGame(catalog, { ...options, limit: 15 }).id, "codigo");
+    assert.equal(Kit.recommendGame(catalog, { ...options, size: 2 }).id, "codigo");
+    assert.equal(Kit.recommendGame(catalog, { ...options, allowed: new Set(["reparto-emergencia"]) }), null);
+  } finally { Kit.useDrawStorage(undefined); }
 });
 
 test("Sorprendeme respeta mesa, filtro y máximo de minutos incluso con un favorito incompatible", () => {
@@ -509,10 +696,12 @@ test("el recomendador y la Copa usan el mismo rango estimado para tiempo disponi
   const estimates = Kit.playTimeEstimates(CATALOG, options.size, history);
   assert.equal(Kit.recommendGame(CATALOG, { ...options, estimates }), null);
   const catalog = CATALOG.filter(entry => ids.includes(entry.id));
-  const baseline = Kit.planCup(catalog, { ...options, count: 3 });
-  const local = Kit.planCup(catalog, { ...options, count: 3, estimates });
+  const cupOptions = { size: options.size, seed: options.seed, count: 3 };
+  const baseline = Kit.planCup(catalog, cupOptions);
+  const local = Kit.planCup(catalog, { ...cupOptions, estimates });
   const time = estimates.get(ids[0]);
   assert.deepEqual([local.minMinutes, local.maxMinutes], [baseline.minMinutes - 3 + time.min, baseline.maxMinutes - 5 + time.max]);
+  assert.equal(Kit.planCup(catalog, { ...cupOptions, estimates, limit: baseline.maxMinutes }), null);
 });
 
 test("el diagnóstico de fútbol distingue pruebas, vínculos y posiciones que pierden puntos", () => {

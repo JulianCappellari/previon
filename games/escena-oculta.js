@@ -36,9 +36,10 @@
     min: 4, max: 12, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Dos actores improvisan una escena, cada uno con un objetivo secreto, y el público apuesta a descubrir cuál era.",
     rules: [
-      "Cada ronda dos personas son actores: reciben en privado un objetivo secreto (conseguir algo de la otra persona sin decirlo) y una situación para improvisar durante 90 segundos. El resto es público.",
-      "Después el público elige en secreto el objetivo de cada actor entre motivos parecidos. Cada acierto vale 2. Si ambos motivos coinciden con alguna señal de la escena, elegí el que mejor explica la actuación completa.",
-      "Cada actor suma 1 por cada persona del público que no acertó su objetivo y 2 si consiguió cumplirlo (lo decide el grupo). Cada persona actúa al menos una vez."
+      "Cada ronda elige a dos actores. Lean la situación común y, por separado, miren qué quieren conseguir del otro sin revelar su objetivo.",
+      "Improvisen durante 90 segundos. Traten de conseguir lo que les tocó dentro de la escena. El resto observa y se fija en lo que hizo cada actor.",
+      "Después, el público elige en privado el objetivo probable de cada persona entre opciones parecidas. Cada acierto da dos puntos a quien adivina.",
+      "Los actores suman por cada persona que no descubrió su objetivo y por conseguirlo, según decida la mesa. Los papeles rotan hasta que todos actúen."
     ],
     fmt: v => v + " pts",
 

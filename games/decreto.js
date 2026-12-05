@@ -17,9 +17,10 @@
     min: 3, max: 12, time: "10–15 min", device: "1 celu que se pasa",
     summary: "Microjuegos de unos segundos: el último en cada ronda tiene que dictar una ley que rige el resto de la noche.",
     rules: [
-      "Cada ronda la app propone un microjuego de 5 segundos (Reloj Interno, Duelo del Oeste, El Mozo y más). La mesa decide quién ganó y quién perdió y lo anota en el celu.",
-      "El ganador suma 2 puntos. El perdedor dicta una ley simple e inofensiva que rige desde ese momento (por ejemplo «nadie puede decir el nombre del que está a su derecha»). Rigen como máximo 4 leyes: la más vieja se deroga.",
-      "Al final de cada ronda alguien puede denunciar a quien rompió una ley: pierde 1 punto (el castigo es configurable). Las leyes nunca pueden obligar a revelar nada personal ni a nada físico incómodo, y siempre se puede pasar. Son 6 rondas."
+      "La app anuncia una prueba rápida y quiénes juegan. Háganla en voz alta o como indique la consigna. La mesa registra quién ganó y quién perdió.",
+      "Quien gana cobra dos puntos. Quien pierde escribe una ley simple para el resto de la partida. Mantengan las reglas livianas y dejen que cualquiera pase.",
+      "Puede haber cuatro leyes activas. Cuando entra otra, sale la más vieja. Revisen cuáles siguen vigentes antes de jugar la siguiente prueba.",
+      "Al cierre de la ronda pueden registrar una infracción. La persona señalada pierde un punto. Después de seis rondas se compara el marcador."
     ],
     fmt: v => v + " pts",
 

@@ -32,7 +32,12 @@
     id: "minoria-ruidosa", title: "Minoría Ruidosa", category: "Debate", glyph: "📣", color: "#ffc1a1",
     options: mode("Formato", "Minoría Ruidosa", "Oveja Negra"),
     summary: "Defendé el lado menos elegido e intentá que la mesa cambie de idea.",
-    rules: ["Todos eligen en secreto y la mesa discute antes de volver a votar.", "Quien se mantiene del lado minoritario suma por cada persona que se suma a ese lado.", "En Oveja Negra hay un solo voto y la consigna indica qué lado puntúa."],
+    rules: [
+      "Lean las dos opciones y elijan en secreto. Al terminar el primer voto la app muestra cuántas personas quedaron de cada lado.",
+      "Si hay una minoría y una mayoría, la minoría tiene 45 segundos para defender su elección. Después votan todos otra vez, también en secreto. Si hubo empate o unanimidad, pueden charlar y pasar de ronda.",
+      "Si estabas en la minoría original y mantenés tu voto, sumás un punto por cada persona que se pasó a ese lado. Cambiar de lado ayuda a quienes lo defendieron desde el primer voto.",
+      "En Oveja Negra se vota una sola vez. La consigna anuncia si cobran quienes quedaron en mayoría o en minoría. Si hay empate, nadie suma."
+    ],
     start(s) { s.round = 0; s.deck = Kit.planDraw(s, "dilemas", Kit.dilemmaOptions(), 4); beginMinority(s); },
     screen(s) {
       const dilemma = s.deck[s.round];
@@ -111,7 +116,12 @@
     id: "retos-negociados", title: "Retos Negociados", category: "Palabras y actuación", glyph: "🎭", color: "#e3c9fa",
     options: mode("Formato", "Puja", "Cadena"),
     summary: "Ofertá por un reto raro o hacelo circular y apostá hasta dónde llega.",
-    rules: ["Ofertá en secreto de 1 a 5 puntos o pasá. Gana la oferta más baja.", "La tribuna pronostica el desempeño antes de que el reto se intente.", "En Cadena, podés cumplir, cortar o pasárselo a alguien nuevo. Cada pase agrega una condición."],
+    rules: [
+      "En Puja, primero lean el desafío. Cada persona pide en secreto de uno a cinco puntos para hacerlo, o pasa. Se queda con el reto quien pide menos y cobra lo que ofertó si lo completa.",
+      "Antes de que empiece, el resto registra si cree que lo va a completar. La mesa marca cómo salió y cada pronóstico acertado vale un punto.",
+      "En Cadena, la tribuna predice cuántas personas van a recibir el reto. Quien lo tiene puede completarlo, cortar la cadena o pasarlo a alguien que todavía no lo recibió.",
+      "Cada pase suma una condición y sube el nivel. Si alguien lo completa, cobra el valor del nivel y se cierra la cadena. La tribuna suma si acertó su largo."
+    ],
     start(s) { s.round = 0; s.wait = seats(s).map(() => 0);
       s.deck = Kit.planDraw(s, "retos", challenges.flatMap(challenge => conditions.map(condition => challenge + " " + condition)), 4);
       s.costs = Kit.draw(s, "condiciones-cadena", chainCosts, 3);
@@ -188,7 +198,12 @@
     id: "mesa-senala", title: "La Mesa Señala", category: "Psicología", glyph: "👈", color: "#ffcbad",
     options: mode("Formato", "La incógnita", "El título", "La dupla"),
     summary: "Leé a tu grupo a partir de sus votos y de las situaciones que imagina.",
-    rules: ["En La incógnita una persona ve el reparto de votos e infiere qué pregunta contestó la mesa.", "El título premia acertar quién va a recibir más votos.", "En La dupla se predicen las dos elecciones privadas de sus integrantes."],
+    rules: [
+      "Elegí una de tres modalidades. Todas se resuelven con votos privados: esperá el resultado para conversar sobre lo que elegiste.",
+      "En La incógnita, la mesa vota quién encaja con una situación. Quien investiga recibe el reparto de votos y tiene que reconocer qué pregunta los produjo. Si acierta, suma dos puntos y los votos por los nombres más elegidos también cuentan.",
+      "En El título, votá a la persona que creés que más gente va a señalar para la situación. Suma un punto cada voto por un nombre que quedó primero.",
+      "En La dupla, dos personas responden por separado. El resto anticipa qué va a elegir cada una y suma un punto por acierto. Si la dupla coincide, sus dos integrantes también suman."
+    ],
     start(s) { s.round = 0; beginTable(s); },
     screen(s) {
       const edition = s.opts.mode || 0, prompt = s.options[s.correct], everybody = seats(s);
@@ -245,7 +260,12 @@
   register(flow({
     id: "ida-y-vuelta", title: "Ida y Vuelta", category: "Debate", glyph: "💬", color: "#c1e8c2", min: 2, unranked: true,
     summary: "Elegí una pregunta, respondela y abrí la conversación.",
-    rules: ["El primero elige y responde una de tres preguntas.", "La otra persona puede responder, cambiar de pregunta o pasar.", "Acuerden juntos si suben, bajan o mantienen la profundidad."],
+    rules: [
+      "En cada intercambio, la primera persona elige una de las tres preguntas y contesta en voz alta.",
+      "La otra persona decide cómo seguir. Puede contestar la misma, cambiar de pregunta o pasar. Cada cual elige cuánto quiere contar.",
+      "Después acuerden si les pinta subir de profundidad, bajar un nivel o quedarse donde están. Esa elección guía el próximo intercambio.",
+      "La partida marca quién empieza y quién responde. El juego es una charla por turnos, sin puntaje."
+    ],
     start(s) { s.round = 0; s.depth = 0; beginTalk(s); },
     screen(s) {
       const asker = s.round % s.players.length, partner = (asker + 1) % s.players.length;

@@ -86,9 +86,10 @@
     min: 4, max: 12, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Todos son editores de diarios rivales con un estilo secreto. Escribí el titular más gracioso sin delatar tu línea editorial.",
     rules: [
-      "Cada ronda se lee una escena absurda y cada persona recibe en privado una línea editorial distinta (amarillista, económica, deportiva…). Escribís un titular de hasta 75 caracteres con tu estilo en 60 segundos.",
-      "Se leen todos los titulares en forma anónima. Cada persona vota el más gracioso (no el propio) y adivina la línea editorial de cada titular ajeno.",
-      "Votos de humor: +50 cada uno. Adivinar un estilo: +30. Bono de sutileza +60 si recibís al menos 2 votos de humor y menos de la mitad adivinó tu estilo. Son 3 portadas."
+      "En Original, lean la escena y miren en privado qué línea editorial les tocó. Escribí un titular en un minuto dentro del límite de caracteres.",
+      "Después se leen sin mostrar quién escribió cada uno. Votá el más gracioso entre los ajenos y elegí qué estilo creés que tenía cada titular.",
+      "Cada voto de humor recibido vale cincuenta y cada estilo acertado treinta. También hay un bono si tu titular recibe al menos dos votos y menos de la mitad te descubre el estilo.",
+      "En Firma Oculta, completá el titular con un remate. Votá uno ajeno y asigná una persona distinta a cada remate. Puntúan los votos, acertar autorías y gustar sin que nadie te reconozca."
     ],
     fmt: value => value + " pts",
 

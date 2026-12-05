@@ -108,9 +108,10 @@
     min: 4, max: 15, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Experimentos clásicos de teoría de juegos en microjuegos de dos minutos, con un perfil de reputación de cada persona.",
     rules: [
-      "La app elige 4 de 6 experimentos: Dos Tercios, El Único, El Pozo con Escarmiento, Gallina, Subasta del Billete y Confianza. Cada persona decide en secreto, pasándose el celu.",
-      "Cada experimento se resuelve al instante y suma o resta puntos (los negativos son castigos configurables). Algunos son en parejas al azar.",
-      "El Laboratorio lleva un perfil de cada jugador (por ejemplo «nunca pone en el Pozo» o «traicionó en las Confianzas») que se muestra al final: las reputaciones cambian cómo te juegan los demás."
+      "En cada partida se eligen cuatro experimentos de decisión. Antes de cada uno leé su consigna y qué premio o pérdida corresponde a cada resultado.",
+      "Pasen el celu para decidir por separado. Algunos experimentos comparan lo que eligió toda la mesa. En otros se arman parejas y tu resultado depende de lo que haga la otra persona.",
+      "Después de cada prueba, la app muestra el resultado y aplica los puntos. Fijate cómo cambian los incentivos antes de llevar una estrategia de un experimento al siguiente.",
+      "Al final se comparan los puntos y se muestra un perfil de cómo decidió cada persona durante la partida."
     ],
     fmt: v => (Math.round(v * 10) / 10) + " pts",
 

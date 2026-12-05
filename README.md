@@ -1,14 +1,20 @@
 # Previón
 
-98 fichas para jugar entre amigos, más la **Copa de la Previa**, un torneo de 3, 5 o 7 juegos. La mesa comparte un dispositivo y cada persona confirma su turno cuando recibe el celu.
+99 fichas para jugar entre amigos, más la **Copa de la Previa**, un torneo de 3, 5 o 7 juegos. La mesa comparte un dispositivo y cada persona confirma su turno cuando recibe el celu.
 
 La Copa arma un recorrido para 3 a 12 personas con los juegos competitivos compatibles. Antes de empezar, elegí ritmo **Variado**, **Ágil** o **Estratégico** y mirá el orden y la duración estimada. Podés pedir otro recorrido. Los juegos recién terminados tienen menos prioridad al armar el siguiente.
+
+Si fijás un tiempo máximo para la Copa, Previón combina juegos cuyos máximos estimados entren en ese tiempo. Si no hay un recorrido para la cantidad pedida, muestra el menor máximo viable.
+
+La Copa también toma en cuenta las valoraciones de la mesa al comparar recorridos compatibles. La vista previa indica qué juegos les gustaron o comparten estilo con los que eligieron repetir.
 
 ## Jugar
 
 Elegí un juego, leé las reglas y cargá los nombres. Podés usar **Mi mesa** para guardar los jugadores y **Salir de la partida** para pausarla.
 
 **Sorprendeme** propone un juego que encaja con la cantidad de personas, el filtro de catálogo y, si lo elegís, el tiempo disponible. Podés ver por qué salió, leer las reglas o pedir otra sugerencia. Al terminar una partida, **Jugaríamos otra vez** y **Preferimos otro estilo** ajustan futuras sugerencias en ese navegador. La opinión es opcional y podés cambiarla o retirarla antes de salir del resultado.
+
+En **Practicar una habilidad**, el recomendador usa el historial de aciertos del navegador para proponer un juego que sirva para entrenarla. Se requieren al menos tres rondas con datos para sugerir una práctica. Se aplican los mismos límites de tiempo, filtro y jugadores.
 
 Con tres o más partidas estándar completadas para la misma cantidad de jugadores, **Sorprendeme** y la **Copa** ajustan el tiempo de ese juego con el historial local. La medición considera el tiempo con el juego visible y descuenta pausas. El rango sigue siendo estimado.
 
@@ -23,6 +29,12 @@ En los cuestionarios de fútbol, **Qué costó en la mesa** muestra después de 
 El banco de fútbol reúne más de 11.000 tarjetas. El grafo cruza futbolistas, clubes, países, selecciones y Mundiales. El generador descarta un cruce si tiene más de una solución en el banco. Para armar alternativas, prioriza casos que cumplen una parte de la consigna.
 
 En **Conexiones de plantel → Rutas y desvíos**, la mesa busca el camino más corto entre dos clubes y calcula cómo cambia al vetar el club del medio. **El Hilo Rojo del Vestuario** usa las rutas que siguen abiertas para sus atajos. **Ensayo contrarreloj** desafía a ubicar un refuerzo entre tareas que compiten por dos equipos. [Grafos y prototipos](docs/GRAFOS_Y_JUEGOS.md)
+
+**Ensayo contrarreloj** adapta el caso siguiente después de cada ronda. Al revelar el cronograma, distingue cuántas personas eligieron el mejor refuerzo y cuántas calcularon el tiempo de la opción que eligieron.
+
+En **Reparto de emergencia**, la mesa elige una capacitación y asigna un rol distinto a cada integrante de un equipo ficticio. La app verifica el reparto, explica qué puestos estaban trabados y sube la dificultad de la segunda ronda si la mesa completa bien la primera.
+
+En **Hipótesis**, podés gastar un crédito en un experimento guiado. La app busca un trío que separe las reglas que encajan con el tablero público y muestra cuántas quedaron después de la ronda.
 
 Los cuestionarios de fútbol, Código de Mesa y los juegos de estimación ajustan qué tarjetas reparten según los aciertos recientes de la mesa. El nivel guarda porcentajes agregados en este navegador. Siempre se muestran primero las tarjetas inéditas. En Hipótesis, el motor encuentra un contraejemplo para las reglas incorrectas y elige una prueba informativa cuando todos pasan.
 

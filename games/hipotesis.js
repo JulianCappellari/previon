@@ -113,19 +113,43 @@
   }
 
   function compatible(board) {
-    return templates().filter(item => board.every(row => item.f(row.t) === row.ok));
+    return templates().flatMap((item, index) => board.every(row => item.f(row.t) === row.ok) ? [index] : []);
   }
 
-  function informative(board, r) {
+  const trioKey = t => t.flat().join("");
+
+  function informative(board, r, pending = []) {
     const pool = compatible(board);
-    let best, bestSplit = -1;
-    for (let i = 0; i < 48; i++) {
-      const trio = rnd3(r);
-      const pass = pool.filter(item => item.f(trio)).length;
+    if (pool.length < 2) return null;
+    const rules = templates();
+    const excluded = new Set(board.map(row => trioKey(row.t)).concat(pending.map(trioKey)));
+    let best = null;
+    const target = Math.floor(pool.length / 2);
+    function inspect(t) {
+      if (excluded.has(trioKey(t))) return false;
+      const pass = pool.reduce((count, index) => count + Number(rules[index].f(t)), 0);
       const split = Math.min(pass, pool.length - pass);
-      if (split > bestSplit) { best = trio; bestSplit = split; }
+      if (split > (best?.split || 0)) best = { t, total: pool.length, pass, split };
+      return split === target;
     }
-    return best;
+    for (let i = 0; i < 96; i++) if (inspect(rnd3(r))) return best;
+    for (const t of sample()) if (inspect(t)) return best;
+    if (best) return best;
+    // A split can be rare. Prove a difference before falling back to no guidance.
+    for (const index of pool.slice(1)) {
+      const witness = distinguish(pool[0], index);
+      if (!witness) continue;
+      inspect(witness);
+      if (best) return best;
+      for (const x of cards) for (const y of cards) for (const z of cards) {
+        const trio = [x, y, z];
+        if (rules[pool[0]].f(trio) !== rules[index].f(trio)) {
+          inspect(trio);
+          if (best) return best;
+        }
+      }
+    }
+    return null;
   }
 
   function newRule(s, r) {
@@ -160,12 +184,17 @@
     const r = Kit.rng(s);
     const T = templates(), f = T[s.rule].f;
     let any = false;
-    s.acts.forEach(a => { if (a.kind === "pub") { any = true; s.board.push({ t: a.t, ok: f(a.t), tag: s.players[a.seat] }); } });
+    const before = compatible(s.board).length;
+    s.acts.forEach(a => { if (a.kind === "pub") { any = true; s.board.push({
+      t: a.t, ok: f(a.t), tag: a.guided ? "guía de " + s.players[a.seat] : s.players[a.seat]
+    }); } });
     const winners = [];
+    let hypotheses = 0;
     s.acts.forEach(a => {
       if (a.kind === "priv") any = true;
       if (a.kind === "hyp") {
         any = true;
+        hypotheses++;
         const counterexample = distinguish(a.h, s.rule);
         if (!counterexample) winners.push(a.seat);
         else {
@@ -175,6 +204,7 @@
         }
       }
     });
+    if (hypotheses) Kit.recordSkill(s, "logica/hipotesis", winners.length, hypotheses);
     s.acts.forEach(a => { if (a.kind === "blocked") s.blocked[a.seat] = false; });
     if (winners.length) {
       winners.forEach(i => { s.scores[i] += 10 + s.credits[i]; });
@@ -183,14 +213,17 @@
       return;
     }
     if (!any) {
-      const t = informative(s.board, r);
-      s.board.push({ t, ok: f(t), tag: "prueba del laboratorio" });
-      s.credits = s.credits.map(c => Math.max(0, c - 1));
-      s.res = { text: "Nadie hizo nada: se publica un trío gratis y todos pierden 1 crédito.", end: false };
-    } else s.res = { text: "Siguiente ronda.", end: false };
+      const experiment = informative(s.board, r);
+      if (experiment) {
+        s.board.push({ t: experiment.t, ok: f(experiment.t), tag: "prueba del laboratorio" });
+        s.credits = s.credits.map(c => Math.max(0, c - 1));
+        s.res = { text: "Todos pasaron. El laboratorio publicó una prueba que separa reglas y descontó 1 crédito por persona.", end: false };
+      } else s.res = { text: "Las pruebas públicas ya no separan más reglas. Podés publicar una hipótesis en la próxima ronda.", end: false };
+    } else s.res = { text: "", end: false };
     if (s.round >= ROUNDS) {
       s.res = { text: "Nadie la descubrió. La regla era: «" + T[s.rule].text + "». Nadie suma.", end: true };
     }
+    s.res.inference = { before, after: compatible(s.board).length };
     s.phase = "result";
   }
 
@@ -206,14 +239,18 @@
 
   const boardHtml = s => `<ul class="result-list">${s.board.map(b => `<li><span><strong>${b.ok ? "✅" : "❌"} ${Kit.esc(trioTxt(b.t))}</strong><small>${Kit.esc(b.tag)}</small></span></li>`).join("")}</ul>`;
 
+  Kit.hypothesisExperiment = informative;
   Kit.register({
     id: "hipotesis", title: "Hipótesis", category: "Lógica", color: "#cfe8ff", glyph: "🔬",
     min: 3, max: 8, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Una regla oculta decide qué tríos de cartas pasan. Experimentar cuesta créditos, y los créditos que sobran son puntos.",
     rules: [
-      "La app esconde una regla sobre tríos de cartas, su forma, color y número. Hay un ejemplo que pasa y uno que no. Las tres reglas suben de dificultad y tienen presupuestos de 7 a 10 créditos.",
-      "En cada ronda cada persona elige en secreto una acción: experimento público (1 crédito, el resultado va al tablero), privado (3 créditos, solo lo ves vos y podés mentir sobre él), publicar hipótesis o pasar.",
-      "La hipótesis se compara en todos los tríos posibles. Si falla ves un caso que la contradice y perdés 2 créditos y un turno. Cuando todos pasan, el laboratorio elige una prueba que separe las hipótesis que quedan."
+      "En Original, una regla decide qué tríos de cartas pasan según su forma, color y número. El tablero arranca con un caso de cada resultado. Mirá qué reglas siguen encajando con esos ejemplos.",
+      "En tu turno podés pasar, poner a prueba un trío o publicar una hipótesis. Una prueba pública cuesta un crédito y aparece al cierre de la ronda. Una privada cuesta tres y solo la ves vos.",
+      "Si no sabés qué caso probar, el Experimento guiado cuesta un crédito y elige un trío que ayuda a distinguir reglas usando el tablero público.",
+      "Una hipótesis tiene que dar el resultado correcto para todos los tríos. Si falla, la app publica un contraejemplo y perdés dos créditos y el siguiente turno. Quienes aciertan cobran diez puntos más sus créditos sobrantes.",
+      "En Patovica, probá palabras para deducir cuáles entran y clasificá tres casos nuevos. Acertar los tres da tres puntos.",
+      "En Diván, hacé preguntas en voz alta a los testigos. Sumás por descubrir la regla que sigue el grupo y por detectar quién está contestando con otra."
     ],
     fmt: v => v + " pts",
 
@@ -230,7 +267,8 @@
       if (s.phase === "result") {
         return {
           title: s.res.end ? "Fin de la regla" : "Fin de la ronda " + s.round, tag: "Ronda " + s.round + " de " + ROUNDS, progress,
-          body: `${Kit.helper(s.res.text)}<h2>Tablero público</h2>${boardHtml(s)}
+          body: `${s.res.text ? Kit.helper(s.res.text) : ""}<h2>Tablero público</h2>
+            ${s.res.inference ? Kit.helper("Reglas compatibles al inicio y al cierre · " + s.res.inference.before + " → " + s.res.inference.after) : ""}${boardHtml(s)}
             ${Kit.scoreList(s.players, s.credits, v => v + " créditos")}<div>${Kit.btn(s.res.end ? "Siguiente" : "Siguiente ronda", "next")}</div>`
         };
       }
@@ -250,8 +288,10 @@
         body: blocked
           ? `${Kit.helper("Estás bloqueado esta ronda por una hipótesis fallida.")}<div>${Kit.btn("Pasar", "blocked")}</div>`
           : `<h2>Tablero</h2>${boardHtml(s)}${Kit.helper("Tus experimentos privados: " + mine)}
+            ${s.credits[seat] > 0 ? `<div>${Kit.btn("Experimento guiado · 1 crédito", "guide", "", "outline")}</div>` : ""}
             ${Kit.form("turn",
-              Kit.choices("a", "Acción", [{ value: "pass", label: "Pasar" }, { value: "pub", label: "Experimento público (1)" }, { value: "priv", label: "Experimento privado (3)" }, { value: "hyp", label: "Publicar hipótesis" }], "pass", false) +
+              Kit.choices("a", "Acción", [{ value: "pass", label: "Pasar" }, { value: "pub", label: "Experimento público (1)" },
+                { value: "priv", label: "Experimento privado (3)" }, { value: "hyp", label: "Publicar hipótesis" }], "pass", false) +
               cardFields(0) + cardFields(1) + cardFields(2) + sel("h", "Hipótesis (si elegiste publicar)", menu), "Confirmar")}`
       };
     },
@@ -260,10 +300,20 @@
       const n = s.players.length, seat = s.cursor;
       const advance = () => { s.cursor++; if (s.cursor >= n) resolveRound(s); };
       if (s.phase === "turn" && name === "blocked") { s.acts.push({ kind: "blocked", seat }); advance(); return ""; }
-      if (s.phase === "turn" && name === "turn") {
+      if (s.phase === "turn" && (name === "turn" || name === "guide")) {
         if (s.blocked[seat]) return "Estás bloqueado.";
-        const a = v.a;
+        const a = name === "guide" ? "guide" : v.a;
         if (a === "pass") { advance(); return ""; }
+        if (a === "guide") {
+          if (s.credits[seat] < 1) return "No te alcanzan los créditos.";
+          const pending = s.acts.filter(row => row.kind === "pub").map(row => row.t);
+          const experiment = informative(s.board, Kit.rng(s), pending);
+          if (!experiment) return "No queda una prueba nueva que separe las reglas del tablero.";
+          s.credits[seat]--;
+          s.acts.push({ kind: "pub", t: experiment.t, seat, guided: true });
+          advance();
+          return "";
+        }
         if (a === "pub" || a === "priv") {
           const cost = a === "pub" ? 1 : 3;
           if (s.credits[seat] < cost) return "No te alcanzan los créditos.";
@@ -280,7 +330,7 @@
         }
         if (a === "hyp") {
           const h = Number(v.h);
-          if (!(h >= 0 && h < templates().length)) return "Elegí una hipótesis.";
+          if (!(Number.isInteger(h) && h >= 0 && h < templates().length)) return "Elegí una hipótesis.";
           s.acts.push({ kind: "hyp", seat, h });
           advance();
           return "";

@@ -20,9 +20,10 @@
     min: 2, max: 12, time: "5 min", device: "1 celu que se pasa",
     summary: "Todos escriben una palabra a la vez, se revelan, y en la ronda siguiente cada uno escribe una que conecte las anteriores. Hay que converger en la misma.",
     rules: [
-      "La app da dos palabras iniciales muy distintas. Todos escriben en secreto una palabra que conecte ambas.",
-      "Se revelan todas. En la siguiente ronda buscá una palabra que conecte las de la ronda anterior y cumpla la restricción de letras. Las palabras que tocaba conectar no se pueden repetir tal cual.",
-      "Si convergen, todos suman más puntos cuantas menos rondas hayan necesitado (hasta 8 rondas). Récord del grupo: se muestra al terminar."
+      "Lean las dos palabras iniciales. En secreto, cada persona escribe una sola palabra que pueda conectar las dos.",
+      "Se revelan todas las respuestas juntas. Si no coincidieron, esas palabras se convierten en el nuevo punto de partida. Buscá una que las conecte respetando la condición de letras de la ronda.",
+      "No podés volver a cargar tal cual una de las palabras que te toca conectar. Elegí pensando también en cómo puede estar asociando el resto.",
+      "El objetivo es que todos escriban lo mismo. El puntaje es compartido y sube cuanto antes coincidan, con un máximo de ocho rondas para lograrlo."
     ],
     fmt: v => v + " pts",
 

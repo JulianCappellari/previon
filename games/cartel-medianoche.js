@@ -78,9 +78,10 @@
     min: 4, max: 10, time: "20–25 min", device: "1 celu",
     summary: "Todos venden el mismo elixir. Pacten un precio alto… y fíjense quién baja el suyo por abajo de la mesa.",
     rules: [
-      "Cada ronda el mercado compra una cantidad limitada de unidades. Tenés 60 segundos de cumbre para pactar precios y cuotas. Revisá el costo, el impuesto y el precio máximo que paga el público antes de ofertar.",
-      "Después cada persona elige en secreto cuántas unidades produce (1 a 5) y a qué precio las vende ($10, $20, $30 o $40). El mercado compra primero al más barato, luego al siguiente, hasta agotar la demanda.",
-      "Toda unidad producida se paga. Puede haber un cargo adicional por lo que sobra. Si dos venden al mismo precio, se reparte en proporción. Por encima del precio máximo nadie compra. Gana quien termina la sexta ronda con más plata."
+      "Al abrir el mercado, lean cuántas unidades compra la gente, cuánto cuesta producir, el precio máximo y los gastos anunciados. Tienen un minuto para negociar precios y cuotas.",
+      "Después cada persona carga en secreto cuántas unidades fabrica y a qué precio las ofrece. Podés sostener tu promesa o cambiarla.",
+      "El mercado compra de menor a mayor precio hasta llenar la demanda. Entre ofertas al mismo precio, reparte en proporción. Si superás el precio máximo, no te compran.",
+      "Producir cuesta aunque parte quede sin vender. Al resultado de las ventas se le descuentan los gastos de la ronda. Después de seis rondas gana quien tenga más plata."
     ],
     fmt: money,
 

@@ -98,9 +98,10 @@
     min: 4, max: 10, time: "20–25 min", device: "1 celu que se pasa",
     summary: "Ordenen los 6 eslabones que llevan de un martes tranquilo a un final delirante. Algunos tienen agenda oculta.",
     rules: [
-      "Se muestra un inicio y un desenlace absurdo. Entre ambos hay 6 eslabones causales. Se reparten cartas con hechos (algunas reales, otras distractores) y cada persona recibe una agenda oculta: que el primer eslabón apunte a cierto personaje.",
-      "Debatan y propongan cartas en privado. Si dos proponen la misma ranura, la mesa elige. Según la ronda, el Oráculo revela posición, cantidad de cartas reales, enlaces correctos o un informe completo.",
-      "Cada carta propia en su lugar exacto: +50. Resolver todo antes de la ronda 5: +100 para todos y +40 por ronda sobrante. Agenda cumplida: +180, y +70 más si tu distractor aguantó como primer eslabón hasta la ronda 4."
+      "Lean cómo empieza y cómo termina la historia. Hay seis lugares intermedios. Cada persona recibe cartas de hechos y una agenda secreta sobre quién debería aparecer en el primer eslabón.",
+      "Debatan qué hechos pueden haber causado el siguiente paso. Propongan en privado una carta y su lugar. Si eligen el mismo espacio, la mesa decide cuál queda.",
+      "El Oráculo devuelve evidencia diferente según la ronda. A veces señala posiciones o enlaces y a veces solo una cantidad. Usen esa devolución para corregir la cadena.",
+      "Sumás por cartas propias en la posición exacta y por tu agenda. Si arman toda la secuencia a tiempo, cobra un bono toda la mesa, con más puntos cuanto antes la resuelvan."
     ],
     fmt: value => value + " pts",
 

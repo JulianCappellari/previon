@@ -33,9 +33,10 @@
     min: 3, max: 10, time: "10 min", device: "1 celu que se pasa",
     summary: "Cadena de compañeros de equipo: nombrás a alguien que jugó con el anterior… y rezás para que nadie te desafíe con «¡Mentira!».",
     rules: [
-      "La app da un jugador inicial. En tu turno nombrás a alguien que haya sido compañero de equipo del anterior (mismo club y época, o la Selección) y escribís el vínculo. No se puede repetir ninguno. Tenés unos 10 segundos.",
-      "Cualquiera puede gritar «¡Mentira!». El grupo tiene 30 segundos para verificarlo (googlear está permitido acá) y decide. Si el vínculo es falso, toma 2 quien lo dijo. Si era verdadero, toma 2 quien desafió.",
-      "Si te trabás podés inventar un vínculo creíble. Cada turno que pasa sin penalidad suma 1; cada «toma 2» resta 2 puntos (el castigo es configurable: puntos, prendas o brindis opcional)."
+      "Partan del futbolista que muestra la app. En tu turno nombrá a otro que haya coincidido con él en un club o una selección y escribí dónde jugaron juntos.",
+      "Cada nombre se puede usar una vez. Apuntá a responder en unos diez segundos. Tu futbolista pasa a ser el punto de partida de la siguiente persona si el vínculo se sostiene.",
+      "Si alguien dice «¡Mentira!», la mesa tiene 30 segundos para verificar y resolver el desafío. Si el vínculo era falso, pierde dos quien lo propuso. Si era verdadero, pierde dos quien desafió.",
+      "Los turnos sin penalidad suman un punto. Un vínculo se puede plantear como farol, pero otra persona puede desafiarlo antes de seguir."
     ],
     fmt: v => v + " pts",
 

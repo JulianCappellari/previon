@@ -135,9 +135,10 @@
     min: 5, max: 12, time: "10–15 min", device: "1 celu que se pasa",
     summary: "Trivia con eliminación: quien se equivoca queda fuera pero vuelve como Fantasma y maldice a los que siguen vivos.",
     rules: [
-      "Cada ronda todas las personas vivas responden la misma pregunta de opción múltiple, una por una en privado, con 10 segundos (las opciones desaparecen). Quien se equivoca o se queda sin tiempo queda eliminado; si todos fallan, nadie sale.",
-      "Los eliminados son Fantasmas. En cada ronda cada Fantasma maldice a un sobreviviente: Niebla (la pregunta aparece tarde), Temblor (las opciones tiemblan), Reloj (6 segundos) o Espejo (texto invertido). El Fantasma suma 1 punto si su maldito cae.",
-      "Después de la ronda 3 hay una Resurrección: una pregunta abierta para los Fantasmas, y vuelve uno de los que acierten. Cuando quedan dos, hay un duelo con pregunta abierta. Cada ronda sobrevivida suma 1 y ganar suma 5."
+      "Cada ronda trae una misma pregunta para quienes siguen en juego. Respondé rápido y en privado. Si errás o se acaba tu tiempo, salís. Si fallan todos, no se elimina a nadie.",
+      "Quienes salen se convierten en Fantasmas. En las rondas siguientes pueden aplicar una maldición a alguien que sigue en juego. Mirá qué hace cada una y elegí antes de la pregunta.",
+      "El Fantasma suma un punto si cae la persona que marcó. Después de la tercera ronda, un Fantasma puede volver si acierta la pregunta de resurrección.",
+      "Cuando quedan dos, se enfrentan en un duelo de respuesta abierta. Se suma por rondas sobrevividas y hay cinco puntos extra por ganar."
     ],
     fmt: v => v + " pts",
 

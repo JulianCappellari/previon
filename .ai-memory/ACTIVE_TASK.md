@@ -1,16 +1,16 @@
 # Active task
 - Status: DONE
-- Task ID: PREVION-014
-- Prompt IDs: P-20261204-014
+- Task ID: PREVION-020
+- Prompt IDs: P-20261205-020
 - Agent: Codex
-- Updated: 2026-12-04 (America/Buenos_Aires)
-- Branch / HEAD: main. Las portadas se prepararon sobre 93edfb6. Consultar Git para la revisión actual.
-- Goal: crear portadas originales para todas las fichas de Previón y mantenerlas disponibles offline.
-- Verified progress: las 98 fichas tienen una portada propia. 92 ilustraciones nuevas en assets/covers, 6 anteriores conservadas. El catálogo renderiza WebP con carga diferida.
-- Tests: 194 pruebas Node PASS. Chrome decodificó las 98 imágenes online y offline y verificó cinco anchos. 190 archivos del ZIP cotejados. Versión 77d2270b2027e0e0.
-- Assumptions: Conservar la PWA sin conexión, datos locales y partidas guardadas.
-- Exact next action: si se agrega una ficha, incluir su WebP y correr la prueba de cobertura.
-- Session record: sessions/2026-12/PREVION-014.md
+- Updated: 2026-12-05 (America/Buenos_Aires)
+- Branch / HEAD: main. El commit de entrega parte de f5f3eba.
+- Goal: publicar en origin/main las mejoras y la auditoría pendientes de Previón.
+- Verified progress: inventario de PREVION-015 a PREVION-019 cotejado. El puntero remoto antes de publicar coincidió con f5f3eba.
+- Tests: 204 pruebas PASS, build de 191 recursos PASS en 9b79bda2c8a80bb5 y diff sin errores.
+- Assumptions: publicar los cambios pendientes del proyecto como un conjunto; no modificar mecánicas en este paso.
+- Exact next action: consultar origin/main para confirmar la revisión de entrega. Los casos de la auditoría quedan como trabajo posterior.
+- Session record: sessions/2026-12/PREVION-020.md
 
 - 2026-12-04: juegos modulares y Copa implementados; pendiente playtest y juegos extra.
 - 2026-12-04 (tarde): implementadas las ideas de docs/01–03 (57 módulos totales, 66 tests verdes); README y docs/PRODUCT.md actualizados. Próximo: sistemas de ecosistema y playtest.

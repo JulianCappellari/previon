@@ -71,9 +71,10 @@
     min: 4, max: 10, time: "25–35 min", device: "1 celu que se pasa",
     summary: "Varados por una tormenta con 3 asientos disponibles: ¿juntan un chárter para todos o se pelean cada lugar?",
     rules: [
-      "Cada pasajero tiene un valor inicial (efectivo, influencia y dos objetos) y un motivo urgente secreto. Los 4 capítulos tienen un evento que la mesa resuelve y una ronda de negociación libre, donde pueden transferirse valor.",
-      "Cada persona reparte en secreto su valor entre el fondo del chárter y la puja. Si el fondo alcanza la meta, todos suben. Si queda corto, embarcan las pujas más altas hasta agotar los asientos anunciados.",
-      "Subir al avión: +200. Cumplir tu motivo secreto: +150 (el inspector encubierto cobra +250 si el chárter fracasa y se queda en tierra). Quedar en tierra: 0."
+      "Cada pasajero empieza con recursos y un motivo secreto para subir o quedarse. Mirá qué te conviene antes de negociar con el grupo.",
+      "A lo largo de cuatro capítulos, resuelvan el evento y usen la negociación para transferirse valor. Los acuerdos pueden cambiar qué plan le sirve a cada persona.",
+      "Repartí tu aporte en privado entre el fondo del chárter y tu puja individual. Si el fondo llega a la meta, suben todos. Si queda corto, los asientos se asignan a las pujas más altas.",
+      "Al cierre suman embarcar y cumplir el motivo propio. Si te tocó inspeccionar de incógnito, tu objetivo tiene sus propias condiciones y premio."
     ],
     fmt: value => value + " pts",
 

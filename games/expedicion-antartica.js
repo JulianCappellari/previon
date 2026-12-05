@@ -96,9 +96,10 @@
     min: 4, max: 9, time: "20–25 min", device: "1 celu que se pasa",
     summary: "Seis días de tormenta polar: reparen la antena sin que se agoten el calor, la energía ni la salud del equipo.",
     rules: [
-      "El equipo es cooperativo. Hay que dejar la antena al 100 % antes de terminar el día 6 sin que Calor, Energía o Salud lleguen a 0. Cada persona tiene un rol: Meteorólogo (ve el clima del día), Ingeniero (repara el doble), Médico (cura más), Logístico (trae más combustible) y Comandante (elige dos acciones). Si hay más de cinco personas, el resto son técnicos sin habilidad especial.",
-      "Cada día se anuncia el consumo, el costo de cada reparación y la reserva para transmitir. El Meteorólogo puede compartir el clima. El equipo debate y cada persona elige su acción en secreto.",
-      "Cada noche hay una crisis y hay que sacrificar un recurso para salvar otro. El puntaje es compartido: 200 más el promedio de medidores y 50 por cada día ahorrado. Si pierden, el puntaje es el avance de la antena."
+      "La mesa tiene seis días para reparar la antena y transmitir. Si el Calor, la Energía o la Salud llegan a cero, pierde todo el equipo.",
+      "Mirá tu rol. Algunas personas mejoran una acción, una puede elegir dos y el Meteorólogo recibe información del clima en privado que puede contar al equipo.",
+      "Cada día lean cuánto se consume, cuánto cuesta reparar y qué reserva necesitan para transmitir. Acuerden quién se ocupa de cada problema y después anoten las acciones por separado.",
+      "De noche, elijan qué recurso sacrificar para resolver la crisis. Al final puntúa toda la mesa junta por completar la antena, conservar recursos y ahorrar días."
     ],
     fmt: value => value + " pts",
 

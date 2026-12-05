@@ -220,9 +220,10 @@
     min: 3, max: 8, time: "5–8 min", device: "1 celu que se pasa",
     summary: "Una persona ve la bomba y el resto tiene páginas del manual. Hablen rápido o vuelan todos.",
     rules: [
-      "Una persona es el Técnico y mira la bomba. Las demás son ingenieras: cada una tiene páginas distintas del manual y el celu muestra una sola pestaña por vez. Hay que hablar, dictar datos y pasarse el aparato.",
-      "Hay cinco acertijos en el tablero. Las páginas del manual se cruzan. Antes de arrancar se anuncia el límite de errores.",
-      "Si desactivan todo, el equipo suma 500 puntos + 2 por segundo sobrante − 50 por error. Ganan o pierden todos juntos."
+      "Elijan la duración de la misión. Una persona hace de Técnico y ve el tablero. El resto se reparte el manual y cada integrante consulta sus propias páginas.",
+      "Pásense el celu para cambiar de pantalla. El Técnico describe lo que ve y quienes tienen el manual cruzan la información en voz alta para decidir qué ingresar.",
+      "Resuelvan los cinco módulos antes de que venza el reloj. La app anuncia cuántos errores tolera la misión. Eviten gastar intentos si todavía les falta entender una instrucción.",
+      "El resultado es compartido. Si desactivan todo, puntúan el éxito y los segundos sobrantes, con un descuento por errores. Si se acaba el tiempo o agotan el límite, pierde todo el equipo."
     ],
     options: [{ name: "time", legend: "Dificultad", default: 300, choices: [{ value: 300, label: "5 minutos" }, { value: 180, label: "Experto · 3 minutos" }] }],
     fmt: value => value + " pts",

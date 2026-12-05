@@ -153,9 +153,10 @@
     min: 4, max: 10, time: "12–15 min", device: "1 celu",
     summary: "Todos miran el mismo acertijo… pero a una o dos personas la app les cambió la pantalla sin avisar.",
     rules: [
-      "En cada ronda, cada persona mira el acertijo en privado, por turnos. La app le cambió un detalle a 1 o 2 personas (un número, una flecha, un color) y nadie lo sabe, tampoco ellas.",
-      "Después hay un debate de 60 segundos: describan lo que vieron sin mostrar nada. Cualquiera puede volver a mirar su propia pantalla. Al final, todos votan la respuesta del acertijo y quién creen que tenía la pantalla alterada.",
-      "Acertar la respuesta vale +80. Señalar a la persona alterada, +60. Si eres la persona alterada y casi nadie te señala, +140 por camuflaje. La app muestra las dos pantallas lado a lado."
+      "Miren el acertijo de a uno, en privado. A una o más personas les puede aparecer un pequeño cambio. Cada persona parte de la versión que recibió.",
+      "Usen el minuto de debate para describir lo que vieron y detectar discrepancias. Pueden volver a consultar su pantalla y comparar de palabra.",
+      "Después respondé por separado el acertijo y elegí quién creés que vio una versión distinta. Son dos aciertos que puntúan por separado.",
+      "También puede sumar quien recibió la versión cambiada si pasa desapercibido. Cuando todos votan, la app compara las pantallas y cuenta los aciertos."
     ],
     fmt: value => value + " pts",
 

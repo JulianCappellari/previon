@@ -38,9 +38,10 @@
     min: 5, max: 10, time: "25–30 min", device: "1 celu que se pasa",
     summary: "El plantel juega una final de cinco jugadas, pero uno de los jugadores está comprado y quiere perderla.",
     rules: [
-      "El rival tiene cinco tácticas secretas y usa cada una como máximo una vez. Dos respuestas contrarrestan cada táctica según la tabla. El plantel necesita ganar tres jugadas.",
-      "En cada jugada, cada persona recibe en privado una pista «el rival NO va a jugar tal táctica». Las pistas honestas son verdaderas, pero hay un comprado en secreto que conoce la táctica del rival y dice lo contrario de la verdad. Hablan y después cada uno vota en secreto qué táctica jugar (la mayoría decide).",
-      "Si el plantel gana 3 jugadas gana la final; si pierde 3, gana el comprado. Al final votan quién estaba comprado: si lo descubren suman todos los honestos, si no suma el comprado."
+      "El plantel necesita ganar tres jugadas. El rival tiene cinco tácticas que no repite. Usen la tabla para ver con qué jugadas puede responder el plantel a cada una.",
+      "Antes de votar, cada persona recibe una pista privada sobre qué no usará el rival. Entre ustedes hay una persona comprada y su pista contradice lo que realmente va a pasar.",
+      "Compartan lo que vieron si quieren. Después voten la respuesta en privado. La app compara la más votada con la táctica del rival y dice si ganaron la jugada.",
+      "La final se decide al llegar a tres victorias o tres derrotas. Voten también quién estaba comprado: descubrirlo da un premio aparte al plantel."
     ],
     fmt: v => v + " pts",
 

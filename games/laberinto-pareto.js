@@ -104,9 +104,11 @@
     min: 4, max: 12, time: "12–15 min", device: "1 celu que se pasa",
     summary: "Todos se mueven a la vez por una grilla. Solo ves el entorno de otro jugador. Si entran tres a la misma sala, colapsa.",
     rules: [
-      "Cada persona es un explorador en una grilla de 5×5 y empieza con 20 cristales y 2 Pulso-Escudos. Todos ven dónde está cada uno, pero no qué hay en las salas: el radar de cada persona muestra las 4 salas vecinas de otro jugador (su sensor).",
-      "Cada ronda hay 30 segundos de charla y después cada persona elige en secreto Norte, Sur, Este, Oeste o Quedarse. Solo en una sala: cobrás todo. Dos: se reparte 50 y 50. Tres o más: colapso, todos pierden 8 (el Pulso-Escudo lo evita). Trampa: −6.",
-      "En la ronda 5 los sensores se invierten. Quedarte dos rondas seguidas en la misma sala cuesta −6. Dos colapsos seguidos vacían la mitad de tu reserva. Son 8 rondas y gana quien termine con más cristales."
+      "Todos exploran la misma grilla de cinco por cinco. Ves dónde están las personas y recibís en privado el radar de las salas vecinas de otra persona.",
+      "Pueden hablar durante 30 segundos. Después elegí en secreto una dirección o quedarte. Los movimientos se resuelven juntos.",
+      "Si entrás solo, cobrás todos los cristales de la sala. Si entran dos, los reparten. Si entran tres o más, la sala colapsa. Podés usar un Pulso-Escudo para protegerte del colapso.",
+      "Revisá los avisos de trampas, colapsos seguidos y permanencia. En la quinta ronda cambia a quién corresponde el radar que recibís.",
+      "Después de ocho rondas gana quien conserve más cristales."
     ],
     fmt: value => value + " cristales",
 

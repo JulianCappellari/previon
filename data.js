@@ -6,9 +6,10 @@ const CATALOG = [
     min: 3, time: "8–15 min", image: "domino.webp",
     summary: "Armá una historia entre todos. Cada turno trae un giro secreto que cambia lo que viene.",
     rules: [
-      "Tres personas cuentan una historia por turnos. Cada una recibe un giro secreto que tiene que incorporar sin borrar lo anterior.",
-      "El primer narrador arranca, el segundo complica y el tercero cierra. Usen unos 20 segundos por turno.",
-      "Después, todos votan en privado por el giro mejor integrado. Cada voto da 1 punto y vale elegir a cualquier narrador salvo a vos."
+      "Lean entre todos cómo empieza la historia. En cada ronda la app elige a tres narradores y les muestra un giro distinto, de a uno y en privado.",
+      "El primer narrador presenta la escena, el segundo le agrega una complicación y el tercero le da un cierre. Cada uno tiene unos 20 segundos para contar su parte.",
+      "Integrá el giro que viste y respetá lo que ya pasó en la historia. Si la ronda anuncia una condición adicional, incorporala en tu narración.",
+      "Después todos votan en privado qué giro quedó mejor integrado. Podés elegir a cualquiera de los narradores salvo a vos. Cada voto recibido vale un punto."
     ]
   },
   {
@@ -16,9 +17,10 @@ const CATALOG = [
     min: 2, time: "5–12 min", image: "codigo.webp",
     summary: "Tres dígitos y un solo intento. Cada pista extra te cuesta un punto si acertás.",
     rules: [
-      "Descifrá un código de tres dígitos distintos. El cero puede aparecer al principio.",
-      "Cada persona empieza con una pista y puede pedir dos más en privado. Con todas las pistas queda un único código posible.",
-      "Tenés un solo intento. Acertar con una, dos o tres pistas da 3, 2 o 1 punto. Pasar o errar da 0."
+      "Descifrá una clave de tres dígitos distintos. El orden importa y el cero también puede ir primero. La clave es la misma para toda la mesa.",
+      "En tu turno privado arrancás con una pista y podés pedir hasta dos más. Combiná lo que te dice cada una para eliminar códigos que no encajan.",
+      "Tenés un solo intento. Con una pista podés ganar más, pero con las tres queda una sola clave posible. Mirá cuánto paga el acierto antes de pedir otra.",
+      "Confirmá tu código o pasá. Si errás o pasás no sumás. Cuando todos terminan, la app revela la clave y actualiza el marcador."
     ]
   },
   {
@@ -26,9 +28,10 @@ const CATALOG = [
     min: 2, time: "5–10 min", image: "subasta.webp",
     summary: "Estimá un dato y apostá a tu precisión. Cuanto más fino el margen, más vale acertar.",
     rules: [
-      "Todos estiman la misma cifra en privado y eligen un margen de error para su respuesta.",
-      "Ajustado da +5 si acertás dentro del margen y −2 si quedás afuera. Medio paga +3 o −1. Seguro paga +1 o 0.",
-      "El margen incluye sus extremos. Al final de la ronda aparecen la cifra, su explicación y cómo le fue a cada persona."
+      "Lean la pregunta y su unidad de medida. Cada persona estima la misma cifra por separado y elige un margen de error antes de confirmar.",
+      "El margen es cuánto te podés alejar de la cifra real por arriba o por abajo. La pantalla muestra el tamaño de cada margen y lo que paga. Quedar justo en el borde cuenta como acierto.",
+      "Un margen chico paga más si entrás y te cuesta más si quedás afuera. Usá uno más amplio si desconfiás de tu estimación.",
+      "Al cierre se revela la cifra, se compara con cada respuesta y se suman o restan los puntos. Gana quien acumule más."
     ]
   },
   {
@@ -36,9 +39,10 @@ const CATALOG = [
     min: 2, time: "5–10 min", image: "futbol.webp",
     summary: "Pateá un penal, atajá otro y elegí cuándo jugar tu única ficha doble.",
     rules: [
-      "Cada fecha elegís en privado cómo patear y cómo atajar. Los rivales rotan entre fechas.",
-      "Elegí entre palo, vaselina o ángulo. Para atajar podés cubrir un costado, el medio, los dos ángulos o los dos palos. Izquierda y derecha se ven desde quien patea.",
-      "Cada fecha anuncia qué tiros pagan más y cuánto vale atajar. Una sola vez por partido podés doblar tu propio tiro o atajada."
+      "Cada fecha pateás un penal y atajás otro. La app indica a quién enfrentás en cada acción. Elegí tu tiro y tu cobertura en privado antes de pasar el celu.",
+      "El tiro puede ir a un palo, a un ángulo o en vaselina. Cada atajada cubre ciertos tiros: revisá qué cubre la opción que elegís. Izquierda y derecha se leen desde quien patea.",
+      "Si la cobertura coincide con el tiro, cobra quien ataja. Si no coincide, cobra quien patea. La fecha anuncia cuánto vale cada jugada.",
+      "Tenés una ficha doble para todo el partido. Si la usás, duplica lo que ganes con el tiro o la atajada que elegiste en esa fecha. Gana quien sume más después de todas las fechas."
     ]
   },
   {
@@ -46,9 +50,10 @@ const CATALOG = [
     min: 2, time: "5–12 min", image: "pacto.webp",
     summary: "Negociá un acuerdo con la mesa. Después decidí en secreto cuánto te conviene cumplirlo.",
     rules: [
-      "Lean el dilema y negocien en voz alta. Después cada persona confirma en secreto si cumple el acuerdo o busca ventaja.",
-      "Cada contrato anuncia el cupo y los pagos. Cumplir todos tiene un premio distinto al de aprovechar sin desbordar el cupo.",
-      "Si demasiados buscan ventaja, pagan la penalidad y cobra el resto. Lean los valores antes de negociar."
+      "Lean el contrato de la ronda. Ahí figuran los puntos por cumplir todos, el premio por buscar ventaja, el cupo de personas que pueden hacerlo y los pagos si se supera.",
+      "Negocien en voz alta lo que van a hacer. Después cada persona elige en privado si cumple el acuerdo o busca ventaja, aunque haya prometido otra cosa.",
+      "Si todos cumplen, cada uno cobra el premio del acuerdo. Si algunos buscan ventaja pero no superan el cupo, cobran quienes se arriesgaron y el resto no suma.",
+      "Si se supera el cupo, quienes buscaron ventaja pagan la penalidad y el resto cobra. La app revela cuántas personas lo hicieron y calcula los puntos del contrato."
     ]
   },
   {
@@ -56,9 +61,10 @@ const CATALOG = [
     min: 3, time: "8–15 min", image: "lectura.webp",
     summary: "Una frase corta tiene que delatar tu intención y dejar lugar a otra lectura.",
     rules: [
-      "En cada ronda, una persona recibe una intención en secreto. Escribe una frase con la longitud y el signo final indicados, evitando las palabras bloqueadas.",
-      "Los demás comparan la frase con cinco lecturas plausibles y eligen cuál creen que le tocó. Cada acierto vale 2 puntos.",
-      "Quien escribió suma 3 si convence a parte de la mesa, 1 si aciertan todos y 0 si nadie acierta. Todos escriben una vez."
+      "Una persona recibe una situación y una intención en privado. Escribí una frase que encaje con esa intención, siguiendo la longitud indicada, el signo final y las palabras bloqueadas.",
+      "Cuando la frase queda lista, el resto lee las interpretaciones posibles. Cada persona elige en privado cuál cree que le tocó a quien escribió.",
+      "Cada acierto da dos puntos a quien adivina. Quien escribió suma tres si acierta parte de la mesa, uno si aciertan todos y cero si nadie la encuentra.",
+      "Al cerrar la ronda se revela la intención. El rol de autor va rotando hasta que todos hayan escrito una vez."
     ]
   }
 ];

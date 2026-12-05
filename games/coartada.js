@@ -58,9 +58,10 @@
     min: 4, max: 12, time: "10 min", device: "1 celu que se pasa",
     summary: "Dos sospechosos arman una coartada, la fiscalía los interroga por separado y cada uno decide en secreto si banca o delata.",
     rules: [
-      "La app elige a dos sospechosos y lee la acusación. Tienen 90 segundos a solas para armar la coartada. Mientras tanto la fiscalía (el resto) ve cinco preguntas de detalle que ellos no conocen.",
-      "Se interroga a un sospechoso mientras el otro espera afuera, y la fiscalía anota respuestas cortas. Después se hace lo mismo con el segundo. Se comparan lado a lado y la fiscalía marca cuáles coinciden.",
-      "Antes de revelar, cada sospechoso elige en secreto Bancar o Delatar. Con 4–5 coincidencias (coartada sólida): ambos bancan = la fiscalía toma 2; uno delata = el delator toma 4; ambos delatan = 2 cada uno. Con 0–3 (coartada rota): ambos bancan = 1 cada uno; uno delata = el delator zafa y el otro toma 2; ambos delatan = 1 cada uno."
+      "La app elige a dos sospechosos y lee la acusación. Ellos se apartan y tienen 90 segundos para inventar una versión común. La fiscalía recibe cinco preguntas que los sospechosos no ven.",
+      "Interroguen a una persona a la vez y anoten sus respuestas breves. La otra espera sin escuchar. Antes de ver la comparación, cada sospechoso elige en privado si banca la historia o delata.",
+      "La fiscalía compara las respuestas y marca qué detalles coinciden. Con cuatro o cinco coincidencias, la coartada es sólida. Si ambos la bancan, pierde puntos la fiscalía. Si alguien delata, pierde puntos quien delató.",
+      "Con menos coincidencias, la fiscalía suma. Si solo un sospechoso delata, se salva de perder puntos y la penalidad recae en su pareja. Si eligen lo mismo, pierden un punto cada uno."
     ],
     fmt: v => v + " pts",
 

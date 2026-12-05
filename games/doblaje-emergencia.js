@@ -46,9 +46,10 @@
     min: 4, max: 10, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Dos personas improvisan una escena y el resto les manda giros secretos a uno solo de los actores.",
     rules: [
-      "Cada escena tiene dos actores. La app da el lugar, la relación entre los personajes y una misión secreta de cierre para cada actor. Los demás son los Directores.",
-      "Durante la escena de 90 segundos, los Directores eligen 3 giros. Cada giro se muestra en privado a uno solo de los actores, que debe adaptarse sin que su compañero sepa qué le tocó.",
-      "Al terminar, la mesa decide si cada actor cumplió su misión (+80 cada uno) y califica la escena de 1 a 5 (+20 por punto para cada actor). Todos son actores en alguna escena."
+      "En Original, dos personas improvisan una escena con el lugar y la relación que indica la app. Cada una mira en privado cómo le toca intentar cerrar la historia.",
+      "El resto dirige durante los 90 segundos. Puede elegir tres giros y mostrar cada uno a un solo actor, que lo incorpora mientras sigue la escena.",
+      "Al cerrar, la mesa marca qué misiones se cumplieron y califica la actuación. Quien cumple su misión suma 80 y ambos actores suman 20 por cada punto de la calificación.",
+      "En Palabra Bomba improvisa una persona. La mesa puede lanzar hasta tres palabras. El actor incorpora cada una antes de que termine su ventana y cobra por las que logra usar."
     ],
     fmt: value => value + " pts",
 

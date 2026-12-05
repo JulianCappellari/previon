@@ -49,9 +49,10 @@
     min: 4, max: 10, time: "25–30 min", device: "1 celu que se pasa",
     summary: "Una banda coordina el asalto a cuatro salas y, en la bóveda, cada uno decide si cubre a todos o traiciona.",
     rules: [
-      "Cada especialista tiene 3 herramientas (Silencioso, Explosivo, Distracción, Electrónico) y ve en privado qué herramienta exige una sola sala. Hay que hablar para juntar la información. La Alerta Policial arranca en 20 %.",
-      "En cada sala se debate 60 segundos y cada persona elige su herramienta en secreto. Si alguien usa la que la sala exige, la Alerta baja 5; si no, sube 25. Si hay herramientas incompatibles (Silencioso con Explosivo, o Distracción con Electrónico), sube 20 más. A 100 % cae toda la banda.",
-      "En la bóveda cada persona elige en secreto: Cubrir (su parte justa), Acaparar (el doble) o Cortar el Puente (50 % extra y deja atrapado a alguien que acaparó). Cada partida anuncia cómo cambian el nivel de alerta y el bono de escape."
+      "Mirá qué herramientas tiene tu personaje y el requisito privado que conoce para una sala. Compartan lo que sepan para que todos puedan decidir qué usar.",
+      "En cada sala, debatan durante un minuto y elijan por separado. Usar la herramienta requerida baja la alerta. No usarla o combinar herramientas que el juego marca como incompatibles la sube.",
+      "Si la alerta llega al cien por ciento, cae la banda. Si llegan a la bóveda, cada persona decide en secreto cuánto se lleva y si cubre al grupo.",
+      "Lean los pagos y sus efectos sobre la alerta antes de elegir. El cierre muestra quién escapó, si alguien quedó atrapado y cuánto consiguió cada persona."
     ],
     fmt: value => value + " pts",
 

@@ -110,9 +110,10 @@
     min: 4, max: 12, time: "20–25 min", device: "1 celu que se pasa",
     summary: "Dirigí tu plantel en duelos tácticos: elegí esquema y estilo, mirá el primer tiempo y da vuelta el partido en el entretiempo.",
     rules: [
-      "Cada persona dirige un plantel con ataque, medio y defensa equilibrados (son planteles abstractos, sin jugadores reales). Antes de cada partido elige en secreto un esquema (4-3-3, 4-4-2 o 5-4-1) y un estilo.",
-      "Los estilos forman un círculo de ventajas. Cada fecha anuncia qué estilo recibe un empujón extra y cuánto cuesta repetir el estilo anterior. En el entretiempo ves el planteo rival y podés ajustar.",
-      "Liga corta de hasta 3 fechas (victoria 3, empate 1) y Gran Final entre los dos mejores, con penales si hay empate. El campeón suma 6 puntos más."
+      "Dirigís un plantel con ataque, medio y defensa. Antes de cada partido, elegí en privado una formación y un estilo de juego.",
+      "Consultá qué estilos tienen ventaja sobre otros. La fecha anuncia cuál recibe impulso extra y qué cuesta repetir tu estilo de la fecha anterior.",
+      "Después del primer tiempo ves cómo salió el cruce y qué hizo el rival. Podés sostener tu planteo o cambiarlo para el segundo tiempo.",
+      "En la liga, ganar da tres puntos y empatar da uno. Los dos mejores juegan la final, con penales si empatan. El título suma seis puntos."
     ],
     fmt: value => value + " pts",
 

@@ -93,9 +93,10 @@
     min: 3, max: 12, time: "10–15 min", device: "1 celu que se pasa",
     summary: "Un futbolista misterioso vale 100 puntos. Abrir pistas ayuda a todos pero achica el premio.",
     rules: [
-      "Cada ronda hay un futbolista misterioso con 8 pistas cerradas y un pozo que arranca en 100. En tu turno podés abrir una pista (cuesta 5 puntos de peaje y baja el pozo) o pasar.",
-      "En cualquier momento alguien puede arriesgar el nombre. Acertar cobra el pozo vigente (×2 con el Arriesgue Doble, uno por persona). Errar resta 20 y te bloquea esa ronda. Quien abrió la última pista cobra +10 de asistencia.",
-      "Si pasan dos turnos seguidos sin abrir pistas, la app abre la más barata. Son 5 futbolistas y todos empiezan con 50 puntos."
+      "En cada ronda hay un futbolista misterioso, ocho pistas cerradas y un pozo de cien puntos. En tu turno podés pagar para abrir una, arriesgar un nombre o pasar.",
+      "Abrir una pista te cuesta cinco puntos y el pozo baja según el valor de la pista. La pista queda a la vista de todos. Tras dos turnos de pasar, se destapa la más barata disponible.",
+      "Acertar paga el pozo vigente. Errar resta veinte puntos y te deja afuera de esa ronda. Quien abrió la última pista puede cobrar una asistencia si alguien resuelve.",
+      "Cada persona tiene un Arriesgue Doble para toda la partida. Si lo usás y acertás, cobrás el doble del pozo. Gana quien sume más al cabo de cinco futbolistas."
     ],
     fmt: value => value + " pts",
 

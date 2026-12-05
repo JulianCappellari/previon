@@ -56,9 +56,10 @@
     min: 4, max: 12, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Debate futbolero con posturas impuestas, un VAR de criterios secretos y una tribuna que lo juzga.",
     rules: [
-      "Cada ronda hay un VAR, 2 o 3 panelistas y el resto es Tribuna. Se sortea un debate con posturas asignadas (aunque no coincidan con tu opinión).",
-      "El VAR recibe 3 criterios secretos. Cada panelista tiene 45 segundos de alegato y 30 de cruce. El VAR puede mostrar tarjetas amarillas en vivo para guiar el debate.",
-      "El VAR elige al ganador y marca qué criterios cumplió. Ganador: +100 y +25 por criterio. La Tribuna vota Justo (VAR +110) o Robo del Siglo (VAR −40 y +50 al perjudicado)."
+      "En cada ronda hay panelistas, un VAR y una Tribuna. Lean el debate. Si sos panelista, defendé el lado que te asignaron durante 45 segundos y usá el cruce para responder.",
+      "El VAR mira en privado sus criterios y puede mostrar tarjetas mientras escucha. Al cierre elige quién ganó y marca qué criterios cumplió.",
+      "El panelista ganador suma cien puntos y veinticinco por cada criterio conseguido. La Tribuna vota si el fallo fue justo o si perjudicó a alguien.",
+      "La votación puede premiar o penalizar al VAR. Si la mesa considera que hubo un robo, también cobra el panelista perjudicado."
     ],
     fmt: value => value + " pts",
 

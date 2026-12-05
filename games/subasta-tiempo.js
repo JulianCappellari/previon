@@ -66,9 +66,10 @@
     min: 3, max: 10, time: "10–15 min", device: "1 celu en el centro",
     summary: "Sin puntos ni monedas: tu moneda es tu propio reloj. Aguantá en la puja, pero cada segundo te sale caro.",
     rules: [
-      "Todos arrancan con 5:00 de reloj de vida y 0 estrellas. Sale un lote por vez y los relojes de todos corren. El celu queda en el centro.",
-      "Al pasar, tu reloj se congela. Quien queda al final paga el tiempo que aguantó más el costo del lote. Los lotes con descuento al rival anuncian los segundos en juego antes de empezar.",
-      "Si todos pasan antes de 3 segundos, el lote se descarta y todos pierden 10 s. Al final: estrellas + 1 por cada 30 s sobrantes. Quien llega a 0:00 pierde la mitad de sus estrellas."
+      "Cada persona tiene un reloj de vida y empieza sin estrellas. Elijan la duración y dejen el celu al centro para que todos puedan tocar sus controles cuando se abre un lote.",
+      "Mientras estás en una puja, tu reloj corre. Al tocar Pasar se congela. Quien queda al final se lleva el lote y paga el tiempo que aguantó más el costo anunciado.",
+      "Miren qué trae cada lote y si puede descontarle segundos a un rival. Si todos pasan antes de tres segundos, se descarta el lote y cada reloj pierde diez segundos.",
+      "Al final cuentan las estrellas y un punto por cada treinta segundos de vida que sobren. Si tu reloj llegó a cero, perdés la mitad de las estrellas."
     ],
     options: [{ name: "life", legend: "Modo", default: 300, choices: [{ value: 300, label: "5 minutos de vida" }, { value: 150, label: "Relámpago · 2:30" }] }],
     fmt: value => value + " pts",

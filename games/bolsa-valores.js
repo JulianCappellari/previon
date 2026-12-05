@@ -126,9 +126,10 @@
     min: 3, max: 12, time: "15–20 min", device: "1 celu",
     summary: "No hace falta saber la respuesta: hace falta saber quién en la mesa la sabe. Invertí en tus amigos.",
     rules: [
-      "Cada ronda se anuncia solo el tema. Negocien en voz alta y después repartan en secreto tu capital entre vos, tus amigos, el Desplome y plata quieta.",
-      "Se muestra la pregunta (un número) y todos responden en privado. El más cercano multiplica lo invertido en él ×2,2, el segundo ×1,4 y el resto pierde el 60 %. El primero cobra además una comisión del 20 % sobre lo que ganaron sus inversores.",
-      "Si ni la mejor respuesta entra en el margen, hay Desplome. Antes de invertir se publican los multiplicadores del Desplome, del capital quieto y de quienes quedan fuera del podio. Si casi toda la mesa invierte en la misma persona, se reduce su premio."
+      "Al empezar se conoce el tema y los pagos de la ronda. Negocien en voz alta y después repartí tu capital en secreto entre las personas, el Desplome y lo que prefieras dejar quieto.",
+      "Después aparece la pregunta numérica. Cada persona contesta en privado. La distancia a la cifra real ordena las respuestas y define cuánto rinde cada inversión.",
+      "Quienes apuestan a las mejores respuestas cobran según los multiplicadores anunciados. La mejor respuesta también cobra una comisión sobre las ganancias de sus inversores. Una inversión demasiado concentrada puede reducir el premio.",
+      "Si la mejor respuesta queda fuera del margen anunciado, se activa Desplome. Al cierre se muestra qué pagó cada apuesta y el capital queda para la ronda siguiente. Gana el capital más alto."
     ],
     options: [{ name: "rounds", legend: "Duración", default: 7, choices: [{ value: 7, label: "7 rondas" }, { value: 4, label: "Express · 4 rondas" }] }],
     fmt: M,

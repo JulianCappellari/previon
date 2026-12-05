@@ -41,9 +41,10 @@
     min: 3, max: 12, time: "15–20 min", device: "1 celu en el centro",
     summary: "Vendé un producto indefendible en 45 segundos mientras el directorio te dispara palabras obligatorias.",
     rules: [
-      "Una persona presenta un pitch de 45 segundos para vender un producto absurdo. Hay dos palabras prohibidas que le restan puntos.",
-      "Durante el pitch, cada persona del directorio puede disparar una palabra obligatoria al azar (tiene 2 fichas de sabotaje). El orador tiene que integrarla con naturalidad. Cada palabra integrada suma $15.000 y el directorio decide si la integró.",
-      "Al terminar, cada persona del directorio invierte parte de un presupuesto total de $100.000 según cuánto la convenció o la hizo reír. Cada palabra prohibida resta $10.000. Gana quien más recauda."
+      "En cada turno una persona recibe un producto absurdo y tiene 45 segundos para vendérselo al directorio. Antes de hablar, leé las palabras que tenés que evitar.",
+      "Durante la presentación, las demás personas pueden gastar fichas de sabotaje para lanzar palabras obligatorias. Quien vende trata de incorporarlas de forma que tengan sentido en su discurso.",
+      "Al cerrar, el directorio marca cuáles se integraron y cuántas palabras prohibidas se dijeron. Cada palabra integrada suma $15.000 y cada prohibida resta $10.000.",
+      "Cada integrante del directorio registra cuánto invertiría de su presupuesto, según cuánto le convenció la presentación. Gana quien más recaude después de que todos hayan vendido."
     ],
     options: [{ name: "passes", legend: "Presentaciones por persona", default: 2, choices: [{ value: 1, label: "1 producto" }, { value: 2, label: "2 productos" }] }],
     fmt: value => K(value),

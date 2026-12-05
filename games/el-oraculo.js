@@ -23,9 +23,10 @@
     min: 1, max: 20, time: "3–5 min", device: "1 celu que se pasa",
     summary: "Una máquina aprende tus patrones e intenta predecir tu próxima elección. Ganás cada vez que lográs sorprenderla.",
     rules: [
-      "Cada persona elige Izquierda o Derecha 12 veces. El Oráculo cambia cuánto pesa el historial, la última elección y los ritmos que se repiten.",
-      "Cada vez que el Oráculo falla, sumás 1 punto. Si acierta, no sumás. La máquina empieza sin datos: sus primeras predicciones son azarosas.",
-      "Gana quien más veces sorprenda al Oráculo. Intentar «ser aleatorio» es más difícil de lo que parece."
+      "Cada persona juega doce elecciones. Cuando te toque, elegí Izquierda o Derecha y mirá qué había predicho el Oráculo antes de que eligieras.",
+      "La máquina ajusta sus predicciones según las elecciones de cada persona. Tiene en cuenta la frecuencia con que elegís cada lado, lo último que hiciste y ritmos que se repiten.",
+      "Cada vez que elige el lado contrario al tuyo, sumás un punto. Si te anticipa, esa elección no suma.",
+      "Después de las doce elecciones, gana quien más veces sorprendió al Oráculo."
     ],
     fmt: v => v + " pts",
 

@@ -52,9 +52,10 @@
     min: 3, max: 12, time: "10–15 min", device: "1 celu que se pasa",
     summary: "Respondés con un rango en vez de un número. Un rango angosto da mucho, uno enorme es seguro pero da poco, y podés apostar contra el rango de otra persona.",
     rules: [
-      "Cada ronda hay una pregunta numérica. Cada persona carga en secreto un mínimo y un máximo (no un número). Hay 5 preguntas.",
-      "Se revelan todos los rangos y, antes de mostrar la respuesta, cada persona puede apostar en contra del rango de otra («no contiene la respuesta») o no apostar.",
-      "Entre quienes acertaron, el rango más angosto suma 3 y el resto 1. Quien queda afuera pierde 1 (o 2 si está lejos). Cada ronda anuncia los premios y pérdidas de apostar en contra."
+      "Lean la misma pregunta numérica. En privado, escribí un mínimo y un máximo que creas que encierran la respuesta. El valor verdadero todavía no se muestra.",
+      "Cuando todos cargan su rango, se publican los intervalos. Ahora podés apostar a que el de otra persona deja la cifra afuera, o pasar. Mirá lo que paga esa apuesta antes de elegir.",
+      "Entre los rangos que sí contienen la cifra, el más angosto suma tres y los demás suman uno. Quedar afuera resta uno, o dos si te alejaste demasiado.",
+      "La ronda muestra la cifra y resuelve los rangos y las apuestas juntos. Gana quien sume más en las cinco preguntas."
     ],
     fmt: v => v + " pts",
 

@@ -184,9 +184,10 @@
     min: 3, max: 10, time: "20–25 min", device: "1 celu que se pasa",
     summary: "Póker de cultura general: pistas que se destapan de a una, una pista real y una falsa en cada mano. Apostá, farolea y adiviná.",
     rules: [
-      "En cada mano se esconde una respuesta. Cada persona ve una pista real y una falsa. La cantidad de pistas que se revela por calle varía. Se apuesta antes de ver el dato siguiente.",
-      "Podés retirarte, igualar o subir. Si hay un solo acierto al revelar, cobra el pozo y el bono anunciado. Si varios aciertan, se reparte. Si nadie acierta, cobra quien hizo la última subida.",
-      "Son 6 manos con 1000 fichas y ciegas de 25 y 50. Quien queda con menos de 100 recompra 300 fichas, que se descuentan al final. Gana quien termine con más fichas."
+      "Empezás con fichas y jugás seis manos. Cada mano tiene una respuesta escondida. En tu turno inicial, mirá las dos pistas privadas: una es real y la otra, falsa.",
+      "Apuesten antes de abrir la tanda siguiente de pistas públicas. Podés igualar, subir o retirarte. Tené en cuenta qué información conocen todos y cuál viste solo vos.",
+      "Quienes siguen al final arriesgan una respuesta. Un acierto único cobra el pozo y el bono anunciado. Si aciertan varias personas, se lo reparten. Sin aciertos, cobra quien hizo la última subida.",
+      "Si quedás con menos de cien fichas, la recompra te da trescientas para seguir y se descuenta al final. Gana quien termine con más fichas después del descuento."
     ],
     fmt: value => value + " fichas",
 

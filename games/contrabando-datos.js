@@ -79,9 +79,10 @@
     min: 4, max: 10, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Agentes y saboteadores trafican datos. Armen un dossier de datos verdaderos sin que se cuelen los contaminados.",
     rules: [
-      "Casi todos son Agentes y hay 1, 2 o 3 Saboteadores (que se conocen entre sí). Cada persona recibe datos: los Agentes tienen un dato falso sin saberlo y los Saboteadores tienen dos, marcados en rojo en su pantalla.",
-      "Hay 3 rondas: debate oral y un intercambio ciego por persona (le das una carta a alguien y recibís una al azar de su mano). Después cada persona propone un dato, la mesa vota cuáles forman el dossier y hay una última revisión para reemplazar uno.",
-      "Se audita el dossier. Agentes (hasta 1 dato falso): +100 por dato verdadero. Saboteadores (2 o más falsos): +150 por dato falso y +100 si pasan desapercibidos. Cada Agente que acusó a un Saboteador suma +50."
+      "Mirá tus cartas y tu rol en privado. Los agentes quieren que el dossier quede limpio. Los saboteadores se conocen y ven cuáles de sus cartas son falsas. Un agente puede tener información falsa sin saberlo.",
+      "En las rondas de intercambio, debatan y entreguen una carta a otra persona. A cambio reciben una al azar de su mano.",
+      "Después cada persona propone un dato. La mesa vota cuáles entran al dossier y en la última revisión puede reemplazar uno.",
+      "La auditoría revela qué datos eran falsos. Con hasta uno falso ganan los agentes y con dos o más ganan los saboteadores. También puntúa detectar a un saboteador o pasar inadvertido, según el bando."
     ],
     fmt: value => value + " pts",
 

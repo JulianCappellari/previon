@@ -60,9 +60,10 @@
     id: "once-raro", title: "Once raro", min: 2, max: 12, time: "6–14 min",
     summary: "Completá puestos abiertos con futbolistas reales. Cada acierto poco repetido paga más.",
     rules: [
-      "Escribí un futbolista por consigna. Podés escribir «-» para dejarla libre. Se aceptan los ejemplos curados de la tarjeta.",
-      "Un nombre válido da 1 punto y otro si nadie más lo usó en ese puesto. En la modalidad larga se admiten hasta dos por selección.",
-      "En la modalidad larga armás once puestos en una sola tarjeta."
+      "Leé qué condición tiene cada puesto. Escribí el nombre de un futbolista que la cumpla o un guion si preferís dejar ese puesto libre.",
+      "Cargá tu equipo en privado. La tarjeta se corrige con un banco de nombres: cada respuesta válida da un punto y otro si nadie más usó ese nombre en ese puesto.",
+      "Podés jugar tres tarjetas con tres puestos cada una o un único once completo. En el once se admiten hasta dos futbolistas por selección.",
+      "Al revelar se ven los nombres que sumaron y cuáles se repitieron. Gana quien acumule más puntos."
     ],
     options: [{ name: "length", legend: "Formato", default: 3, choices: [{ value: 3, label: "Tres tarjetas de tres puestos" }, { value: 11, label: "Once puestos" }] }],
     start(s) {
@@ -144,9 +145,10 @@
     id: "mano-a-mano-futbol", title: "Mano a mano con reloj", min: 2, max: 8, time: "3–15 min",
     summary: "Nombren casos válidos por turnos. Tu tiempo se detiene cuando acertás.",
     rules: [
-      "Dos personas comparten una categoría y un reloj acumulado. Algunos duelos empiezan con nombres ya quemados.",
-      "Pasá el turno con un nombre válido que nadie haya dicho. Un error no frena tu reloj.",
-      "Gana quien sigue con tiempo. Si agotan el banco, empatan. En mesa grande se disputa una vuelta de duelos."
+      "En Original, dos personas comparten una categoría. Cada una tiene su propio saldo de tiempo, que corre en su turno. Revisen qué nombres ya arrancan quemados.",
+      "Escribí un nombre válido que todavía no se haya usado. Si el banco lo acepta, tu reloj se detiene y empieza el del rival. Si falla, seguís con tu reloj corriendo.",
+      "Gana el duelo quien todavía tiene tiempo cuando se le acaba al otro. Si se agotan los nombres, empatan. Con más personas se disputa una vuelta de duelos.",
+      "En Toda la mesa en paralelo, primero escriben sus listas a la vez con el tiempo anunciado. Después las cargan por separado y se corrigen con el banco de la categoría."
     ],
     start(s) {
       s.pairs = s.players.length === 2 ? [[0, 1]] : Kit.seats(s).map(i => [i, (i + 1) % s.players.length]);
@@ -220,9 +222,10 @@
     id: "chamuyo-futbol", title: "Chamuyo de cancha", min: 3, max: 12, time: "8–15 min",
     summary: "Inventá un dato futbolero creíble y distinguí el oficial entre las opciones.",
     rules: [
-      "Todos inventan en privado una opción para el mismo hueco. Escribí solo lo que completa la frase.",
-      "La respuesta verdadera vale 2 puntos. Un voto por tu invento da 1 punto repartido entre sus autores.",
-      "Podés votar cualquier opción salvo la que escribiste. Tras votar todos se revela la fuente."
+      "Lean la frase con el hueco. Cada persona inventa en privado una forma creíble de completarla y carga solamente el texto que falta.",
+      "La app mezcla los inventos con el dato verdadero. Votá la opción que te parezca real entre las que podés elegir. Tu propio invento queda fuera de tu voto.",
+      "Acertar el dato verdadero da dos puntos. Si alguien vota tu invento, ese voto vale un punto, repartido entre sus autores si más de uno escribió lo mismo.",
+      "Al cierre se revela cuál era el dato, su fuente y quién escribió cada opción."
     ],
     start(s) {
       const challenges = Kit.footballPool().filter(card => card.title.startsWith("Tribunas de ")).map(card => {
@@ -311,9 +314,10 @@
       { value: 2, label: "Mesa de riesgo · fichas y premio variables" }
     ] }],
     rules: [
-      "Cargá cuatro partidos. Cada persona pronostica local, empate o visitante y distribuye las fichas. Las dos modalidades clásicas reparten 10, entre 1 y 4 por partido.",
-      "Las fichas pagan por acierto y se duplican si nadie más acierta el desenlace. En Marcador exacto hay dos puntos extra por clavar los goles de los dos equipos. En Mesa de riesgo se sortean el presupuesto, el límite por partido y el premio exacto.",
-      "Los pronósticos se guardan en este navegador. Volvé al juego para cargar los cuatro resultados de la fecha."
+      "Carguen los cuatro partidos. Cada persona pronostica por separado si gana el local, empatan o gana el visitante, y reparte su presupuesto de fichas entre los cruces.",
+      "En las modalidades clásicas hay diez fichas y se ponen de una a cuatro por partido. En Marcador exacto también cargás los goles y un exacto suma dos puntos extra. Mesa de riesgo anuncia su propio presupuesto, límites y premio exacto.",
+      "Un cruce acertado paga las fichas que pusiste. Si sos la única persona que acertó su desenlace, las fichas de ese cruce pagan el doble.",
+      "Guarden la fecha y vuelvan en este navegador después de los partidos. Carguen los cuatro marcadores reales para cerrar el pronóstico y ver quién ganó."
     ],
     start(s) {
       s.phase = "fixtures"; s.cursor = 0; s.picks = [];
@@ -382,9 +386,10 @@
     id: "picadito-mental", title: "Picadito mental", min: 2, max: 12, time: "10–18 min",
     summary: "Convertí aciertos en pases, remates y atajadas. Dos equipos con tres posesiones cada uno.",
     rules: [
-      "Se arman dos equipos en orden alternado. Los capitanes de cada jugada rotan.",
-      "El pase corto pide un acierto. El largo pide resolver la tarjeta y te deja en el área. Desde tres cuartos podés rematar ya o arriesgar otro pase para exigirle una atajada más difícil al rival.",
-      "Tras acertar el remate, el rival tiene una tarjeta para atajar. Al terminar las tres posesiones por lado, ganan los que hicieron más goles."
+      "La app arma dos equipos alternando a las personas de la lista. Hay tres posesiones por lado y en cada jugada rota quién responde por el equipo.",
+      "Elegí cómo avanzar. El pase corto necesita un acierto. El largo requiere resolver la tarjeta y te deja en el área. Desde tres cuartos podés rematar o ir por otro pase.",
+      "Si acertás el remate, el otro equipo todavía puede atajarlo con su propia tarjeta. Llegar más lejos con el pase le exige una atajada más difícil.",
+      "Los equipos alternan posesiones. Después de las tres de cada lado, gana el que haya convertido más goles."
     ],
     start(s) {
       s.deck = Kit.planDraw(s, "posesiones", Kit.footballPool().filter(card => !card.probes && !card.order), 24, card => card.title)

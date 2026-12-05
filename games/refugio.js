@@ -35,9 +35,10 @@
     min: 5, max: 10, time: "40–60 min", device: "1 celu que se pasa",
     summary: "El grupo sobrevive seis noches con raciones limitadas. Cada noche dos exploradores informan por qué ruta salir, pero uno del grupo es saboteador.",
     rules: [
-      "Hay un Refugio con raciones. Cada noche se consumen la mitad de las personas (redondeado hacia arriba). Sobreviven si después de 6 noches las raciones no bajaron de 0. En secreto, una persona es el saboteador.",
-      "Cada noche hay dos rutas, una segura y una peligrosa. Dos exploradores (rotan) ven en privado cuál es la segura y la informan en voz alta. Si hay niebla, el informe de un explorador honesto puede estar equivocado. Después todos votan en secreto una ruta.",
-      "Cada noche se anuncia el costo y el premio de cada tipo de ruta. Al final votan quién era el saboteador: si sobreviven, los honestos ganan 3 y suman otros 3 si lo descubren. Si cae el refugio, el saboteador gana 5."
+      "El grupo tiene una reserva de raciones para seis noches. Miren cuánto consume la mesa y cuántas raciones quedan. Una persona recibe en secreto el rol de saboteador.",
+      "Cada noche hay dos rutas. Los exploradores del turno ven información privada y cuentan qué ruta recomiendan. Con niebla hasta un explorador honesto puede tener un dato equivocado.",
+      "Todos votan en secreto qué ruta tomar. Lean el costo y lo que puede aportar cada ruta antes de decidir. El resultado se aplica a la reserva del refugio.",
+      "Los honestos cobran si el refugio llega al final y tienen un bono si identifican al saboteador en la votación. Si el refugio cae, cobra el saboteador."
     ],
     fmt: v => v + " pts",
 

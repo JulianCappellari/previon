@@ -118,10 +118,11 @@
     min: 3, max: 10, time: "12–18 min", device: "1 celu que se pasa",
     summary: "Conecten dos futbolistas con compañeros de club o selección. Cada nombre usado se quema y los vetos complican el camino.",
     rules: [
-      "Se sortea un futbolista de origen y uno de destino. Por turnos, cada persona agrega a la cadena un jugador que haya sido compañero (en un club o en la selección) del último eslabón. Cada eslabón válido suma 20 al pozo y quema ese nombre para el resto de la cadena.",
-      "Quien conecta con el destino cobra todo el pozo, más 60 si lo hizo en la cantidad óptima de eslabones o menos. Un eslabón inválido resta 15 y pasa el turno. Cada persona tiene 2 Vetos y 1 Atajo, que muestra hasta 3 candidatos con ruta abierta al destino.",
-      "Si un veto cierra todas las rutas, podés pasar el turno. Si los nombres quemados dejan un callejón, podés retroceder por 10 del pozo o cerrar la cadena sin ganador si ya estás en el origen. También podés retroceder tras 3 fallos seguidos.",
-      "Gana quien llega primero a 300 puntos o quien lidera tras 6 cadenas. El grafo de compañeros es una selección manual de figuras muy conocidas y puede tener omisiones."
+      "Lean los dos futbolistas de la ronda. La cadena arranca en el primero. Por turnos agreguen a alguien que haya sido compañero del último eslabón. Se aceptan vínculos de club o selección del banco.",
+      "Cada nombre válido aporta veinte puntos al pozo y queda usado en esa cadena. Un eslabón rechazado cuesta quince puntos y pasa el turno.",
+      "Guardá tus dos vetos para limitar rutas. También tenés un Atajo que sugiere hasta tres nombres con camino abierto. Si se traban, la app puede ofrecer pasar, retroceder pagando del pozo o cerrar la cadena.",
+      "Quien llega al destino cobra el pozo. Si lo logra en el mínimo de eslabones anunciado o menos, suma sesenta más.",
+      "Gana quien llegue a 300 puntos o quien más tenga después de seis cadenas. El banco usa una selección de compañeros conocidos."
     ],
     fmt: value => value + " pts",
 

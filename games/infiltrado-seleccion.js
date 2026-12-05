@@ -59,9 +59,10 @@
     min: 4, max: 12, time: "10–15 min", device: "1 celu que se pasa",
     summary: "Todos tienen el mismo futbolista menos uno, que recibe otro muy parecido sin saber que es el infiltrado.",
     rules: [
-      "Cada persona ve en secreto un nombre de futbolista. Una sola recibe otro muy parecido y no sabe que es el Infiltrado. No se dice el nombre en voz alta.",
-      "Hay hasta 3 rondas de pistas orales con consignas (estilo y físico, trayectoria, momentos o títulos) y después se vota a quién expulsar. Si no hay una mayoría clara, sigue el juego.",
-      "Si expulsan al Infiltrado, tiene una Última Bala: escribir el futbolista real. Plantel gana limpio: +120 (+40 si se lo atrapa en la ronda 1 o 2). Infiltrado que sobrevive: +250. Si roba con la Última Bala: +220."
+      "En Original, todos miran un nombre en privado. Una persona recibe otro futbolista parecido y juega sin saber que le tocó el rol de Infiltrado.",
+      "Den pistas en voz alta siguiendo el tema de la ronda sin nombrar al futbolista. Escuchen cómo encaja lo que dicen los demás. Después voten por separado a quién expulsar.",
+      "Si descubren al Infiltrado, todavía tiene una Última Bala para adivinar el futbolista del plantel. Si acierta, gana con ese intento. Si falla, cobra el plantel y hay un bono por atraparlo temprano.",
+      "En El Topo, se juega con una palabra. El Topo conoce la categoría y recibe una misión extra. Den pistas respetando el límite y las palabras prohibidas, discutan y voten. Si lo detectan, puede ganar adivinando la palabra."
     ],
     fmt: value => value + " pts",
 

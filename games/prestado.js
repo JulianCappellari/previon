@@ -60,9 +60,10 @@
     min: 4, max: 10, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Contás una anécdota tuya, la de otra persona como si fuera tuya, o una inventada. El grupo interroga y adivina cuál es.",
     rules: [
-      "Preparación: cada persona escribe en privado 2 anécdotas reales y raras (pocas líneas). Nadie está obligado a contar algo que no quiera: pueden ser anécdotas livianas.",
-      "En tu turno la app te asigna en secreto una de tres cosas: una anécdota tuya, una anécdota real de otra persona presente (la contás en primera persona), o una inventada a partir de una semilla. Contás y el grupo te interroga 60 segundos.",
-      "Todos votan Propia, Prestada o Inventada (si votan Prestada dicen de quién). El dueño de una anécdota prestada no vota. Narrador +1 por cada voto equivocado; votante +1 por acertar la categoría y +2 por acertar el dueño; el dueño suma +2 si nadie votó Prestada."
+      "Antes de jugar, escribí dos anécdotas reales y breves. Elegí algo que estés cómodo compartiendo con esta mesa.",
+      "Cuando te toque contar, la app te indica en privado si usás una tuya, una prestada o una inventada. Si es prestada, narrala en primera persona. El grupo puede hacer preguntas durante un minuto.",
+      "En la votación, elegí Propia, Prestada o Inventada. Si marcás Prestada, indicá de quién creés que es. La persona que aportó esa anécdota queda fuera de esa votación.",
+      "Quien cuenta suma por cada error de la mesa. Quienes votan pueden sumar por acertar la categoría y la autoría. El resultado también premia al dueño si su anécdota prestada pasó desapercibida."
     ],
     fmt: v => v + " pts",
 

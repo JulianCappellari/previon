@@ -67,9 +67,10 @@
     min: 4, max: 12, time: "12–15 min", device: "1 celu",
     summary: "Duplas que cambian cada ronda: prometé cooperar y decidí en secreto si cumplís. Tu reputación está a la vista.",
     rules: [
-      "Cada ronda se arman duplas al azar (con número impar hay un trío). Tienen 45 segundos para negociar mirándose a los ojos.",
-      "Antes de negociar se anuncia el contrato de la ronda. Cambia lo que ganan al cooperar y cuánto arriesga cada persona si alguien traiciona.",
-      "En la ronda 6 todo vale el doble. Cada persona tiene un seguro de una sola vez que anula la pérdida de una traición recibida. Todos ven el porcentaje de cooperación de cada jugador."
+      "En Original, armen las duplas que indica la app. Si la mesa es impar, hay un trío. Lean el contrato y usen los 45 segundos para negociar.",
+      "Después elegí en secreto si cooperás o traicionás. El contrato anuncia lo que cobra cada persona según la combinación. Podés usar un seguro una vez para evitar la pérdida de una traición recibida.",
+      "La mesa ve la reputación de cada persona. En Anónimo se oculta quién traicionó en la ronda. En la sexta ronda los pagos de Original valen el doble.",
+      "En Tribuna de Pactos negocia una dupla y el resto predice si cooperan ambos, traiciona uno o traicionan los dos. La dupla cobra por el contrato y cada pronóstico correcto da un punto."
     ],
     options: [{ name: "anon", legend: "Modo", default: 0, choices: [{ value: 0, label: "Se ve quién traicionó" }, { value: 1, label: "Anónimo", hint: "Solo se ven los puntos" }] }],
     fmt: value => value + " monedas",

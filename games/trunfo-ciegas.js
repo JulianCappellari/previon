@@ -66,9 +66,10 @@
     min: 2, max: 6, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Supertrunfo con las estadísticas ocultas: draft de futbolistas por nombre y batalla donde gana el que sabe de fútbol.",
     rules: [
-      "Draft: la app muestra 5 futbolistas (nombre y posición, sin números) y cada persona elige uno por turno hasta tener 4 cartas.",
-      "En cada batalla se anuncia una estadística vetada y si gana el valor mayor o menor. Quien lidera elige una carta y una de las estadísticas disponibles. Los demás juegan en secreto.",
-      "Se revelan los números y la carta más alta se lleva todas las cartas jugadas. Con ¡Doblo!, quien gana se lleva una carta extra de cada perdedor, y quien dobla y pierde entrega una carta extra. 10 batallas: gana quien tenga más cartas. Datos aproximados a diciembre de 2024: verificar con fuente."
+      "Antes de las batallas, elijan futbolistas de a uno hasta tener cuatro por persona. En el draft se muestran nombres y posiciones, con los valores todavía ocultos.",
+      "En cada batalla lean qué dato está vetado y si conviene el valor mayor o el menor. Quien lidera elige carta y estadística. El resto juega su carta en secreto.",
+      "Al revelar se aplica el criterio de esa ronda y la carta ganadora se lleva las jugadas. Si usaste «¡Doblo!», podés ganar más cartas o ceder una extra al perder.",
+      "La partida tiene hasta diez batallas. Gana quien termina con más cartas. Los valores de las cartas corresponden al banco del juego."
     ],
     fmt: v => v + " cartas",
 

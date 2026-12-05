@@ -31,9 +31,10 @@
     min: 4, max: 8, time: "25–35 min", device: "1 celu que se pasa",
     summary: "Cada persona es un legislador con una agenda secreta. Se aprueban leyes con votos, favores y promesas que se pueden romper.",
     rules: [
-      "Cada legislador recibe en secreto una agenda: dos tipos de ley que quiere aprobar (+3 cada una) y un tipo que quiere frenar (−3 si se aprueba). Todos arrancan con 5 favores.",
-      "Cada ronda se debate un proyecto de un tipo (Economía, Seguridad, Cultura o Ambiente). Se negocia en voz alta, se prometen cosas, y después cada persona vota en secreto Sí o No y puede gastar hasta 3 favores para darle más peso a su voto (peso = 1 + favores gastados).",
-      "Cada proyecto anuncia la proporción que el Sí tiene que superar y el tope de favores por persona. Si pasa, quienes quieren ese tipo suman 3 y quienes lo odian restan 3. Si se rechaza, quienes lo querían restan 1. Cada favor sobrante vale 1."
+      "Cada persona recibe una agenda secreta con dos tipos de proyecto que le conviene aprobar y uno que prefiere frenar. También recibe cinco favores para toda la partida.",
+      "Lean el proyecto, el porcentaje que necesita el Sí y cuánto pueden gastar en esa votación. Negocien en voz alta antes de confirmar.",
+      "Votá Sí o No en privado. Tu voto pesa uno más los favores que le pongas. La app aplica el peso de todos los votos para decidir si pasa.",
+      "Aprobar un tipo que te conviene da tres puntos y aprobar el que querés frenar resta tres. Rechazar uno que querías resta uno. Al final sumás un punto por favor sin gastar."
     ],
     fmt: v => v + " pts",
 

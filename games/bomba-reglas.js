@@ -41,9 +41,10 @@
     min: 3, max: 12, time: "4–6 min", device: "1 celu que se pasa",
     summary: "Una bomba con mecha secreta pasa de mano en mano. Cada portador recibe una regla oculta: cazá a los que la rompen.",
     rules: [
-      "El celu es una bomba con mecha oculta (entre 60 y 100 segundos). Quien la tiene lee en privado su regla secreta, resuelve la consigna relámpago en voz alta y la pasa a otra persona, que recibe otra regla.",
-      "Cualquiera puede gritar «¡Infracción!» contra otra persona. Se revela su regla y la mesa decide: si la rompió, le pasa la bomba; si no, el acusador se queda con ella.",
-      "Cuando explota, el portador pierde una vida. Son 3 rondas. Vidas intactas: 3 → 200 pts, 2 → 120, 1 → 60. Cada infracción bien cazada suma 30."
+      "El celu hace de bomba con un tiempo oculto. Quien lo recibe mira en privado su regla y la consigna de turno, cumple la consigna en voz alta y elige a quién pasárselo.",
+      "Las reglas siguen afectando cómo juega la mesa. En la edición acumulativa pasan de una ronda a la siguiente. En la otra edición se borran y se reparten nuevas.",
+      "Si creés que alguien rompió su regla, cantá «¡Infracción!». La app muestra la regla y la mesa decide. Si fue real, la bomba pasa a quien la rompió. Si no, la recibe quien acusó.",
+      "En cada explosión, quien tiene el celu pierde una vida. Después de tres rondas se puntúan las vidas que quedan y las infracciones que detectó cada persona."
     ],
     options: [{ name: "keep", legend: "Reglas", default: 0, choices: [{ value: 0, label: "Se borran en cada ronda" }, { value: 1, label: "Acumulativo", hint: "Se arrastran toda la partida" }] }],
     fmt: value => value + " pts",

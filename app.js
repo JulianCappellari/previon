@@ -41,7 +41,11 @@ const cupPseudo = {
   id: "__cup", title: "Copa de la Previa", category: "Torneo", color: "#fedd33", min: 3, max: 12, time: "Duración variable", module: true,
   options: [
     { name: "count", legend: "Cantidad de juegos", default: 3, choices: [{ value: 3, label: "3 juegos" }, { value: 5, label: "5 juegos" }, { value: 7, label: "7 juegos" }] },
-    { name: "pace", legend: "Ritmo", default: "variado", choices: [{ value: "variado", label: "Variado" }, { value: "agil", label: "Ágil" }, { value: "estrategico", label: "Estratégico" }] }
+    { name: "pace", legend: "Ritmo", default: "variado", choices: [{ value: "variado", label: "Variado" }, { value: "agil", label: "Ágil" }, { value: "estrategico", label: "Estratégico" }] },
+    { name: "limit", legend: "Tiempo máximo estimado", default: 0, choices: [
+      { value: 0, label: "Sin límite" }, { value: 30, label: "30 min" }, { value: 45, label: "45 min" },
+      { value: 60, label: "60 min" }, { value: 90, label: "90 min" }
+    ] }
   ]
 };
 const actions = ["brief", "pass", "turn", "result", "final"];
@@ -247,26 +251,33 @@ function defaultOpts(id) {
   return Object.fromEntries((Kit.games[id].options || []).map(option => [option.name, option.default]));
 }
 
-function suggestCup(names, count, pace, previous = []) {
+function suggestCup(names, { count, pace, limit }, previous = []) {
   const history = playedGames();
   const estimates = Kit.playTimeEstimates(CATALOG, names.length, history);
   const plan = Kit.planCup(CATALOG, {
-    size: names.length, count, pace, seed: newSeed("copa-previa"), history: history.map(entry => entry.id), previous, estimates
+    size: names.length, count, pace, limit, seed: newSeed("copa-previa"), history: history.map(entry => entry.id), previous, estimates, opinions: history
   });
-  cupDraft = { names, count, pace, plan, proposed: previous.concat(plan?.games || []).slice(-count * 5) };
+  cupDraft = { names, count, pace, limit, plan, proposed: previous.concat(plan?.games || []).slice(-count * 5) };
   if (!plan) {
-    showDialog("No se pudo armar la copa", `<p class="helper">Faltan juegos compatibles para esta mesa.</p>
+    const minimum = Kit.minimumCupTime(CATALOG, names.length, count, estimates);
+    const message = Number.isFinite(minimum) ?
+      "Para " + count + " juegos y " + names.length + " personas, el recorrido más corto tiene un máximo estimado de " +
+        minimum + " min. Ampliá el límite o elegí menos juegos." :
+      "Faltan juegos compatibles para esta mesa.";
+    showDialog("Ajustá la copa", `<p class="helper">${html(message)}</p>
       <div class="dialog-actions">${actionButton("Volver a la mesa", "cup-edit")}</div>`, cupPseudo);
     return;
   }
   const minutes = plan.minMinutes === plan.maxMinutes ? plan.minMinutes : plan.minMinutes + "–" + plan.maxMinutes;
   showDialog("Tu recorrido para la copa", `
     <p class="helper">${names.length} jugadores · ${plan.games.length} juegos · ${minutes} min estimados.
-      ${plan.unfamiliar} de ${plan.games.length} fuera del historial reciente.</p>
+      ${limit ? "Límite de " + limit + " min. " : ""}${plan.unfamiliar} de ${plan.games.length} fuera del historial reciente.</p>
     <ol class="result-list">${plan.games.map((id, index) => {
       const { title, category, time } = catalogById[id];
       const estimate = estimates.get(id);
-      return `<li><span><strong>${index + 1}. ${html(title)}</strong><small>${html(category)}${estimate ? " · Ajustado a la mesa" : ""}</small></span><span>${html(estimate ? Kit.durationLabel(estimate) : time)}</span></li>`;
+      const preference = plan.favorites[id] === "game" ? "Lo volverían a jugar" : plan.favorites[id] === "family" ? "Les gusta este tipo de juego" : "";
+      const tags = [category, estimate ? "Tiempo ajustado" : "", preference].filter(Boolean).join(" · ");
+      return `<li><span><strong>${index + 1}. ${html(title)}</strong><small>${html(tags)}</small></span><span>${html(estimate ? Kit.durationLabel(estimate) : time)}</span></li>`;
     }).join("")}</ol>
     ${isLiveGame() ? '<p class="setup-note alert">Al empezar se va a reemplazar la partida en pausa.</p>' : ""}
     <div class="dialog-actions">
@@ -511,7 +522,7 @@ function saveSetup(form) {
   }
   if (setupGame?.id === "__cup") {
     const fields = new FormData(form);
-    suggestCup(names, Number(fields.get("count")) || 3, fields.get("pace"));
+    suggestCup(names, { count: Number(fields.get("count")) || 3, pace: fields.get("pace"), limit: Number(fields.get("limit")) || 0 });
     return;
   }
   cup = null;
@@ -1136,8 +1147,14 @@ setInterval(tickClocks, 250);
 
 function openRandom(afterGame = false) {
   const names = afterGame ? game.players : table;
-  suggestion = { names, all: afterGame, limit: 0 };
+  suggestion = { names, all: afterGame, limit: 0, practice: false };
   showDialog("Sorprendeme", `<div class="setup-form">
+    <label class="field" for="suggestion-mode">Qué quieren hacer
+      <select id="suggestion-mode">
+        <option value="play">Jugar algo</option>
+        <option value="practice">Practicar una habilidad</option>
+      </select>
+    </label>
     <label class="field" for="suggestion-limit">Tiempo disponible
       <select id="suggestion-limit">
         <option value="0">Sin límite</option>
@@ -1154,15 +1171,16 @@ function openRandom(afterGame = false) {
 }
 
 function refreshSuggestion() {
-  const { names, limit, all } = suggestion;
+  const { names, limit, all, practice } = suggestion;
   const size = names.length;
   const category = all ? "Todos" : filter;
-  const key = [category, size, limit].join("/");
+  const key = [category, size, limit, practice].join("/");
   const shown = suggestionHistory.get(key) || [];
   const history = playedGames();
   const estimates = Kit.playTimeEstimates(CATALOG, size, history);
+  const goals = practice ? Kit.practiceGoals() : null;
   const pick = Kit.recommendGame(CATALOG, {
-    size, limit, seed: newSeed("sorprendeme"), shown, history, estimates,
+    size, limit, seed: newSeed("sorprendeme"), shown, history, estimates, practice: goals,
     allowed: category === "Todos" ? null : new Set(visibleGames().map(entry => entry.id))
   });
   const context = [size ? "Para " + size + " jugadores" : "", category !== "Todos" ? category : ""].filter(Boolean).join(" · ");
@@ -1171,18 +1189,29 @@ function refreshSuggestion() {
   const result = byId("suggestion-result");
   status.hidden = false;
   if (!pick) {
-    status.textContent = "No hay juegos compatibles" + (context ? " con esta selección" : "") + (limit ? " en ese tiempo." : ".");
+    status.textContent = practice ? goals.size ?
+      "La práctica sugerida no encaja con la mesa, el filtro o el tiempo elegidos." : "Todavía no hay una habilidad sugerida para practicar." :
+      "No hay juegos compatibles" + (context ? " con esta selección" : "") + (limit ? " en ese tiempo." : ".");
     announcement.textContent = status.textContent;
-    result.innerHTML = category !== "Todos" ? actionButton("Buscar en todo el catálogo", "recommend-all", "shuffle", "outline") : "";
+    const broaden = category !== "Todos" && (!practice || goals.size);
+    result.innerHTML = `<div class="dialog-actions">
+      ${broaden ? actionButton("Buscar en todo el catálogo", "recommend-all", "shuffle", "outline") : ""}
+      ${practice ? actionButton("Ver sugerencias generales", "recommend-standard", "shuffle") : ""}
+    </div>`;
     return;
   }
   suggestionHistory.set(key, pick.restart ? [pick.id] : [...shown, pick.id]);
   const config = catalogById[pick.id];
   const estimate = estimates.get(pick.id);
   const reasons = [];
-  if (pick.favorite === "game") reasons.push("Ya dijeron que lo volverían a jugar.");
-  if (pick.favorite === "family") reasons.push("Les gustaron juegos de este estilo.");
-  if (history.length && !pick.recent) reasons.push(pick.unplayed ? "Todavía no aparece en el historial." : "Quedó fuera de las últimas tres partidas.");
+  if (pick.training) {
+    const { label, samples, accuracy } = pick.training;
+    reasons.push("Entrená cómo " + label + ". La mesa registró " + Math.round(accuracy * 100) + " % de aciertos en " + samples + " rondas.");
+  } else {
+    if (pick.favorite === "game") reasons.push("Ya dijeron que lo volverían a jugar.");
+    if (pick.favorite === "family") reasons.push("Les gustaron juegos de este estilo.");
+    if (history.length && !pick.recent) reasons.push(pick.unplayed ? "Todavía no aparece en el historial." : "Quedó fuera de las últimas tres partidas.");
+  }
   status.textContent = context;
   status.hidden = !context;
   announcement.textContent = "Sugerencia: " + config.title;
@@ -1262,11 +1291,17 @@ document.addEventListener("click", event => {
       refreshSuggestion();
       byId("suggestion-limit").focus();
       break;
+    case "recommend-standard":
+      suggestion.practice = false;
+      byId("suggestion-mode").value = "play";
+      refreshSuggestion();
+      byId("suggestion-mode").focus();
+      break;
     case "recommend-setup": if (suggestion && config) showSetup(config, suggestion); break;
     case "cup": cupDraft = null; showSetup(cupPseudo); break;
     case "cup-edit": if (cupDraft) showSetup(cupPseudo, cupDraft); break;
     case "cup-reroll":
-      if (cupDraft?.plan) suggestCup(cupDraft.names, cupDraft.count, cupDraft.pace, cupDraft.proposed);
+      if (cupDraft?.plan) suggestCup(cupDraft.names, cupDraft, cupDraft.proposed);
       break;
     case "cup-start": startCup(); break;
     case "football-history": showFootballHistory(); break;
@@ -1322,6 +1357,11 @@ document.addEventListener("click", event => {
 });
 
 document.addEventListener("change", event => {
+  if (event.target.id === "suggestion-mode") {
+    suggestion.practice = event.target.value === "practice";
+    refreshSuggestion();
+    return;
+  }
   if (event.target.id === "suggestion-limit") {
     suggestion.limit = Number(event.target.value);
     refreshSuggestion();

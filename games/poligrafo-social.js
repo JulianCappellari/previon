@@ -34,9 +34,10 @@
     min: 4, max: 12, time: "12–15 min", device: "1 celu",
     summary: "Contá una anécdota verdadera o inventada. No ganás si todos te creen: ganás si la mesa queda dividida por la mitad.",
     rules: [
-      "Cada ronda, una persona (el sujeto) recibe en privado un tema y decide si va a contar una anécdota verdadera o inventada. La cuenta en 30 segundos y la mesa le hace hasta 3 preguntas rápidas.",
-      "Cada analista vota Verdad o Mentira en secreto y elige apostar simple (×1) o doble riesgo (×2). Acertar da +60 (+120 con doble riesgo). Fallar con doble riesgo resta 40.",
-      "El sujeto suma 150 si divide la mesa casi por la mitad, 80 si la división es parcial y 0 si todos coinciden. Todos son sujeto una vez."
+      "La persona interrogada ve un tema en privado y elige contar algo verdadero o inventado. Tiene medio minuto para contar y después recibe hasta tres preguntas de la mesa.",
+      "El resto vota en secreto Verdad o Mentira. Cada persona decide si arriesga simple o doble antes de conocer la respuesta.",
+      "Acertar vale sesenta puntos en simple y ciento veinte en doble. Si elegís doble y errás, perdés cuarenta.",
+      "Quien contó la historia saca el mejor premio si divide a la mesa casi por la mitad. Si todos coinciden, no suma. El rol rota hasta que haya contado todo el grupo."
     ],
     fmt: value => value + " pts",
 

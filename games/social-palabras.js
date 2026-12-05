@@ -41,7 +41,12 @@
     id: "frente-alto", title: "Frente en Alto", category: "Ingenio", glyph: "🎫", color: "#d0d4fc",
     options: mode("Formato", "Pistas", "Interferencia"),
     summary: "Administrá las fichas para descubrir lo que la mesa tiene en mente.",
-    rules: ["El presupuesto y el precio de las preguntas se anuncian por ronda. Después de las primeras preguntas cerradas, el precio aumenta.", "Si acertás, sumás dos más las fichas que sobren.", "En Interferencia otra persona puede colar un señuelo y podés gastar una ficha para auditar."],
+    rules: [
+      "En tu turno hay algo que tenés que adivinar. Usá las fichas de la ronda para hacer preguntas cerradas y recibir respuestas de la mesa.",
+      "Mirá cuánto cuesta preguntar antes de gastar. Las primeras preguntas salen menos y después sube el precio. Cuando tengas una idea, registrá tu respuesta.",
+      "Un acierto suma dos puntos más las fichas que te quedaron. Guardar fichas solo te ayuda a sumar si resolvés la consigna.",
+      "En Interferencia, alguien puede introducir un señuelo. Podés gastar una ficha para auditar una pista concreta. Si descubrís el engaño, recuperás esa ficha y sumás un punto."
+    ],
     start(s) { s.round = 0; s.deck = Kit.planDraw(s, "conceptos", words, Math.min(4, s.players.length)); beginFront(s); },
     screen(s) {
       const [answer, category, clue, decoy] = s.deck[s.round];
@@ -142,7 +147,12 @@
   register(flow({
     id: "tabu-armado", title: "Tabú Armado", category: "Palabras y actuación", glyph: "🚫", min: 4, color: "#f5c1d1",
     summary: "El otro equipo elige las palabras que no podés decir en tu pista.",
-    rules: ["El rival bloquea la mitad de los términos disponibles. Tu equipo adivina con pistas en voz alta, sin derivados de las palabras prohibidas.", "Acierto: 1 punto. Si usás una palabra prohibida, el punto es del rival.", "Pasar no vale puntos. Juegan el mismo número de tarjetas."],
+    rules: [
+      "Armen dos equipos. En cada tarjeta, una persona del equipo rival lee la palabra objetivo y elige qué mitad de los términos asociados va a bloquear.",
+      "Quien explica mira la tarjeta y da pistas en voz alta. Su equipo intenta adivinar. Evitá decir el objetivo, los términos bloqueados o derivados.",
+      "Si adivinan, el punto va al equipo que juega. Si se usa una palabra prohibida, lo cobra el rival. Si pasan, nadie cobra esa tarjeta.",
+      "Los equipos se alternan y juegan la misma cantidad de tarjetas. Gana el que sume más."
+    ],
     start(s) { s.round = 0; s.deck = Kit.planDraw(s, "tabues", taboo, 4); beginTaboo(s); },
     screen(s) {
       const [word, pool] = s.deck[s.round], team = s.round % 2;
@@ -194,7 +204,12 @@
   register(flow({
     id: "barco-pirata", title: "Barco Pirata", category: "Ingenio", glyph: "🏴‍☠️", color: "#d8caf3",
     summary: "Subí la cantidad de ejemplos que prometés o desafiá al que se agrandó.",
-    rules: ["Podés subir, plantarte o desafiar la mejor oferta.", "Algunas respuestas quedan fuera. Si se pide orden alfabético, probá la oferta en ese orden. Cumplir suma 2 y fallar resta 1.", "Quien desafía suma 2 si hay fallo y pierde 1 si la apuesta se cumple."],
+    rules: [
+      "Lean la categoría y las condiciones. Por turnos, prometan cuántos ejemplos distintos pueden dar, supérenle la oferta a otra persona o plántense.",
+      "Si desconfiás de la mejor oferta, desafiala. La persona que la hizo tiene que demostrar que puede llegar a esa cantidad.",
+      "No cuentes las respuestas vetadas. Si se anuncia orden alfabético, cargá los ejemplos en ese orden. Cumplir la cantidad prometida suma dos y fallar resta uno.",
+      "Quien desafió cobra dos puntos si la oferta falla y pierde uno si se cumple. Gana quien llegue al cierre con más puntos."
+    ],
     start(s) { s.round = 0; s.deck = Kit.draw(s, "categorias", categories, 3); beginPirate(s); },
     screen(s) {
       const [category, bank] = s.deck[s.round];
@@ -264,7 +279,12 @@
   register(flow({
     id: "silaba-trampa", title: "Sílaba Trampa", category: "Palabras y actuación", glyph: "🪤", color: "#fbe4ab",
     summary: "Dejá una última sílaba difícil y duplicá su valor si lográs salir de una trampa.",
-    rules: ["La palabra nueva empieza con la última sílaba de la anterior. Esta edición usa un mazo cerrado y no permite repetir.", "Una trampa resuelta vale el doble. Si pasás, quien dejó la trampa cobra su valor.", "Una palabra con final sin salida queda fuera."],
+    rules: [
+      "Mirá la última sílaba de la palabra en pantalla. Escribí otra que empiece con esa sílaba y que esté en el mazo de la app.",
+      "No podés repetir una palabra de la cadena. La app también rechaza una continuación si su última sílaba deja al resto sin salida.",
+      "El valor de la trampa depende de cuántas respuestas quedan. Si salís de una trampa, sumás el doble de su valor y tu palabra le queda al siguiente.",
+      "Si pasás, cobra quien dejó la trampa. Al terminar la ronda pueden ver cómo quedó la cadena."
+    ],
     start(s) { s.round = 0; beginSyllable(s); },
     screen(s) {
       const [last, , end] = syllables[s.current];
@@ -310,7 +330,12 @@
   register(flow({
     id: "ni-tan-raro", title: "Ni Tan Raro", category: "Palabras y actuación", glyph: "🧩", color: "#bfdaca",
     summary: "Pensá palabras que se le ocurran a un par de amigos. Si las pone toda la mesa, no valen.",
-    rules: ["Completá categorías con la letra de la ronda. Se corrige con un banco cerrado.", "Si el total de personas que eligieron tu palabra coincide con el número de la ronda, ganás 3. Otras coincidencias parciales valen 1.", "Si toda la mesa escribe lo mismo o la respuesta no está en el mazo, vale 0."],
+    rules: [
+      "Leé la letra inicial, las categorías y el número de coincidencias que pide la ronda. Escribí una palabra por categoría en privado.",
+      "Para cada palabra cuenta cuántas personas eligieron exactamente esa respuesta, incluyéndote. Buscá que coincida con el número pedido.",
+      "Una coincidencia exacta de ese número vale tres puntos. Otras coincidencias parciales valen uno. Si la escribió toda la mesa o no figura en el banco de la app, vale cero.",
+      "Después se comparan las respuestas por categoría. Gana quien acumula más puntos."
+    ],
     start(s) { s.round = 0; s.deck = Kit.draw(s, "letras", stopCards, 3); beginStop(s); },
     screen(s) {
       const [letter, rows] = s.deck[s.round], prompt = callout("Letra", letter);
@@ -365,7 +390,12 @@
     id: "cadena-pinchada", title: "Cadena Pinchada", category: "Engaño", glyph: "⛓️", color: "#f2cee0",
     options: mode("Canal", "Texto de memoria", "Susurro", "Mímica", "Sin saboteador"),
     summary: "Pasá una frase de memoria. Alguien quiere que al último le llegue una palabra de más.",
-    rules: ["Cada eslabón reconstruye lo que recibió, de memoria, por susurro o mediante mímica.", "Un saboteador intenta colar una palabra hasta el final. Voten viendo lo que dijo cada persona. Al final se revela lo que recibió cada una.", "Hay un modo cooperativo sin saboteador."],
+    rules: [
+      "La primera persona recibe una frase y la cadena avanza de a una persona por vez. Cada una reconstruye lo que recibió y se lo pasa a la siguiente según el modo elegido.",
+      "En Texto de memoria, reconstruí el mensaje después de leerlo. En Susurro o Mímica, usá el canal elegido y registrá lo que entendiste cuando te toque.",
+      "Con saboteador, alguien recibe una palabra extra que intenta hacer llegar al final. Al terminar la cadena, voten quién creen que intervino. La app revela cómo cambió el mensaje y puntúa los aciertos.",
+      "En Sin saboteador, el objetivo es de todos. Comparen el mensaje final con el que abrió la cadena."
+    ],
     start(s) { s.round = 0; s.deck = Kit.planDraw(s, "frases", chainCards, 3); beginChain(s); },
     screen(s) {
       const [original, target] = s.deck[s.round], who = s.order[s.cursor], format = s.opts.mode || 0, coop = format === 3;

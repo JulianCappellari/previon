@@ -1,18 +1,18 @@
 # Latest handoff
 - From agent: Codex
 - To agent: any
-- Timestamp: 2026-12-04 (America/Buenos_Aires)
-- Branch / HEAD: main. Las portadas se prepararon sobre 93edfb6. Consultar Git para la revisión actual.
-- Active task ID: PREVION-014
-- Prompt IDs: P-20261204-014
+- Timestamp: 2026-12-05 (America/Buenos_Aires)
+- Branch / HEAD: main, entrega basada en f5f3eba. Consultar Git para la revisión publicada.
+- Active task ID: PREVION-020
+- Prompt IDs: P-20261205-020
 - Status: DONE
-- Verified completed work: 98 portadas WebP en el catálogo, con 92 ilustraciones nuevas y las seis originales. dist/ y previon-pwa.zip versión 77d2270b2027e0e0.
-- Unfinished work and known failures: Sin fallos detectados en portadas. Pendientes previos intactos en la sesión PREVION-013.
-- Tests: 194 pruebas Node PASS. Chrome verificó las 98 portadas online y offline, filtro por teclado y cinco anchos. ZIP de 190 archivos igual a dist y fuentes.
-- Decisions / invariants: Cada ficha tiene su WebP. La carga del catálogo es diferida y el worker precachea el conjunto. Los nombres de juego se mantienen como texto.
-- Next action: Si se incorpora un juego, adjuntar su portada correspondiente.
-- Read next: [Contexto](../PROJECT_CONTEXT.md), [checkpoint](../ACTIVE_TASK.md), [sesión](../sessions/2026-12/PREVION-014.md).
-- Confidence: Código, pruebas y navegador local verificados. Hosting público y balance presencial pendientes.
+- Verified completed work: Verificación de entrega de inteligencia adaptativa, Reparto de emergencia, experimentos guiados, práctica local, 99 guías y auditoría. El puntero remoto previo coincidió con el punto de partida local.
+- Unfinished work and known failures: Las reparaciones quedan pendientes. Mayor prioridad: filtración del saboteador, puntaje sin usar palabras y relojes que no resuelven el turno.
+- Tests: 204 pruebas Node PASS. Build local de 191 recursos versión 9b79bda2c8a80bb5. La evidencia de la auditoría está en PREVION-019.
+- Decisions / invariants: Entregar el conjunto pendiente en main. El build de Vercel genera su propio worker. No introducir cambios funcionales adicionales durante la publicación.
+- Next action: aplicar las correcciones priorizadas con una regresión por caso si se pide implementación.
+- Read next: [Informe](../../docs/AUDITORIA_JUEGOS.md), [checkpoint](../ACTIVE_TASK.md), [sesión](../sessions/2026-12/PREVION-020.md).
+- Confidence: Flujos y defectos puntuales verificados. Balance con grupos reales y exactitud de todas las fuentes históricas pendientes.
 
 
 ## 2026-12-04 — Catálogo maestro completo + Copa

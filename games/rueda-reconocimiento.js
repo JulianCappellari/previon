@@ -71,9 +71,10 @@
     min: 4, max: 10, time: "10–15 min", device: "1 celu que se pasa",
     summary: "Un testigo mira a un sospechoso y un abogado intenta confundir su recuerdo con preguntas capciosas.",
     rules: [
-      "En cada ronda hay una persona Testigo, una Abogada (la de su izquierda) y el resto es Jurado. El Testigo ve un sospechoso con 10 rasgos durante unos segundos.",
-      "El Testigo lo describe en voz alta. Después la Abogada, que vio la rueda con el señuelo marcado (pero no sabe cuál es el real), hace 3 preguntas capciosas de sí/no/no recuerdo. El Jurado hace 2 preguntas abiertas.",
-      "Jurado y Testigo comparan entre ocho y diez candidatos que difieren en uno o dos rasgos. Cada jurado que acierta suma +2. El Testigo gana +1 por jurado acertado y +2 por elegir bien. La Abogada cobra +1 por voto al señuelo y +3 si cae el Testigo. Al final se vuelve a identificar al sospechoso inicial."
+      "En cada ronda hay una persona Testigo, una Abogada y un Jurado. El Testigo ve durante unos segundos un perfil con diez rasgos y después lo describe de memoria.",
+      "La Abogada mira los candidatos con un señuelo marcado. Hace tres preguntas cerradas para poner a prueba el recuerdo. El Jurado puede hacer dos preguntas abiertas.",
+      "El Testigo y el Jurado eligen en privado entre perfiles que se parecen. Fijate en el conjunto de rasgos, porque unas pocas diferencias pueden cambiar la identificación.",
+      "El Jurado suma por acertar. Al Testigo le sirve reconocer al original y ayudar al Jurado. A la Abogada le sirve que la mesa elija el señuelo. Al cierre se revela el perfil que vio el Testigo."
     ],
     fmt: v => v + " pts",
 

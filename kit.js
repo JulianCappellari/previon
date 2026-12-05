@@ -145,10 +145,16 @@ const Kit = (() => {
     return saved.filter(value => Number.isFinite(value) && value >= 0 && value <= 1).slice(-12);
   }
 
-  function skillTier(s, domain) {
+  function skillProfile(s, domain) {
     const scores = skillRead(s, domain);
-    if (scores.length < 3) return 2;
-    const accuracy = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+    if (scores.length < 3) return null;
+    return { accuracy: scores.reduce((sum, score) => sum + score, 0) / scores.length, samples: scores.length };
+  }
+
+  function skillTier(s, domain) {
+    const profile = skillProfile(s, domain);
+    if (!profile) return 2;
+    const { accuracy } = profile;
     return accuracy >= 0.76 ? 3 : accuracy <= 0.34 ? 1 : 2;
   }
 
@@ -419,7 +425,7 @@ const Kit = (() => {
   return {
     games, register, variant, flow, esc, norm, rng, int, pick, shuffle, sample, btn, callout, helper, alert, choices, checks,
     field, area, form, timer, scoreList, ranking, standings, money, base, others, seats, labels, list, source,
-    pickField, numField, textField, useDrawStorage, nextSeed, draw, take, drawIndexes, planDraw, planIndexes, showDraw, skillTier, recordSkill,
+    pickField, numField, textField, useDrawStorage, nextSeed, draw, take, drawIndexes, planDraw, planIndexes, showDraw, skillProfile, skillTier, recordSkill,
     ticket, scenario, codeFromSeries, gameFamily, gameMinutes, fitsTable, ARROW
   };
 })();

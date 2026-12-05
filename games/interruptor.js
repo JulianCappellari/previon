@@ -62,9 +62,10 @@
     min: 4, max: 12, time: "6–10 min", device: "1 celu en el centro",
     summary: "Micro-misiones sociales a toda velocidad y un botón rojo que invierte la tabla. Ir primero es una trampa.",
     rules: [
-      "Cada persona recibe en privado 2 micro-misiones (dar un pedido social a otra persona sin que lo note). Después el celu queda en el centro con el reloj de la partida.",
-      "Cuando cumplís una, tocás «Cumplí una misión», elegís quién te la valida y esa persona responde Sí o No. Una misión leve vale +20 y una difícil +40. Después recibís una nueva en privado.",
-      "El Interruptor invierte el orden de la tabla. Sólo puede activarlo quien va último y dentro de la ventana anunciada. Gana quien lidera al final."
+      "Al principio cada persona ve dos misiones en privado. Intentá cumplirlas durante la charla sin anunciarlas. Después de repartirlas, dejen el celu en el centro con el reloj.",
+      "Cuando cumplas una, tocá «Cumplí una misión» y elegí a la persona que te la puede validar. Si la confirma, sumás según la dificultad y recibís otra misión en privado.",
+      "El Interruptor invierte el orden de la tabla. Solo puede activarlo quien va último, dentro de la ventana que anuncia la pantalla.",
+      "Elegí el modo corto con un Interruptor o el largo con dos. Cuando termina el reloj gana quien haya quedado arriba."
     ],
     options: [{ name: "mode", legend: "Modo", default: 360, choices: [{ value: 360, label: "6 minutos · 1 interruptor" }, { value: 600, label: "10 minutos · doble interruptor" }] }],
     fmt: value => value + " pts",

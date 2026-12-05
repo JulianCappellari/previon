@@ -84,9 +84,10 @@
     min: 4, max: 10, time: "30–40 min", device: "1 celu que se pasa",
     summary: "Una aventura de 5 actos protagonizada por ustedes, con sus objetos ridículos, miedos absurdos y talentos dudosos.",
     rules: [
-      "Cada persona carga en privado un objeto ridículo, un miedo absurdo y un talento dudoso. La historia los usa como ingredientes. Todos tienen barras de Carisma, Suerte, Cordura y Energía, y un Rasgo de Destino secreto.",
-      "En cada acto un protagonista rotativo enfrenta una escena con 3 caminos. Todos votan en secreto. El protagonista tiene 2 Fichas de Poder de Guion para ignorar la votación y forzar un giro inesperado (pueden salir bien o mal).",
-      "Si una barra llega a 0, el personaje queda fuera de combate. Al final: sobrevivir +150, cumplir tu Rasgo de Destino +150 y ser el MVP votado por la mesa +100."
+      "Elijan un universo y carguen en privado un objeto, un miedo y un talento para sus personajes. La aventura usa esas ideas y a cada persona le asigna un destino secreto.",
+      "En cada uno de los cinco actos hay un protagonista rotativo. Lean la escena y voten en privado por uno de los tres caminos.",
+      "Si te toca protagonizar, podés aceptar la votación o gastar una de tus fichas de guion para forzar un giro. Mirá cómo cada decisión afecta a los personajes.",
+      "Si una barra de Carisma, Suerte, Cordura o Energía llega a cero, ese personaje queda fuera de combate. Al final suman sobrevivir, cumplir el destino secreto y que la mesa te vote como figura."
     ],
     options: [{ name: "universe", legend: "Universo", default: 0, choices: UNIVERSES.map((u, i) => ({ value: i, label: u.name })) }],
     fmt: value => value + " pts",

@@ -47,9 +47,10 @@
     min: 3, max: 7, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Una persona se escapa en secreto por un mapa de 30 puntos y la policía intenta atraparla antes del turno 15.",
     rules: [
-      "La persona prófuga es la primera de la lista y se mueve en secreto cada turno: caminar (a un punto vecino), colectivo (salto a un punto a 2 de distancia, 3 pasajes) o subte (a otra estación de su misma línea, 3 pasajes). La policía (el resto) se mueve a la vista caminando a un vecino.",
-      "El plano anuncia cada cuántos turnos aparece una postal y a qué distancia se considera «caliente». Para obtener ese dato, un policía resuelve una deducción en lugar de moverse.",
-      "La policía gana si cae en el punto del prófugo antes del turno 15 (+4 cada policía). Si no, gana el prófugo (+8). El mapa es generado: no representa una ciudad real."
+      "La primera persona de la lista juega como prófuga. Mirá tu posición en privado y elegí si caminás a un vecino, usás un pasaje de colectivo para saltar dos tramos o tomás el subte a otra estación de la misma línea.",
+      "El resto es la policía. Su posición es pública y cada policía se mueve de a un tramo. Las conexiones del mapa indican qué movimientos son posibles.",
+      "El tablero anuncia qué turnos traen una postal. Un policía también puede resolver una deducción en lugar de moverse para saber si está cerca.",
+      "Si un policía cae en el punto del prófugo, gana la policía. Si nadie lo alcanza antes del límite de quince turnos, gana el prófugo."
     ],
     fmt: v => v + " pts",
 

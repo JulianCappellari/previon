@@ -122,9 +122,10 @@
     min: 3, max: 8, time: "20–30 min", device: "1 celu que se pasa",
     summary: "Póker donde la mano es una pregunta numérica: pistas privadas de calidad desigual, pistas públicas y reescritura pagada.",
     rules: [
-      "Cada mano tiene una pregunta con respuesta numérica. Cada persona recibe en privado una pista (basura, media, buena o excelente según cuánto achica el rango) y sella una respuesta. Todos arrancan con 200 fichas y ponen un ante.",
-      "Hay 4 rondas de apuestas (retirarse, pasar, igualar o subir hasta tres veces). Entre rondas se revelan un intervalo, un resto y una pista sobre las cifras. El costo de reescribir se anuncia en cada mano.",
-      "Gana el pozo la respuesta más cercana entre quienes siguen. Si todos se retiran menos uno, cobra sin mostrar. Si alguien la clava con 2 o más jugadores, cobra +20 del banco. Sin fichas: préstamo de 60 que descuenta 80. Son 6 manos."
+      "En cada mano hay una pregunta numérica. Todos aportan al pozo, miran una pista privada de precisión variable y guardan una primera estimación.",
+      "En las calles de apuestas, decidí si pasás, igualás, subís o te retirás, según las opciones disponibles. Entre calles se publican pistas nuevas. Si querés cambiar la cifra, revisá el costo de reescribirla antes de pagar.",
+      "Al revelar gana el pozo la estimación más cercana entre quienes quedaron en juego. Si todas las demás personas se retiran, la última cobra sin mostrar su cifra. Un exacto con al menos dos personas en juego recibe un bono.",
+      "Son seis manos. Si te quedás sin fichas, podés seguir con un préstamo que se descuenta al final. Gana quien termine con más fichas después de los descuentos."
     ],
     fmt: v => v + " fichas",
 

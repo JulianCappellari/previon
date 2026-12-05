@@ -175,9 +175,10 @@
     min: 3, max: 10, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Una clave de 5 dígitos distintos y reglas repartidas entre todos. Compren escaneos, negocien y abran el búnker antes que nadie.",
     rules: [
-      "La clave tiene 5 dígitos del 0 al 9, sin repetir. Cada persona recibe en privado reglas lógicas: entre todas alcanzan para deducir la clave, pero ninguna mano alcanza sola. Todos arrancan con 100 créditos de cómputo y un token de intento.",
-      "Cada ronda hay 2 consultas de diagnóstico. Se puja en secreto: gana quien ofrece más, paga su oferta y ve la respuesta en privado. Después hay negociación libre (se puede mentir) y cualquiera puede ingresar la clave.",
-      "Si falla, pierde su token, queda sin pujar la ronda siguiente y se anuncia públicamente cuántos dígitos acertó en su posición. Recuperar el token cuesta 60 créditos. Abrir el búnker da 500 puntos más los créditos sobrantes. Si nadie abre en la ronda 6, puntúa la mejor estimación: +80 por dígito exacto, +30 por dígito mal ubicado, −40 por cada fallo."
+      "La clave tiene cinco dígitos sin repetir. Cada persona recibe parte de las reglas en privado, cien créditos y una ficha de intento. Juntar varias pistas permite cerrar posibilidades.",
+      "En cada ronda se ofrecen dos diagnósticos. Pujen en secreto si quieren consultarlos. Quien gana paga su oferta y es la única persona que ve el resultado, aunque después puede negociarlo.",
+      "Con una ficha de intento podés enviar una clave. Si fallás, perdés la ficha, no podés pujar en la ronda siguiente y la app informa cuántas posiciones acertaste. Recuperar la ficha cuesta sesenta créditos.",
+      "Abrir el búnker vale quinientos puntos más los créditos que te queden. Si nadie abre al final de la sexta ronda, se comparan las estimaciones por dígitos acertados y posición."
     ],
     fmt: value => value + " pts",
 

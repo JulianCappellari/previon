@@ -83,10 +83,11 @@
     ],
     summary: D.length + " dilemas de amistad, pareja, fútbol, trabajo, comida y absurdos. Leé a quien protagoniza y al resto de la mesa.",
     rules: [
-      "Cada ronda tiene un dilema con dos opciones y una persona protagonista (rota). Todos eligen su opción en secreto, pasándose el celu. Quienes no son protagonistas, además, predicen qué va a elegir la protagonista.",
-      "Elegí cuánta confianza tenés en tu pronóstico: prudente da +1 o 0, firme +2 o −1 y a fondo +3 o −2. La protagonista suma 1 si divide los pronósticos.",
-      "Con cuatro o más también podés pronosticar cuántas personas elegirán A, sin contarte a vos ni a la protagonista. El premio y la pérdida cambian según la ronda.",
-      "Después de revelar, cada minoría puede defender su opción en voz alta o pasar. Hay 16 temas y se puede jugar con uno solo."
+      "Lean el dilema y sus dos opciones. En cada ronda una persona distinta protagoniza. Pasen el celu y marquen en secreto qué elegirían para ustedes.",
+      "Si no protagonizás, también anticipá qué eligió quien protagoniza. Elegí cuánto arriesgás con tu pronóstico: prudente paga 1 o 0, firme 2 o −1 y a fondo 3 o −2.",
+      "En mesas de cuatro o más podés pronosticar cuántos elegirán A, sin contarte a vos ni a quien protagoniza. La ronda muestra cuánto paga ese pronóstico.",
+      "Recién después de cerrar las respuestas se revela la elección. Quien protagoniza suma un punto si la mesa quedó dividida en sus predicciones. Pueden explicar su elección en voz alta o pasar.",
+      "Al armar partida elegí un tema o mezclalos. La duración define cuántos dilemas protagoniza cada persona."
     ],
     fmt: v => v + " pts",
 

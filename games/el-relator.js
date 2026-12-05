@@ -48,9 +48,10 @@
     min: 4, max: 12, time: "10–15 min", device: "1 celu que se pasa", options: [{ name: "reverse", legend: "Modo", default: 0, choices: [{ value: 0, label: "Momentos de fútbol" }, { value: 1, label: "Relato al revés", hint: "Relatar algo que no es fútbol" }] }],
     summary: "Relatás como en la radio un momento histórico sin decir las palabras prohibidas, y tu equipo tiene que adivinar cuál era.",
     rules: [
-      "Dos equipos alternan turnos. El relator ve en privado un momento histórico del fútbol y una lista de palabras prohibidas (nombres, año, países, torneo). Tiene 45 segundos para relatarlo como en la radio.",
-      "Si alguien del equipo adivina, el equipo suma 3 puntos (2 si tardan más de la mitad del tiempo, según la mesa). Si dice una palabra prohibida, la mesa toca «Bocinazo» y el turno termina sin puntos.",
-      "Gritómetro opcional: después del gol, la mesa puntúa de 0 a 2 el «¡GOOOL!» del relator (largo y con ganas) y suma esos puntos. Variante «Relato al revés»: se relata algo que no es fútbol como si fuera un partido."
+      "La app arma dos equipos. En cada turno, una persona mira en privado el momento que su equipo tiene que adivinar y las palabras que no puede usar.",
+      "Relatalo como en la radio. El equipo tiene 45 segundos para nombrar el momento. Si se te escapa una prohibida, la mesa toca «Bocinazo» y el turno termina sin puntos.",
+      "Un acierto da tres puntos en la primera mitad del tiempo y dos después. Con el Gritómetro la mesa puede agregar hasta dos puntos por el grito de gol.",
+      "En Relato al revés se usa el mismo formato para narrar una situación ajena al fútbol. Los equipos alternan turnos y gana quien más anote."
     ],
     fmt: v => v + " pts",
 

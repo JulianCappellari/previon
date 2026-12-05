@@ -63,9 +63,10 @@
     min: 5, max: 12, time: "30–40 min", device: "1 celu que se pasa",
     summary: "Un juicio donde las pruebas cambian en vivo: tachá, plantá pistas falsas y descubrí quién manipuló qué.",
     rules: [
-      "Roles: Acusado, Fiscal, Defensor, Testigos con secretos y Jurado. En la mitad de los casos el acusado es culpable; si no, el culpable es un Testigo. Quien sabe la verdad (el Acusado y los Testigos) la ve en privado.",
-      "Hay 3 actos con 2 pruebas cada uno. Antes de mostrarse, la persona a la que apunta la prueba la ve en privado y puede dejarla intacta, tacharla (genera sospecha) o plantar una pista falsa contra otra persona. Cada persona implicada tiene un solo token. Fiscal y Defensor tienen un Allanamiento: si la prueba estaba adulterada, el manipulador pierde 60. Después hay un interrogatorio de 60 segundos.",
-      "El Jurado vota Culpable o Inocente y señala al autor. Fiscal gana +200 con Culpable; Defensor y Acusado +200 con Inocente. Jurado que acierta la verdad +220. Testigos con objetivo cumplido +180 (+100 si eran el culpable y salieron impunes)."
+      "Cada persona recibe un papel en el juicio. Lean el caso en común y miren en privado qué información y objetivo tiene su rol.",
+      "En cada acto se presentan pruebas. La persona a la que implica una prueba puede dejarla como está o usar su ficha para tacharla o plantar una pista contra alguien más.",
+      "Fiscal y Defensor pueden usar su Allanamiento para comprobar si se manipuló una prueba. Después se interroga en voz alta. Presten atención a lo que se sostiene de un acto al otro.",
+      "Al cierre, el Jurado vota el veredicto y señala al responsable. Cada rol tiene su forma de puntuar según la decisión del Jurado, la verdad del caso o su objetivo secreto."
     ],
     fmt: value => value + " pts",
 

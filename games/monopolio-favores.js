@@ -63,9 +63,10 @@
     min: 4, max: 9, time: "25–30 min", device: "1 celu que se pasa",
     summary: "Sin dinero: solo trueques y contratos futuros que la app ejecuta sola. Prometé, cumplí… o pagá el default.",
     rules: [
-      "Cada persona fabrica un recurso y tiene dos proyectos secretos. La partida anuncia la producción, la multa por incumplir y el premio de cada patente.",
-      "Los pactos se registran en la app. Las entregas futuras se liquidan en la ronda acordada. Quien incumple pierde puntos y no puede firmar en la ronda siguiente.",
-      "Cada ronda produce, negocia, construye y subasta una patente con recursos sobrantes. En la quinta ronda solo valen trueques inmediatos."
+      "Cada persona produce un recurso y recibe dos proyectos privados. Fijate qué necesita cada uno antes de salir a negociar.",
+      "Podés hacer trueques inmediatos o prometer entregas para otra ronda. Registrá en la app lo que se pactó para que se cobre cuando venza.",
+      "Si no tenés el recurso al vencer un contrato, perdés puntos y no firmás en la ronda siguiente. En la última ronda se aceptan solo intercambios inmediatos.",
+      "En cada vuelta también podés construir proyectos y pujar por una patente con los recursos que te queden. Mirá el valor de cada una antes de ofertar. Gana quien acumule más puntos."
     ],
     fmt: value => value + " pts",
 

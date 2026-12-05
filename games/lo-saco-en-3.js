@@ -76,9 +76,10 @@
     min: 3, max: 10, time: "5–10 min", device: "1 celu que se pasa",
     summary: "Subastás con cuántos clubes de la trayectoria de un futbolista necesitás ver para adivinar quién es.",
     rules: [
-      "En cada ronda se anuncia desde qué parte de la trayectoria empiezan a aparecer clubes. Apostá en privado cuántos necesitás para identificar al futbolista.",
-      "Quien apostó menos clubes tiene que decir el nombre viendo solo esa cantidad. Si acierta suma (cantidad total de clubes − su apuesta + 1) puntos. Si falla, resta 1 y le toca a la siguiente apuesta más baja.",
-      "Si nadie acierta se revela la trayectoria completa y no suma nadie. Son 5 rondas. Los clubes son una selección de la carrera de cada jugador y deben verificarse con una fuente."
+      "La ronda anuncia desde dónde se empiezan a mostrar los clubes de una trayectoria. Sin ver todavía el nombre, apostá en privado cuántos clubes necesitás para reconocer al futbolista.",
+      "La apuesta más baja tiene el primer intento. Esa persona ve solo los clubes que pidió y escribe el nombre. Pedir menos pistas aumenta el premio por acertar.",
+      "Si falla, pierde un punto y se prueba la siguiente apuesta más baja. Si nadie acierta, se revela la trayectoria seleccionada y se cierra la ronda sin premio.",
+      "Son cinco rondas. Los clubes mostrados son un recorte de cada carrera. Gana quien sume más puntos."
     ],
     fmt: v => v + " pts",
 

@@ -38,9 +38,10 @@
     min: 5, max: 12, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Interpol contra Sindicato, con agentes durmientes que cambian de bando en la ronda 3. ¿Quién sigue de tu lado?",
     rules: [
-      "Cada persona recibe un bando secreto: Interpol o Sindicato. Dos personas son Agentes Durmientes: su bando se invierte automáticamente al comenzar la operación 3 y solo ellas lo saben.",
-      "Un líder rotativo propone el equipo y la mesa decide si aprueba. Cada integrante elige Cumplir o Sabotear. En mesas de siete o más, una operación anunciada tolera un sabotaje.",
-      "Gana el bando que primero consigue 3 operaciones. Los integrantes finales del bando ganador suman 200. Un durmiente que ganó con su primer bando en las operaciones 1 y 2 y con el último al cierre suma 80 más. Cada persona tiene un escaneo para ver cómo votó otra persona en una operación ya jugada."
+      "Cada persona ve si empieza en Interpol o en el Sindicato. Quienes son durmientes cambian de bando al empezar la tercera operación. Esa información se mantiene en privado.",
+      "En cada operación, quien lidera propone un grupo. La mesa vota si lo aprueba y las personas elegidas registran por separado si cumplen o sabotean.",
+      "Consulten cuántos sabotajes tolera esa operación. Cada persona tiene un escaneo para revisar cómo actuó otra en una operación que ya se resolvió.",
+      "El primer bando en ganar tres operaciones se lleva la partida. Puntúa el bando que tenés al cierre. Un durmiente puede sumar un bono si también le fue bien con su bando original en las primeras dos operaciones."
     ],
     fmt: value => value + " pts",
 

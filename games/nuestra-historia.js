@@ -47,9 +47,10 @@
     min: 3, max: 8, time: "20 min", device: "1 celu que se pasa",
     summary: "Línea de tiempo con historia mundial y los recuerdos de tu grupo: ¿lo de Nico fue antes o después de la pandemia?",
     rules: [
-      "Primero cada persona carga dos recuerdos del grupo con fecha aproximada (mes y año). La partida elige un período y varias de las primeras cartas históricas salen de fechas más cercanas entre sí.",
-      "Ubicá una carta sin ver su fecha. Antes de revelar, otra persona puede disputar el intervalo. En algunas rondas se puede pronosticar el año o la década para desempatar.",
-      "Si acertás, la carta queda en tu línea. Si fallás y quien dudó acertó, se la lleva; si no, se descarta. Gana la primera persona que junta 6 cartas (o quien tenga más tras 80 turnos). Si dos cartas caen en el mismo mes, cualquier orden vale."
+      "Antes de empezar, cada persona carga dos recuerdos del grupo con mes y año aproximados. Se mezclan con eventos históricos en una línea de tiempo.",
+      "En tu turno ves un hecho sin fecha. Elegí en qué intervalo iría entre las cartas que ya tenés. Otra persona puede disputar tu ubicación antes de que se revele.",
+      "Si ubicás bien la carta, queda en tu línea. Si fallás y quien disputó acertó, se la lleva. Si fallan ambos, se descarta. Cualquier orden vale para cartas del mismo mes.",
+      "Cuando la ronda ofrezca pronosticar año o década, ese acierto sirve para desempatar. Gana quien junte seis cartas primero, o quien tenga más al llegar al límite de turnos."
     ],
     fmt: v => Math.floor(v) + " cartas" + (v % 1 ? " · " + Math.round((v % 1) * 100) + " aciertos de fecha" : ""),
 

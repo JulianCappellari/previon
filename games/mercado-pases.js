@@ -191,9 +191,10 @@
     min: 3, max: 8, time: "20–30 min", device: "1 celu en el centro",
     summary: "Cada uno es mánager: armá 5 puestos pujando contra tus amigos mientras cumplís un mandato secreto de la directiva.",
     rules: [
-      "Cada mánager tiene $100M y 5 puestos: arquero, defensor, mediocampista, extremo y delantero. El celu queda en el centro. Cada jugador sale a subasta y se puja tocando tu nombre. Cada puja reinicia un reloj de 8 segundos.",
-      "Tenés que reservar $1M por cada puesto que te falte. A mitad del mercado hay una ventana de trueque y cada mánager puede rescindir un contrato una vez. Algunos lotes son sobres misteriosos con tres pistas.",
-      "Al final se suman las valoraciones (puntaje de juego, no oficial), +15 por cada par que jugó junto en un equipo real (+10 si fueron campeones del mundo juntos), +85 o −40 por el mandato secreto, +1 por cada $1M sobrante (hasta 15) y −70 por puesto vacío."
+      "Tenés $100M y cinco puestos que cubrir. Mirá tu mandato secreto antes de comprar. Dejen el celu en el centro para que cualquiera pueda tocar su nombre y pujar.",
+      "Cada puja reinicia el reloj de ocho segundos. Reservá al menos $1M por puesto libre. Si aparece un sobre, decidí con las pistas antes de conocer qué futbolista trae.",
+      "A mitad del mercado hay una ventana de trueque. Además podés rescindir un contrato una vez, si necesitás liberar un puesto.",
+      "Al final importan las valoraciones del juego, las parejas de futbolistas que compartieron equipo, tu mandato y parte de lo que te sobró. Los puestos vacíos restan y gana el plantel con más puntos."
     ],
     fmt: value => value + " pts",
 

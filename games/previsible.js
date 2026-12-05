@@ -43,9 +43,10 @@
     min: 4, max: 12, time: "10–15 min", device: "1 celu que se pasa",
     summary: "Ganás si algunos te predicen, pero no todos: hay que ser conocido sin ser transparente.",
     rules: [
-      "En cada ronda hay una pregunta con cuatro opciones. Cada persona elige su respuesta y, además, predice lo que eligió cada una de las demás, todo en secreto.",
-      "Cada ronda te pide una cantidad exacta de personas que deberían predecirte. Si clavás ese número, ganás 4 puntos. Si quedás a uno y todavía dividiste a la mesa, ganás 1.",
-      "Cada predicción correcta que hacés suma 1 punto. Son 4 preguntas."
+      "Cada ronda plantea una pregunta con cuatro opciones y te dice cuántas personas sería ideal que te adivinen.",
+      "Elegí tu respuesta en privado. En el mismo turno, pronosticá cuál de las cuatro va a elegir cada una de las otras personas.",
+      "Cada predicción tuya correcta suma un punto. Además, si la cantidad de personas que acertó tu elección coincide con el objetivo, sumás cuatro.",
+      "Quedar a uno del objetivo puede dar un punto si todavía dividiste a la mesa. La app compara las predicciones al final de cada pregunta. Gana quien sume más en las cuatro."
     ],
     fmt: v => v + " pts",
 

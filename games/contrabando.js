@@ -17,9 +17,10 @@
     min: 4, max: 10, time: "15 min", device: "1 celu que se pasa",
     summary: "Entre todos arman una historia, pero cada persona tiene dos palabras secretas para meter de contrabando sin que la descubran.",
     rules: [
-      "La app da una premisa y reparte a cada persona dos palabras secretas. Por turnos cada uno agrega una o dos frases a la historia (30 segundos) y trata de meter sus palabras de forma natural. Son 3 vueltas.",
-      "Después de cada frase cualquiera puede gritar «¡Contrabando!» y decir la palabra que cree que se metió. Si acierta, la palabra queda decomisada: el contrabandista toma 2 y quien acusó suma 1. Si se equivoca, resta 1 y no puede acusar en el turno siguiente.",
-      "Si la frase no tiene sentido, la mayoría puede votar «¡Eso no va!»: el narrador resta 1 y la rehace. Al final se revelan las palabras: cada palabra que nadie cazó suma 3 (5 si era de dificultad alta)."
+      "Lean la premisa y miren sus dos palabras en privado. En tu turno agregá una o dos frases a la historia. Tenés 30 segundos para hacer avanzar el relato e intentar meter tus palabras de forma natural.",
+      "Después de cada intervención, alguien puede acusarte y decir qué palabra cree que filtraste. Si acierta, se decomisa y perdés dos puntos. Esa persona suma uno.",
+      "Si la acusación falla, pierde un punto quien acusó y se queda sin acusar en el turno siguiente. La mesa también puede rechazar una frase que rompe la historia y pedir que la rehagas.",
+      "Después de tres vueltas se revelan las palabras. Las que nadie decomisó suman tres puntos, o cinco si eran difíciles."
     ],
     fmt: v => v + " pts",
 

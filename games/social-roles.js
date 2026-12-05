@@ -45,7 +45,12 @@
     id: "mayor-menor-escalada", title: "Mayor o Menor con Escalada", category: "Estrategia", glyph: "📈", color: "#c1ddf5",
     options: mode("Formato", "Escalada", "La banca miente"),
     summary: "Cobrá el pozo, seguí arriesgando o pasáselo a un rival.",
-    rules: ["Adiviná si la carta nueva es mayor o menor que la referencia. La mano anuncia cuánto vale cada escalón.", "Podés pasarlo: si el rival acierta se lo lleva y si falla cobrás el pozo más uno.", "En La banca miente hay una mentira disponible por mano y una auditoría por persona."],
+    rules: [
+      "Mirá la carta de referencia y pronosticá si la que sigue será mayor o menor. La mano anuncia cuánto paga cada escalón de aciertos.",
+      "Después de acertar podés cobrar el pozo, intentar otro escalón o ceder el intento. Si seguís y fallás, perdés ese pozo.",
+      "Si se lo pasás a un rival y acierta, se lleva el pozo. Si falla, te lo llevás vos con un punto extra.",
+      "En La banca miente hay una pista de una persona que hace de banca. La banca puede mentir una vez por mano y cada persona tiene una auditoría: auditar una mentira suma uno, auditar una pista verdadera resta uno."
+    ],
     start(s) { s.round = 0; s.audits = seats(s).map(() => true); beginScale(s); },
     screen(s) {
       const card = s.deck[s.card], reference = s.deck[s.reference], house = s.opts.mode === 1;
@@ -114,7 +119,12 @@
   register(flow({
     id: "desconfio-yunta", title: "Desconfío en Yunta", category: "Engaño", glyph: "🃏", color: "#e6bee5",
     summary: "Faroleá con tu mano y tratá de descubrir quién comparte tu símbolo.",
-    rules: ["Bajá de una a tres cartas en privado. Anunciás el valor vigente, que cambia cada cierta cantidad de jugadas.", "Antes del próximo turno se puede desafiar. Si mentiste te llevás la pila. Si dijiste la verdad, se la lleva quien desconfió.", "Cuando alguien se queda sin cartas y supera el desafío, gana con su pareja secreta."],
+    rules: [
+      "Mirá tus cartas y tu símbolo en privado. Si alguien comparte tu símbolo, es tu pareja secreta. No ves de entrada quién la tiene.",
+      "En tu turno bajá entre una y tres cartas boca abajo. La app cambia el valor vigente cada cierta cantidad de jugadas. Las cartas que bajás pueden coincidir con ese valor o ser un farol.",
+      "Antes del próximo turno, alguien puede desafiarte. Si mentiste, levantás la pila. Si dijiste la verdad, la levanta quien desafió.",
+      "Para ganar hay que quedarse sin cartas y superar el último desafío. Al cierre se comprueban las parejas y se premia también reconocer a la propia."
+    ],
     start(s) { s.round = 0; beginDoubt(s); },
     screen(s) {
       const all = seats(s), name = s.players[s.actor];
@@ -191,7 +201,12 @@
   register(flow({
     id: "pueblo-fantasmas", title: "Pueblo con Fantasmas", category: "Engaño", glyph: "👻", min: 5, color: "#d4ccfc",
     summary: "El pueblo intenta encontrar al bando oculto con una pista de quienes salieron.",
-    rules: ["El bando oculto deja a alguien afuera de noche. El pueblo debate y vota durante el día.", "Quienes salen ven todos los roles y votan una pareja. La mayoría es una pista si incluye a alguien del bando oculto.", "El pueblo gana si elimina al bando oculto. El bando oculto gana si iguala al pueblo activo."],
+    rules: [
+      "Cada persona mira su rol en privado. De noche el bando oculto elige a alguien para dejar afuera. De día, quienes siguen en juego debaten y votan a quién sacar.",
+      "Quienes salen pasan a ser fantasmas. Miran los roles y proponen una pareja para orientar al pueblo. La pareja más votada puede aparecer como pista si incluye a alguien del bando oculto.",
+      "Una pista de fantasmas habla de la pareja. El pueblo todavía tiene que discutir cuál de sus integrantes puede ser del bando oculto.",
+      "El pueblo gana si saca a todo el bando oculto. El bando oculto gana si llega a tener la misma cantidad de personas activas que el pueblo."
+    ],
     start(s) { beginVillage(s); },
     screen(s) {
       const hiddenName = s.hidden.map(i => s.players[i]).join(", ");
@@ -303,7 +318,12 @@
   register(flow({
     id: "mazo-leyes", title: "Mazo de Leyes", category: "Estrategia", glyph: "📚", min: 3, color: "#f2c5ae",
     summary: "Inventen reglas que siguen vigentes durante la juntada y juzguen cada incidente entre testigos.",
-    rules: ["Hay hasta tres leyes públicas. Cuando entra la cuarta, caduca la más vieja.", "Al acusar se identifica la ley y el hecho. Votan los testigos, excluyendo a quien acusa y a quien se acusa.", "Si confirman, cobra el autor de la ley. Si rechazan, pierde un punto quien acusó."],
+    rules: [
+      "Inventen reglas simples que se puedan cumplir durante la juntada. La app muestra hasta tres leyes vigentes. Cuando entra la cuarta, se retira la más antigua.",
+      "Si ves una infracción, registrá qué ley se aplicaba y qué pasó. Quien acusa y la persona acusada quedan afuera de esa votación.",
+      "Los testigos votan si hubo infracción. Si la confirman por mayoría, suma un punto quien escribió la ley. Si la rechazan, pierde un punto quien acusó. El empate no mueve el marcador.",
+      "El tablero muestra qué reglas siguen vigentes. Úsenlo antes de registrar otra acusación."
+    ],
     start(s) { s.active = []; s.log = []; s.step = 0; s.phase = "board"; s.suggestions = Kit.draw(s, "leyes-sugeridas", laws, 6); },
     screen(s) {
       const actor = s.step % s.players.length, board = list(s.active.map(law => law.text + " · " + s.players[law.author]));
@@ -368,7 +388,12 @@
     id: "pong-poderes", title: "Pong con Poderes", category: "Estrategia", glyph: "🥤", min: 4, color: "#c6ecc5",
     device: "Vasos y pelotita · 1 celu",
     summary: "Emboquen para sacar poderes, administren el Escudo y ganen la tanda.",
-    rules: ["Armen dos equipos. Los vasos son blancos y se quedan en su lugar.", "Cada embocada suma y da un poder si el equipo tiene lugar. Turnos alternados, integrantes rotativos.", "La partida anuncia la meta y la ventaja requerida. Se evalúa el resultado después de un tiro por lado."],
+    rules: [
+      "Armen dos equipos y preparen vasos como blancos. Los vasos quedan en su lugar durante la tanda. Por cada equipo, las personas rotan para tirar.",
+      "Alternen un tiro por lado y registren si entró. Cada embocada suma y puede cargar un poder si el equipo todavía tiene lugar.",
+      "Antes de tirar, mirá qué poderes tiene tu equipo y cuándo se pueden usar. Seguí la indicación de la app para registrarlos y resolver el tiro.",
+      "La meta y la ventaja necesaria se anuncian al empezar. El resultado se comprueba cuando los dos equipos ya hicieron su tiro de esa vuelta."
+    ],
     start(s) {
       s.turn = 0; s.points = [0,0]; s.storage = [-1,-1]; s.queued = [null,null];
       [s.target, s.margin, s.layout] = Kit.scenario(s, "tandas-y-formaciones", [[8, 9, 10, 11], [1, 2], layouts]);
@@ -423,7 +448,12 @@
   register(flow({
     id: "voz-cambiada", title: "Voz Cambiada", category: "Palabras y actuación", glyph: "🎙️", min: 4, color: "#ced5f4",
     summary: "Tres voces disfrazadas y una persona que tiene que armar el orden exacto.",
-    rules: ["Quien escucha mira hacia otro lado. El resto recibe en privado su turno o la indicación de hacer silencio.", "Cada voz identificada suma 1 y acertar las tres vale 5 en total.", "Si no identifican tu voz, sumás 1."],
+    rules: [
+      "Quien escucha mira hacia otro lado. El resto mira el celu por turnos: a tres personas les toca hablar en un orden y a las demás les toca hacer silencio.",
+      "Cuando llegue tu posición, decí la frase indicada con la voz cambiada. Quien escucha tiene que reconocer a las tres personas y registrarlas en el orden en que hablaron.",
+      "Cada voz acertada en su posición da un punto. Si reconoce las tres, quien escucha cobra cinco en total.",
+      "Si hablaste y no te acertaron en tu posición, sumás un punto. El rol de escucha va rotando."
+    ],
     start(s) { s.round = 0; beginVoice(s); },
     screen(s) {
       const others = seats(s).filter(i => i !== s.listener), seat = others[s.cursor], position = s.order.indexOf(seat);

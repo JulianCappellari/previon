@@ -48,9 +48,10 @@
     min: 4, max: 20, time: "5–10 min", device: "1 celu que se pasa",
     summary: "Encuesta anónima: todos responden en secreto y después estiman cuántos dijeron que sí. La app fuerza algunos «sí» para que nadie pueda ser señalado.",
     rules: [
-      "Todos responden en secreto. La app anuncia la probabilidad de reemplazar cada respuesta por un «sí». La tirada es independiente por persona y solo se publica el total.",
-      "Después todos apuestan en secreto cuántas personas dijeron que sí (de 0 a N). La app revela solo el número, nunca quién.",
-      "Exacto suma 3 y a uno de distancia suma 1. Si el peor error es de dos o más, quienes lo cometieron pierden lo que indica la ronda. Contar tu historia es voluntario y da un punto."
+      "En Original, la mesa responde en privado a una pregunta de sí o no. La app anuncia qué probabilidad tiene de convertir cada respuesta en un «sí». Hace un sorteo independiente para cada persona.",
+      "Antes de conocer el resultado, adiviná el total de «sí» que quedó registrado. Cuando se revela, un exacto vale tres puntos y quedar a uno vale uno. La ronda indica la penalidad para el peor error si es de dos o más.",
+      "Se muestra el total sin identificar los votos. Si querés contar por qué respondiste lo que respondiste, es voluntario.",
+      "En Al Blanco, alguien recibe un objetivo secreto de respuestas afirmativas y escribe su pregunta. El resto vota y estima el total real. La persona que escribió suma por acercarse a su objetivo y quienes votaron, por acertar el total."
     ],
     fmt: v => v + " pts",
 

@@ -101,9 +101,11 @@
     min: 4, max: 12, time: "25–35 min", device: "1 celu que se pasa",
     summary: "Caso policial con evidencia repartida entre todos. Puede haber un Encubridor con una carta falsa y alguien con una pista contaminada.",
     rules: [
-      "Cada persona ve en privado sus cartas de evidencia (descartes de sospechosos, métodos y motivos) y las cuenta con sus palabras: no se puede mostrar la pantalla. Hay 5 sospechosos, 4 métodos y 4 motivos.",
-      "Puede haber un Encubridor con una carta falsa. Además hay una carta contaminada en manos de un detective que lo ignora. Las pistas falsas pueden apuntar a cualquier dimensión y usar el mismo lenguaje que la evidencia válida.",
-      "Tienen 4 Horas de investigación: Autenticar una carta (se revela si es auténtica o falsa), Careo (alguien ve una carta al azar de otro) o Evidencia nueva (siempre verdadera). Después cada persona vota su solución y quién es el Encubridor, o «no hay»."
+      "Cada persona lee en privado sus cartas. Cada evidencia descarta algo de la lista de sospechosos, métodos o motivos. Contala con tus palabras sin mostrar tu pantalla.",
+      "Puede haber una persona Encubridora que conoce el caso y recibe una carta falsa. Además, un detective tiene una carta contaminada sin saberlo. Que una pista sea falsa no alcanza para identificar a quien la contó.",
+      "Decidan en qué gastar las cuatro horas de investigación. Pueden comprobar si una carta es auténtica, hacer un careo para ver una carta ajena al azar o pedir evidencia nueva verdadera.",
+      "Al terminar, voten en privado a quién acusan, el método y el motivo. También indiquen quién creen que encubre, o si creen que no hay nadie.",
+      "Los detectives suman por los aciertos propios y los de la mesa. Al Encubridor le sirve que fallen partes de la solución o que no lo descubran."
     ],
     fmt: v => v + " pts",
 

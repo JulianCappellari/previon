@@ -23,11 +23,10 @@ El planificador comprueba que las dependencias no formen ciclos. Busca el mejor 
 
 ## Reparto de emergencia
 
-Prototipo probado en `games/grafo-reparto.js`. Cada integrante de un elenco ficticio está habilitado para algunos roles. Un rol sólo puede ocuparlo una persona. Al comienzo falta un puesto aunque todos tengan alguna opción. Hay que elegir a quién capacitar y para qué.
+Juego para 2 a 12 personas. Cada integrante de un elenco ficticio está habilitado para algunos roles. Un rol sólo puede ocuparlo una persona. Al comienzo falta un puesto aunque todos tengan alguna opción. Hay que elegir a quién capacitar y para qué.
 
 Por ejemplo, si tres personas sólo pueden optar por Luces o Sonido, cambiar quién cubre esos dos puestos no alcanza. Una capacitación para Vestuario puede permitir que entren las tres y que otra persona pase de Vestuario a Cámara.
 
-- **Ronda propuesta.** Primero, cada participante elige una de cinco capacitaciones. Después, distribuye los roles tratando de que todos tengan lugar.
-- **Dificultad.** Las alternativas también agregan vínculos válidos, pero sólo una permite una asignación completa. La salida puede exigir mover a más de una persona de su rol inicial.
-- **Motor.** El emparejamiento máximo busca caminos de aumento que reasignan personas sin repetir roles. El generador prueba cada capacitación y sólo conserva problemas con una decisión correcta. Devuelve un reparto que demuestra la solución.
-- **Alcance actual.** Hay dos estructuras de restricciones reproducibles por semilla. Falta la ficha con sus turnos, pantalla de reparto y puntaje.
+- Cada participante elige una de cinco capacitaciones y distribuye los roles en privado. La capacitación correcta vale 3 puntos y la asignación vale hasta 2.
+- En 225 casos con 5, 6 o 7 roles, cada capacitación agrega una habilidad, pero sólo una habilita un reparto completo. La segunda ronda usa 7 roles si al menos el 75 % de la mesa completó la primera.
+- El emparejamiento máximo busca caminos de aumento que reasignan personas sin repetir roles. El generador verifica todas las capacitaciones. Al cierre, el juego muestra el grupo trabado por falta de puestos y una asignación completa.

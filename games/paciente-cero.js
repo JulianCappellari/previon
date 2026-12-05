@@ -12,9 +12,10 @@
     min: 6, max: 15, time: "45–60 min (de fondo)", device: "1 celu que se pasa",
     summary: "Un contagio se propaga con los brindis reales de la noche. Se deduce quién es el Paciente Cero a partir del registro público.",
     rules: [
-      "Un jugador al azar es el Paciente Cero y lo sabe. Durante la noche la gente brinda de verdad (con lo que tenga en el vaso, agua incluida: el alcohol es opcional). Cada tanto la mesa registra en el celu qué pares brindaron.",
-      "Cada tanda anuncia las probabilidades ficticias del juego. Cada persona mira su estado en privado y puede gastar un único test en una de las dos tandas habilitadas.",
-      "El registro es público y los estados son privados. Después de tres tandas voten quién fue el Paciente Cero. Ganan los sanos si lo identifican por mayoría y los infectados no superan los dos tercios."
+      "Una persona empieza como Paciente Cero y lo sabe. Cada vez que dos personas brindan pueden registrar ese contacto. Pueden jugar con agua o con cualquier bebida.",
+      "Las probabilidades anunciadas son reglas del juego. El registro de contactos lo ve toda la mesa, mientras cada persona mira su estado por separado.",
+      "Tenés un solo test. Guardalo para una de las dos tandas que permiten usarlo. Usá el registro público y lo que vaya contando el grupo para sacar conclusiones.",
+      "Después de tres tandas, voten quién creen que empezó. Ganan los sanos si la mayoría descubre al Paciente Cero y la infección no superó los dos tercios de la mesa."
     ],
     fmt: v => v + " pts",
 

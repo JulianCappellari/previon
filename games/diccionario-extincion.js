@@ -21,9 +21,10 @@
     min: 4, max: 12, time: "20 min", device: "1 celu que se pasa",
     summary: "Tabú por equipos donde cada palabra que usás para explicar queda enterrada para siempre en el Cementerio.",
     rules: [
-      "Dos equipos alternan turnos de 60 segundos. El explicador ve una palabra y hace que su equipo la adivine sin decir la palabra ni ninguna del Cementerio.",
-      "Si el explicador dice una palabra enterrada, la mesa toca «Bocinazo» y se pierde la tarjeta. Al terminar el turno se anotan los sustantivos, verbos y adjetivos que usó (no artículos ni preposiciones) y pasan al Cementerio para todos, hasta el final.",
-      "Cada tarjeta adivinada suma 1 al equipo. Con cada turno el idioma se achica: quemar a propósito palabras muy útiles para dejar sin vocabulario al rival es una estrategia válida. Gana el equipo con más tarjetas después de 2 turnos por persona."
+      "Armen dos equipos y alternen turnos de un minuto. Quien explica lee la palabra objetivo en privado y da pistas en voz alta para que el equipo la adivine.",
+      "Podés explicar de cualquier forma sin decir el objetivo ni las palabras del Cementerio. Si se te escapa una prohibida, la mesa toca «Bocinazo» y pierden esa tarjeta.",
+      "Al final de tu turno, registren los sustantivos, verbos y adjetivos que usaste en las pistas. Desde entonces quedan bloqueados para ambos equipos.",
+      "Cada tarjeta adivinada vale un punto. Gana el equipo que acumule más después de que cada persona haya tenido sus turnos."
     ],
     fmt: v => v + " pts",
 
