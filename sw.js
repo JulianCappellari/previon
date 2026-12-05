@@ -1,6 +1,6 @@
 "use strict";
 /* Generado por tools/build-sw.js. */
-const VERSION = "f83e0415fcd15178";
+const VERSION = "13e1c3be69e5b093";
 const FILES = {
   "app.js": "454a9b173fc5db87ddf22091d8b4b7827ffbc774593d6b174bbfe110c6990ed9",
   "assets/codigo.webp": "2ea64e155286113b64e65723b22a28821132f17a297bd2c39720182351173062",
@@ -115,7 +115,7 @@ const FILES = {
   "games/all-in.js": "60ea3cc5d593408375ad8d13c7df9dc898501bcba4f9491df2bd80fffadf4e61",
   "games/bolsa-valores.js": "73171e5c6834ae85706419140c0d0383930be811923645cf658370934a3f314d",
   "games/bomba-reglas.js": "431363915e4abb5358d610e3b4d4da2af2f644f11c4433c28aca156a2a4a557d",
-  "games/calculo-numerico.js": "99eb7250084850b97269e24d251a4b09457fcfa0d90b482818be96688c3fc687",
+  "games/calculo-numerico.js": "3331479b4747dc66dde9a28a1e717296e69082f9d6061558c83d7b44eb407d69",
   "games/cartel-medianoche.js": "c609c230921ce31ff5d049be5914387c42fb56162ac2b9972b88508b7086c13c",
   "games/censo.js": "f4cb26af4606939a568b42c2d1f010f91c5790e2d478804f1311b28780c37e59",
   "games/coartada-casos.js": "92c49498e5916a4a540231272fe05e9df39d7eb2a3b5476b4d1144c445834b1a",
@@ -142,7 +142,7 @@ const FILES = {
   "games/expediente.js": "fbe4fd7940771be1d50f89f2464bc8baf6b653b49d4f37a63285b031db94a75f",
   "games/farol-enciclopedico.js": "c1d993584f738a3c0e625b6eace6eac2f8e3326d717f59b11b647cebd1d8062c",
   "games/futbol-banco.js": "89e732499c9b4d5973b5369ff1feccf95da039361085e598c23828dd44fff64d",
-  "games/futbol-fabrica.js": "4cc41ad0f04a7a774d43594ae2e0180c84ac4163c9ba98398bc530864af340a8",
+  "games/futbol-fabrica.js": "7799dccb299569d80c9c1882f3a2690f15542a440dfdd4611d9aaef40f0b072d",
   "games/futbol-formatos.js": "e9f48b0680606731ebb0e590cce1c66abdf74e1786f409b8aa25b4906cd24b2a",
   "games/futbol-grafo.js": "14970245390ea0ad989d33efe60453183035089c8cd3c667c8e8302af607ee5b",
   "games/futbol-inferencias.js": "b1413a30b0e99945116e212e22aaa642b96bee9d093b842691dce26e211e2f42",
@@ -178,9 +178,9 @@ const FILES = {
   "games/reparto-emergencia.js": "6325cfe758063381c55b42fc9876c02841b5854da3e03b3963cc92f395b986c8",
   "games/rueda-reconocimiento.js": "16582ae74956cfb451209a27dae0982272eccc5912a0ac715b251c68459105f9",
   "games/sala-espejos.js": "242f357cb2ecd9fd0954604728465b8aca36ca50555fbe3cb768d6ef16149ba4",
-  "games/sobreviviente.js": "a5d81c2d6dbd043fc6314b58f459229c8750c3f50ffdb998adff23e10c81cb4d",
+  "games/sobreviviente.js": "981d73be9da147b7362d035029f900e2ef8435d62bcd05c5ca852730defd0b79",
   "games/social-mesa.js": "bbf5e3afb2b6d710a89fcb80d3fc1d79739651a1a2500336c8a51b30fa2ed058",
-  "games/social-palabras.js": "ba689b5624ec430f265ebb0e76dd4a91ce3f76eebbf382101f7c82246b1d7815",
+  "games/social-palabras.js": "84a940c15be49f80c38836a0b7a9de87905674a648a6ffb9253526b56e81ab0a",
   "games/social-roles.js": "128d0811427f921b6b99566a0f318e3a509c550c473c2a62d3007592c3669fcc",
   "games/social-variantes.js": "ef5aca2db9ad141e2e802a9e7bbea63de64e0257b6d2807afe16639555ef59b2",
   "games/subasta-tiempo.js": "5a0c3ead16745658b4d8a673f4a67f497bb53f458cb973ca73f3e62287f792e1",
@@ -194,9 +194,9 @@ const FILES = {
   "kit.js": "9544980403988b067208b3569818c5df1f2683f5f99be3bc81aba918488462cb",
   "manifest.webmanifest": "6ebe2318a77e25c454626aa26c192472f5d9fa44f2e28b02780eaab3934470cb",
   "pwa.js": "581a5b601c5fd0652233d5b8eca72bcdcdae0c8fe409688bb3f247c371a16ab8",
-  "room-ui.js": "25741531063619ffc4259023f0f2fc001ec463b44392e53e40ea8f7b611f3389",
+  "room-ui.js": "3533d448aa8ab9e80426999fb6eee4c9d3db444fd79a84a91d219eead1291573",
   "room.js": "1785c39957df364ac3778c4060b5c029cc9b01cf2c878424ffae1c1ff6a7774e",
-  "styles.css": "52017bf90eb1c5fc4eb58a9d8bdd18b7db54c35f831e011e612f935e5dee5657",
+  "styles.css": "7c1a068f97a852b9869a61a974ded49effbff9e12b17aa0a96766257fb00e131",
   "vendor/peerjs.min.js": "7604d8c31bec4f134b0d15c2d80b1d095ea18af005354f439f14291fcd7b4168",
   "vendor/qrcode.js": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c"
 };

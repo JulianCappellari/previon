@@ -76,6 +76,96 @@ test("las fichas modulares cambian la situación de juego con la semilla", () =>
   }
 });
 
+test("los bancos numéricos nuevos tienen resultados alcanzables y enunciados únicos", () => {
+  for (const id of ["allIn", "interval", "stocks"]) {
+    const questions = Kit.numericalCases(id);
+    const prompts = new Set();
+    for (const entry of questions) {
+      const [text, value] = Array.isArray(entry) ? entry : [entry.q, entry.a];
+      assert.ok(!prompts.has(text), text);
+      prompts.add(text);
+      assert.ok(Number.isFinite(value) && value >= 0, text);
+      if (id === "allIn") assert.ok(Number.isInteger(value) && value >= entry.lo && value <= entry.hi, text);
+      if (id === "stocks") assert.ok(Number.isFinite(entry.tol) && entry.tol > 0, text);
+    }
+    assert.ok(prompts.size >= 650, id);
+  }
+});
+
+test("clasificación de terceros y conversión por sede se corrigen desde los datos publicados", () => {
+  const read = ({ options, correct }) => options[correct];
+  const teams = ["A", "B", "C", "D"];
+  const thirdPlace = Kit.footballExpansion("tabla-cuadro").filter(card => card.title.startsWith("Mejores terceros"));
+  assert.ok(thirdPlace.length >= 300);
+  const precedes = (a, b) => a[1] > b[1] ||
+    a[1] === b[1] && (a[2] > b[2] || a[2] === b[2] && (a[3] > b[3] ||
+      a[3] === b[3] && (a[4] < b[4] || a[4] === b[4] && a[0] < b[0])));
+  const positions = rows => rows.map(row => [row[0], rows.filter(other => precedes(other, row)).length]);
+  const qualified = ranks => teams.filter(team => ranks.some(([name, pos]) => name === team && pos < 2)).join(" y ");
+  for (const card of thirdPlace) {
+    const rows = card.table.slice(1).map(([name, ...data]) => [name, ...data.map(Number)]);
+    const original = positions(rows);
+    const [winner] = original.find(([, pos]) => pos === 0);
+    const penalty = card.parts[2].label.match(/a ([A-D]) le quitan (\d+)/);
+    assert.ok(penalty, card.title);
+    assert.equal(penalty[1], winner, card.title);
+    const revised = positions(rows.map(([name, pts, ...data]) =>
+      [name, pts - (name === penalty[1] ? Number(penalty[2]) : 0), ...data]));
+    assert.deepEqual(card.parts.map(read), [winner, qualified(original), qualified(revised)], card.title);
+    assert.notEqual(qualified(original), qualified(revised), card.title);
+  }
+
+  const venue = Kit.footballExpansion("laboratorio-numeros").filter(card => card.title.startsWith("Local, visitante y total"));
+  assert.ok(venue.length >= 500);
+  const winnerOf = (a, b) => a === b ? "Empate" : a > b ? "A" : "B";
+  for (const card of venue) {
+    const [[ah, at], [av, avT], [bh, bt], [bv, bvT]] = card.table.slice(1).map(row => row.slice(2).map(Number));
+    const home = winnerOf(ah * bt, bh * at);
+    const away = winnerOf(av * bvT, bv * avT);
+    const total = winnerOf((ah + av) * (bt + bvT), (bh + bv) * (at + avT));
+    const weighted = winnerOf((ah * avT + av * at) * bt * bvT, (bh * bvT + bv * bt) * at * avT);
+    assert.deepEqual(card.parts.map(read), [home, away, total, weighted], card.title);
+    assert.notEqual(total, weighted, card.title);
+  }
+});
+
+test("Sobreviviente alterna familias, conserva el duelo guardado y no confunde un negativo con la respuesta", () => {
+  const id = "sobreviviente", game = Kit.games[id];
+  const roster = ["Ana", "Beto", "Cami", "Dani", "Eva"];
+  const history = new Map();
+  const storage = { read: key => history.get(key), write: (key, value) => history.set(key, value) };
+  const families = new Set();
+  const texts = new Set();
+  try {
+    for (let i = 0; i < 48; i++) {
+      Kit.useDrawStorage(storage);
+      const state = game.create(roster, {}, Kit.nextSeed(id, () => 79));
+      const [text, options, correct] = state.question;
+      assert.equal(new Set(options).size, 7);
+      assert.ok(options[correct]);
+      assert.ok(!texts.has(text), text);
+      texts.add(text);
+      families.add(text.includes("va inmediatamente") ? "orden" : text.includes("Buscá una ficha") ? "rasgos" : "cálculo");
+    }
+    assert.equal(families.size, 3);
+  } finally {
+    Kit.useDrawStorage(null);
+  }
+  const state = game.create(roster, {}, 32);
+  Object.assign(state, { phase: "duelq", out: [false, false, true, true, true], duel: { n: 0, ans: {} }, duelQ: 0, cursor: 0 });
+  const saved = JSON.parse(JSON.stringify(state));
+  assert.match(game.view(saved).body, /capital de Australia/);
+  assert.equal(game.act(saved, "duelans", { a: "Canberra" }), "");
+  assert.equal(game.act(saved, "duelans", { a: "Otro" }), "");
+  assert.deepEqual(saved.winners, [0]);
+
+  const duel = game.create(roster, {}, 31);
+  Object.assign(duel, { phase: "duelq", out: [false, false, true, true, true], duel: { n: 0, ans: {} }, duelQ: 6, cursor: 0 });
+  assert.equal(game.act(duel, "duelans", { a: "-4" }), "");
+  assert.equal(game.act(duel, "duelans", { a: "4" }), "");
+  assert.deepEqual(duel.winners, [1]);
+});
+
 for (const def of Object.values(Kit.games)) {
   const options = def.options || [];
   const defaults = Object.fromEntries(options.map(option => [option.name, option.default]));

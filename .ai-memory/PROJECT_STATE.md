@@ -9,6 +9,7 @@ Updated 2026-12-05. Agent Codex.
 | Seis motores de juego y marcador | DONE | engine.js, tests/engine.test.js y seis recorridos completos |
 | Catálogo modular de 93 fichas adicionales | DONE | kit.js, games/, pruebas de módulos y catálogo de 99 fichas |
 | Guías específicas de juego | DONE | 99 fichas con pasos, turnos, variantes y condiciones de resultado, visibles en el catálogo y Sorprendeme |
+| Variedad en estimación, deducción, fútbol y palabras | DONE | PREVION-028 añadió 4.142 casos en 10 juegos. Sobresalen duelos abiertos, clasificación de terceros y conversión por sede |
 | Auditoría de lógica y mecánica | DONE | [Informe](../docs/AUDITORIA_JUEGOS.md) con 99 dictámenes y 11 fichas con correcciones pendientes |
 | Dos bancos unificados de fútbol y sociales | DONE | 33 fichas nuevas, 7 modos en fichas existentes y 4 formatos alternativos de fútbol |
 | Prode entre fechas y Carnet de Hincha | DONE | Pronósticos y medias por área en localStorage, verificados al reabrir o recargar en Chrome |

@@ -1,4 +1,35 @@
 # Latest handoff
+
+- From agent: Codex
+- To agent: any
+- Timestamp: 2026-12-05 (America/Buenos_Aires)
+- Branch / HEAD: entrega de main basada en cd23be9. Consultar Git para el hash publicado.
+- Active task ID: PREVION-030
+- Prompt IDs: P-20261205-030
+- Status: DONE
+- Verified completed work: build integra los bancos de PREVION-028, Coartada y el retiro del pulso de sala PREVION-029.
+- Tests: 259 PASS, 2 omitidas sin jsdom. Detector y Chrome PASS. 198 archivos del ZIP verificados en 13e1c3be69e5b093.
+- Unfinished work and known failures: balance presencial y sala en dispositivos físicos pendientes.
+- Next action: cotejar el puntero publicado con HEAD. Git registra esa verificación.
+- Read next: [Publicación](../sessions/2026-12/PREVION-030.md), [bancos](../sessions/2026-12/PREVION-028.md).
+
+## Checkpoint de bancos
+
+- From agent: Codex
+- To agent: any
+- Timestamp: 2026-12-05 (America/Buenos_Aires)
+- Branch / HEAD: main cd23be9, que incluye los cuatro bancos añadidos junto con Coartada.
+- Active task ID: PREVION-028
+- Prompt IDs: P-20261205-028
+- Status: DONE
+- Verified completed work: 4.142 casos nuevos en diez juegos, con rotación por familias en Sobreviviente y tarjetas ficticias de fútbol corregidas por cálculo.
+- Tests: npm test 259 PASS, 2 omitidas por jsdom. Chrome verificó dos bancos de fútbol, turno y recarga offline. Build 2806003f67ff94a8, 198 archivos cotejados.
+- Unfinished work and known failures: queda medir ritmo, dificultad y variedad percibida en mesa real.
+- Next action: evaluar el tiempo de lectura de las deducciones nuevas en Sobreviviente.
+- Read next: [Sesión](../sessions/2026-12/PREVION-028.md), [checkpoint](../ACTIVE_TASK.md).
+
+## Checkpoint anterior
+
 - From agent: Claude Code
 - To agent: any
 - Timestamp: 2026-12-05 (America/Buenos_Aires)

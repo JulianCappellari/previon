@@ -3,7 +3,7 @@
 - Updated: 2026-12-05 (America/Buenos_Aires)
 - Last agent: Codex
 - Branch/HEAD: rama main. La actualización de PREVION-005 a PREVION-013 toma 2cccca6 como punto de partida. Consultar Git para verificar la revisión actual.
-- Evidence freshness: PREVION-019 auditó las 99 fichas de 9b79bda2c8a80bb5. 204 pruebas y 40.656 simulaciones concluidas, con 11 fichas que requieren correcciones. Ver [auditoría](../docs/AUDITORIA_JUEGOS.md).
+- Evidence freshness: PREVION-028 amplió 4.142 casos en 10 juegos. PREVION-029 retiró el pulso decorativo de la sala. PREVION-030 validó el build 13e1c3be69e5b093 para publicar. Ver [estado](PROJECT_STATE.md).
 
 ## Purpose and scope
 Previón reúne juegos presenciales de fútbol, lógica, conversación, creatividad y engaño para grupos de amigos. Cada ficha indica los tamaños compatibles. Un dispositivo compartido y texto en español rioplatense.

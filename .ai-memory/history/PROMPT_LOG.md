@@ -28,4 +28,6 @@
 - 2026-12-05 P-20261205-024: repite el pedido de reauditar cada juego.
 - 2026-12-05 P-20261205-025: favoritos, búsqueda por nombre, cancelar partida, reglas con negrita, pulir el grafo y reauditar.
 - 2026-12-05 P-20261205-026: nueva reauditoría pedida.
-- 2026-12-05 P-20261205-028: seguir ampliando el repertorio de preguntas, respuestas y otros contenidos de los juegos. Criterios: aumentar situaciones jugables, verificar respuestas, preservar rotación y partidas guardadas. En curso.
+- 2026-12-05 P-20261205-028: seguir ampliando el repertorio de preguntas, respuestas y otros contenidos de los juegos. Criterios: aumentar situaciones jugables, verificar respuestas, preservar rotación y partidas guardadas. Implementado y verificado. [Sesión](../sessions/2026-12/PREVION-028.md).
+- 2026-12-05 P-20261205-029: revisar el pulso que señaló Impeccable en index.html, corregir problemas reales y declarar excepciones o pendientes. Corregido y verificado sin supresiones. [Sesión](../sessions/2026-12/PREVION-029.md).
+- 2026-12-05 P-20261205-030: publicar bancos, pruebas y resolución pendiente del hook en main. Criterios: build, verificaciones y coincidencia del puntero remoto. Entrega validada. [Sesión](../sessions/2026-12/PREVION-030.md).

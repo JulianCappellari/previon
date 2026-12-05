@@ -131,7 +131,7 @@
 
   function renderLobbyGuest() {
     show(card("Estás adentro", "Esperando al anfitrión", `${rosterHtml(net.roster.map((name, seat) => ({ name, seat })), false)}
-      <div class="room-wait"><div class="pulse" aria-hidden="true"></div><p class="helper">${net.picked ? "El anfitrión está por empezar: " + html(net.picked) + "." : "Esperando a que el anfitrión elija el juego."}</p></div>
+      <p class="helper room-wait">${net.picked ? "El anfitrión está por empezar: " + html(net.picked) + "." : "Esperando a que el anfitrión elija el juego."}</p>
       <div class="dialog-actions"><button class="button button-outline" type="button" data-room="leave">Salir de la sala</button></div>`));
   }
 
@@ -154,7 +154,7 @@
         `<div class="dialog-actions">${hostControls ? `<button class="button button-dark" type="button" data-room="again">Elegir otro juego ${icon("arrow")}</button><button class="button button-outline" type="button" data-room="replay">Repetir este juego</button>` :
           '<p class="helper">El anfitrión puede elegir otro juego.</p>'}</div>`;
     } else if (view.kind === "wait") {
-      body = `<div class="room-wait"><div class="pulse" aria-hidden="true"></div>${view.body}</div>`;
+      body = `<div class="room-wait">${view.body}</div>`;
     } else {
       body = view.body;
     }
@@ -425,7 +425,7 @@
         net = { role: "guest", code, name, token: saved?.code === code && saved.token ? saved.token : randomToken(), roster: [] };
         store.set({ code, name, token: net.token });
         wakeLock.on();
-        show(card("Conectando…", "Sala " + code, '<div class="room-wait"><div class="pulse" aria-hidden="true"></div></div>'));
+        show(card("Conectando…", "Sala " + code, '<p class="helper room-wait">Buscando al anfitrión.</p>'));
         connectGuest();
       }
       dialog.close();
