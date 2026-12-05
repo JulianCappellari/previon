@@ -129,7 +129,7 @@
         if (seat === s.defensor) lines.push("Querés un veredicto de Inocente. Tenés 1 Allanamiento.");
         if (s.jury.includes(seat)) lines.push("Escuchá con atención: tu meta es acertar la verdad real, no votar por simpatía.");
         return {
-          title: s.players[seat], tag: "Tu rol: " + roleName(seat), private: seat,
+          title: s.players[seat], tag: "Tu rol: " + roleName(seat), coverTag: "Turno privado", private: seat,
           body: `<ul class="panel-lines">${lines.map(t => `<li>${Kit.esc(t)}</li>`).join("")}</ul>${persons(s).includes(seat) ? Kit.helper("Tenés 1 token para tachar o plantar una prueba.") : ""}<div>${Kit.btn("Entendido", "ack")}</div>`
         };
       }

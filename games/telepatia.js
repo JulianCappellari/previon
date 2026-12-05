@@ -16,7 +16,7 @@
   const allowed = (s, word) => !ruleFor(s) || (ruleFor(s)[1](Kit.norm(word)) && !prohibited(s).some(item => canon(item) === canon(word)));
 
   Kit.register({
-    id: "telepatia", title: "Telepatía", category: "Cooperación", color: "#dff7f0", glyph: "🧠",
+    id: "telepatia", title: "Telepatía", category: "Cooperación", color: "#dff7f0", glyph: "🧠", coop: true,
     min: 2, max: 12, time: "5 min", device: "1 celu que se pasa",
     summary: "Todos escriben una palabra a la vez, se revelan, y en la ronda siguiente cada uno escribe una que conecte las anteriores. Hay que converger en la misma.",
     rules: [
@@ -58,7 +58,7 @@
     act(s, name, v) {
       const n = s.players.length;
       if (s.phase === "write" && name === "word") {
-        const w = (v.w || "").trim();
+        const w = String(v.w ?? "").trim();
         if (!/^\p{L}{1,40}$/u.test(w)) return "Escribí una sola palabra.";
         if (!allowed(s, w)) return "Elegí una palabra nueva que cumpla la restricción indicada.";
         s.cur[s.cursor] = w; s.cursor++;
@@ -73,6 +73,7 @@
         if (s.converged || s.rounds.length >= MAX_ROUNDS) {
           const pts = s.converged ? Math.max(1, MAX_ROUNDS + 1 - s.rounds.length) : 0;
           s.scores = s.players.map(() => pts);
+          s.won = Boolean(s.converged);
           s.done = true; return "";
         }
         s.phase = "write";

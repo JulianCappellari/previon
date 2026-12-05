@@ -22,3 +22,8 @@
 | P-20261205-018 | 2026-12-05 America/Buenos_Aires | Codex | PREVION-018 | Hacer más claras y desarrolladas las explicaciones de los juegos. | Explicar pasos, decisiones y resultado contra la lógica real sin revelar pistas ni respuestas. | Implementado y verificado. | [PREVION-018](../sessions/2026-12/PREVION-018.md) |
 | P-20261205-019 | 2026-12-05 America/Buenos_Aires | Codex | PREVION-019 | Auditar la lógica y funcionamiento de cada juego e identificar mecánicas mejorables. | Cubrir todo el catálogo, corroborar con pruebas y separar defectos comprobados de propuestas de diseño. | Auditoría terminada. | [PREVION-019](../sessions/2026-12/PREVION-019.md) |
 | P-20261205-020 | 2026-12-05 America/Buenos_Aires | Codex | PREVION-020 | Publicar en Git los cambios pendientes de la app y la auditoría. | Probar el estado local, confirmar un commit en main y verificar el puntero de origin/main. | Contenido validado para publicar. | [PREVION-020](../sessions/2026-12/PREVION-020.md) |
+- 2026-12-05 P-20261205-021: pedido de reauditar cada juego y mejorar mecánicas sin sentido.
+- 2026-12-05 P-20261205-022: repite el pedido de reauditar cada juego y mejorar mecánicas.
+- 2026-12-05 P-20261205-023: pide resolver los pendientes (Prófugo, rediseños, mesa real, datos históricos).
+- 2026-12-05 P-20261205-024: repite el pedido de reauditar cada juego.
+- 2026-12-05 P-20261205-025: favoritos, búsqueda por nombre, cancelar partida, reglas con negrita, pulir el grafo y reauditar.

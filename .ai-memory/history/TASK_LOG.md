@@ -22,3 +22,8 @@
 | PREVION-018 | 2026-12-05 | Codex | P-20261205-018 | DONE | Guías en data.js y games/, worker, dist, ZIP y memoria | 204 pruebas PASS. 99 fichas, Chrome offline y 192 archivos del ZIP cotejados | [Sesión](../sessions/2026-12/PREVION-018.md) |
 | PREVION-019 | 2026-12-05 | Codex | P-20261205-019 | DONE | docs/AUDITORIA_JUEGOS.md y memoria | 204 pruebas, 40.656 simulaciones PASS y 99 arranques en Chrome. 11 fichas con fallos constatados por pruebas dirigidas o revisión | [Sesión](../sessions/2026-12/PREVION-019.md) |
 | PREVION-020 | 2026-12-05 | Codex | P-20261205-020 | DONE | Entrega de PREVION-015 a PREVION-019 en main, con memoria | Build local, 204 pruebas y revisión del inventario PASS. Git registra el puntero de entrega | [Sesión](../sessions/2026-12/PREVION-020.md) |
+- 2026-12-05 PREVION-021: reauditoría; 10 fallos y 2 mecánicas reparados; 218 pruebas PASS.
+- 2026-12-05 PREVION-022: segunda pasada con bots; Liga sin victoria en empate total; Coartada premia coartada sólida; 220 pruebas PASS.
+- 2026-12-05 PREVION-023: Prófugo sorteado + revancha; rediseño de Golpe, Sala de Espejos y Subasta; 225 pruebas PASS.
+- 2026-12-05 PREVION-024: tercera pasada (botones muertos, entradas basura); fix Telepatía, textos Cártel y Oráculo; 226 PASS.
+- 2026-12-05 PREVION-025: favoritos, búsqueda, cancelar partida desde portada, reglas con negrita, grafo con Eurocopa/Copa América/Mundial femenino, precarga del banco de fútbol; 228 PASS.

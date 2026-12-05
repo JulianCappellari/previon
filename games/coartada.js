@@ -60,7 +60,7 @@
     rules: [
       "La app elige a dos sospechosos y lee la acusación. Ellos se apartan y tienen 90 segundos para inventar una versión común. La fiscalía recibe cinco preguntas que los sospechosos no ven.",
       "Interroguen a una persona a la vez y anoten sus respuestas breves. La otra espera sin escuchar. Antes de ver la comparación, cada sospechoso elige en privado si banca la historia o delata.",
-      "La fiscalía compara las respuestas y marca qué detalles coinciden. Con cuatro o cinco coincidencias, la coartada es sólida. Si ambos la bancan, pierde puntos la fiscalía. Si alguien delata, pierde puntos quien delató.",
+      "La fiscalía compara las respuestas y marca qué detalles coinciden. Con cuatro o cinco coincidencias, la coartada es sólida. Si ambos la bancan, cada sospechoso suma 2 y pierde puntos la fiscalía. Si alguien delata, pierde puntos quien delató.",
       "Con menos coincidencias, la fiscalía suma. Si solo un sospechoso delata, se salva de perder puntos y la penalidad recae en su pareja. Si eligen lo mismo, pierden un punto cada uno."
     ],
     fmt: v => v + " pts",
@@ -125,7 +125,7 @@
         const delta = s.players.map(() => 0);
         const ta = s.choice[s.a] === "tell", tb = s.choice[s.b] === "tell";
         if (s.matches >= 4) {
-          if (!ta && !tb) s.players.forEach((_, i) => { if (i !== s.a && i !== s.b) delta[i] -= 2; });
+          if (!ta && !tb) s.players.forEach((_, i) => { if (i === s.a || i === s.b) delta[i] += 2; else delta[i] -= 2; });
           else if (ta && tb) { delta[s.a] -= 2; delta[s.b] -= 2; }
           else if (ta) delta[s.a] -= 4; else delta[s.b] -= 4;
         } else {

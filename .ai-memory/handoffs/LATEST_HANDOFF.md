@@ -1,18 +1,19 @@
 # Latest handoff
-- From agent: Codex
+- From agent: Claude Code
 - To agent: any
 - Timestamp: 2026-12-05 (America/Buenos_Aires)
-- Branch / HEAD: main, entrega basada en f5f3eba. Consultar Git para la revisión publicada.
-- Active task ID: PREVION-020
-- Prompt IDs: P-20261205-020
+- Branch / HEAD: main, cambios locales sin commitear sobre c3b33cc.
+- Active task ID: PREVION-021
 - Status: DONE
-- Verified completed work: Verificación de entrega de inteligencia adaptativa, Reparto de emergencia, experimentos guiados, práctica local, 99 guías y auditoría. El puntero remoto previo coincidió con el punto de partida local.
-- Unfinished work and known failures: Las reparaciones quedan pendientes. Mayor prioridad: filtración del saboteador, puntaje sin usar palabras y relojes que no resuelven el turno.
-- Tests: 204 pruebas Node PASS. Build local de 191 recursos versión 9b79bda2c8a80bb5. La evidencia de la auditoría está en PREVION-019.
-- Decisions / invariants: Entregar el conjunto pendiente en main. El build de Vercel genera su propio worker. No introducir cambios funcionales adicionales durante la publicación.
-- Next action: aplicar las correcciones priorizadas con una regresión por caso si se pide implementación.
-- Read next: [Informe](../../docs/AUDITORIA_JUEGOS.md), [checkpoint](../ACTIVE_TASK.md), [sesión](../sessions/2026-12/PREVION-020.md).
-- Confidence: Flujos y defectos puntuales verificados. Balance con grupos reales y exactitud de todas las fuentes históricas pendientes.
+- Verified completed work: reparación de los 10 hallazgos prioritarios de docs/AUDITORIA_JUEGOS.md y rediseño de Abogado del Diablo (sabotaje como apuesta) y Rueda de Reconocimiento (rueda final con sospechoso nuevo). Nuevos hooks en app.js: `coverTag` y `watch.ms`.
+- PREVION-022 (segunda pasada): Liga sin victoria en empate total, Coartada premia la coartada sólida. 220 PASS, build 685b085e928231f9.
+- PREVION-023: Prófugo con rol sorteado y revancha; rediseños de Golpe (cargas y 2 personas), Sala de Espejos (acusación falsa resta), Subasta (punto de equilibrio visible). 225 PASS, build be8098e3082d67f0. Pendiente real: mesa real y fuentes históricas.
+- PREVION-024: tercera pasada sin fallos de lógica nuevos (botones muertos y fuzz limpios); 226 PASS, build de8d6b296a333014.
+- PREVION-025: app.js (favoritos `previon.favs.v1`, búsqueda, `discard`, `ruleHtml`), index.html (campo de búsqueda), styles.css (final), futbol-grafo.js (torneos extra). 228 PASS. Datos de torneos nuevos sin fuente.
+- Tests: 218 PASS (`npm test`, incluye tests/audit-fixes.test.js). Build 191 recursos, 6dc9b3fb3aec4a90. Chrome: Sobreviviente y Diccionario verificados.
+- Unfinished: rediseños de Golpe al Banco, Sala de Espejos, Subasta del Tiempo; mesa real (NOT_RUN); fuentes de datos históricos.
+- Next action: commitear y publicar si el usuario lo pide.
+- Read next: [Informe](../../docs/AUDITORIA_JUEGOS.md), [sesión](../sessions/2026-12/PREVION-021.md).
 
 
 ## 2026-12-04 — Catálogo maestro completo + Copa

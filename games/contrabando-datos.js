@@ -119,7 +119,7 @@
         const seat = s.cursor;
         const mates = s.players.map((_, i) => i).filter(i => i !== seat && s.role[i] === 1 && s.role[seat] === 1);
         return {
-          title: s.players[seat], tag: "Tu rol: " + (s.role[seat] ? "Saboteador" : "Agente"), private: seat,
+          title: s.players[seat], tag: "Tu rol: " + (s.role[seat] ? "Saboteador" : "Agente"), coverTag: "Turno privado", private: seat,
           body: `${Kit.callout("Tema", s.theme)}${handList(seat)}${s.role[seat] ? Kit.helper("Compañeros saboteadores: " + (mates.map(i => s.players[i]).join(", ") || "ninguno") + ".") : Kit.helper("Uno de tus datos es falso, pero no sabés cuál.")}<div>${Kit.btn("Entendido", "ack")}</div>`
         };
       }

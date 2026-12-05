@@ -31,6 +31,7 @@
     s.product = Kit.scenario(s, "productos", [THINGS, TWISTS]).join(" ");
     s.banned = Kit.draw(s, "prohibidas", BANNED, 3);
     s.words = [];
+    s.sabotaged = [];
     s.strikes = 0;
     s.until = 0;
     s.result = null;
@@ -42,7 +43,7 @@
     summary: "Vendé un producto indefendible en 45 segundos mientras el directorio te dispara palabras obligatorias.",
     rules: [
       "En cada turno una persona recibe un producto absurdo y tiene 45 segundos para vendérselo al directorio. Antes de hablar, leé las palabras que tenés que evitar.",
-      "Durante la presentación, las demás personas pueden gastar fichas de sabotaje para lanzar palabras obligatorias. Quien vende trata de incorporarlas de forma que tengan sentido en su discurso.",
+      "Durante la presentación, las demás personas pueden gastar fichas de sabotaje para lanzar palabras obligatorias. Quien vende trata de incorporarlas de forma que tengan sentido en su discurso. Es una apuesta: si la integra, suma quien vende; si no la logra integrar, cobra $10.000 quien la disparó.",
       "Al cerrar, el directorio marca cuáles se integraron y cuántas palabras prohibidas se dijeron. Cada palabra integrada suma $15.000 y cada prohibida resta $10.000.",
       "Cada integrante del directorio registra cuánto invertiría de su presupuesto, según cuánto le convenció la presentación. Gana quien más recaude después de que todos hayan vendido."
     ],
@@ -104,7 +105,7 @@
       return {
         title: s.players[seat] + " recaudó " + K(r.total), tag: "Resultado", progress,
         body: `<ul class="panel-lines"><li>Inversión del directorio: ${K(r.invested)}</li><li>Palabras integradas: ${r.ok} × $15.000 = ${K(r.ok * 15)}</li>
-          <li>Palabras prohibidas: ${r.strikes} × −$10.000 = ${r.strikes ? "−" + K(r.strikes * 10) : "$0"}</li></ul>${Kit.ranking(s.players, s.scores, K)}
+          <li>Palabras prohibidas: ${r.strikes} × −$10.000 = ${r.strikes ? "−" + K(r.strikes * 10) : "$0"}</li>${r.sabotaged.length ? `<li>Sabotajes logrados: ${r.sabotaged.map(i => Kit.esc(s.players[i])).join(", ")} (+$10.000 cada uno)</li>` : ""}</ul>${Kit.ranking(s.players, s.scores, K)}
           <div>${Kit.btn(s.round + 1 === s.order.length ? "Ver resultado final" : "Siguiente pitch", "next")}</div>`
       };
     },
@@ -132,7 +133,13 @@
       } else if (name === "end" && s.phase === "pitch") {
         s.phase = s.words.length ? "judge" : "invest";
       } else if (name === "judge" && s.phase === "judge") {
-        s.ok = s.words.filter((w, i) => Number(value["w" + i]) === 1).length;
+        s.ok = 0;
+        s.sabotaged = [];
+        // Disparar una palabra es una apuesta: si la integran, suma quien vende; si no la integra, cobra $10.000 quien la disparó.
+        s.words.forEach((w, i) => {
+          if (Number(value["w" + i]) === 1) s.ok++;
+          else { s.scores[w.by] += 10; s.sabotaged.push(w.by); }
+        });
         s.phase = "invest";
       } else if (name === "invest" && s.phase === "invest") {
         let invested = 0;
@@ -149,7 +156,7 @@
         const ok = s.ok || 0;
         const total = invested + ok * 15 - s.strikes * 10;
         s.scores[seat] += total;
-        s.result = { invested, ok, strikes: s.strikes, total };
+        s.result = { invested, ok, strikes: s.strikes, total, sabotaged: (s.sabotaged || []).slice() };
         s.ok = 0;
         s.phase = "result";
       } else if (name === "next" && s.phase === "result") {

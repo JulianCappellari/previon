@@ -7,6 +7,11 @@
   const clock = ms => Math.floor(secs(ms) / 60) + ":" + String(secs(ms) % 60).padStart(2, "0");
   const cost = lot => lot.base ?? lot.stars * 4;
 
+  // Cada estrella equivale a 30 s de reserva final: pasado ese punto de espera, ganar el lote ya no deja ganancia neta.
+  const worth = lot => lot.stars * 30;
+  const breakeven = lot => Math.max(0, worth(lot) - cost(lot));
+  const bank = ms => Math.floor(ms / 30000);
+
   function eligible(s) {
     return s.players.map((_, i) => i).filter(i => s.ms[i] > 0);
   }
@@ -97,7 +102,7 @@
       if (s.phase === "ready") {
         return {
           title: lotName, tag: "Se abre un lote", progress, wide: true,
-          body: `<p class="helper">Cuesta ${cost(lot)} s de base. ${lot.bomb ? "Quien gane puede restarle " + (lot.impact ?? 30) + " s a un rival. " : ""}Los relojes corren juntos.</p>
+          body: `<p class="helper">Cuesta ${cost(lot)} s de base. Vale ${lot.stars} ★ = ${worth(lot)} s de reserva final: si esperás más de ${breakeven(lot)} s antes de ganar, perdés más de lo que sumás. ${lot.bomb ? "Quien gane puede restarle " + (lot.impact ?? 30) + " s a un rival. " : ""}Los relojes corren juntos.</p>
             <ul class="result-list">${s.players.map((name, i) => `<li><span><strong>${Kit.esc(name)}</strong><small>${s.stars[i]} ★</small></span><span class="points">${s.ms[i] > 0 ? clock(s.ms[i]) : "0:00"}</span></li>`).join("")}</ul>
             <div>${Kit.btn("Abrir el lote", "open")}</div>`
         };
@@ -106,12 +111,12 @@
         const rows = s.players.map((name, i) => {
           const live = s.entered[i] && !s.left[i];
           const shown = live ? `<span data-until="${s.t0 + s.ms[i]}" data-expire="zero" data-v="${i}">${clock(s.t0 + s.ms[i] - Date.now())}</span>` : clock(s.ms[i]);
-          return `<li><span><strong>${Kit.esc(name)}</strong><small>${s.stars[i]} ★ · ${live ? "en la puja" : s.entered[i] ? "se retiró" : "sin tiempo"}</small></span>
+          return `<li><span><strong>${Kit.esc(name)}</strong><small>${s.stars[i]} ★ · reserva ${bank(s.ms[i])} pts · ${live ? "en la puja" : s.entered[i] ? "se retiró" : "sin tiempo"}</small></span>
             <span class="points">${shown}</span>${live ? `<button class="button button-outline" type="button" data-g="pass" data-v="${i}">PASAR</button>` : ""}</li>`;
         }).join("");
         return {
           title: lotName, tag: "En puja · costo " + cost(lot) + " s", progress, wide: true,
-          body: `<ul class="result-list">${rows}</ul>${Kit.helper("Cada uno toca solo su PASAR. El último que queda gana el lote.")}`
+          body: `<ul class="result-list">${rows}</ul>${Kit.helper("Cada uno toca solo su PASAR. El último que queda gana el lote. Más de " + breakeven(lot) + " s de espera ya no conviene a nadie para este lote.")}`
         };
       }
       if (s.phase === "bomb") {

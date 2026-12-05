@@ -36,6 +36,7 @@ const cupKey = PrevionPwa.installedWindow ? "previon.standalone.cup.v1" : "previ
 const playedKey = "previon.played.v1";
 const forecastKey = "previon.forecast.v1";
 const carnetKey = "previon.carnet.v1";
+const favKey = "previon.favs.v1";
 const CUP_POINTS = [100, 75, 55, 40, 30, 20, 15, 10, 6, 4, 2, 1];
 const cupPseudo = {
   id: "__cup", title: "Copa de la Previa", category: "Torneo", color: "#fedd33", min: 3, max: 12, time: "Duración variable", module: true,
@@ -51,6 +52,7 @@ const cupPseudo = {
 const actions = ["brief", "pass", "turn", "result", "final"];
 
 let filter = "Todos";
+let query = "";
 let suggestion = null;
 const suggestionHistory = new Map();
 let playedInMemory = null;
@@ -350,16 +352,18 @@ function setTable(names) {
 
 function renderCatalog() {
   const seen = new Set();
-  const choices = [{ category: "Todos" }, { category: "Nuevos" }, ...CATALOG.filter(({ category }) => !seen.has(category) && seen.add(category))];
+  const choices = [{ category: "Todos" }, { category: "Favoritos" }, { category: "Nuevos" }, ...CATALOG.filter(({ category }) => !seen.has(category) && seen.add(category))];
   byId("filters").innerHTML = choices.map(({ category, color }) => `
     <button type="button" class="filter" data-action="filter" data-value="${html(category)}" aria-pressed="${filter === category}">
-      ${color ? `<span class="filter-dot" style="--color:${color}" aria-hidden="true"></span>` : icon("grid")}
+      ${color ? `<span class="filter-dot" style="--color:${color}" aria-hidden="true"></span>` : category === "Favoritos" ? "★" : icon("grid")}
       ${html(category)}
     </button>`).join("");
 
   const visible = visibleGames();
-  byId("game-grid").innerHTML = visible.map(config => `
+  const favs = favorites();
+  byId("game-grid").innerHTML = (visible.length ? "" : `<p class="empty-note">${filter === "Favoritos" && !query ? "Todavía no marcaste favoritos. Tocá la ★ de un juego para tenerlo a mano." : "No hay juegos que coincidan" + (query ? " con «" + html(query) + "»" : "") + "."}</p>`) + visible.map(config => `
     <article class="game-card" style="--color:${config.color}; --cover:${config.cover || config.color}">
+      <button class="fav-button" type="button" data-action="fav" data-game="${config.id}" aria-pressed="${favs.includes(config.id)}" aria-label="Favorito: ${html(config.title)}">${favs.includes(config.id) ? "★" : "☆"}</button>
       <div class="cover">
         <img src="assets/${html(config.image)}" alt="" width="440" height="440" loading="lazy" decoding="async">
         <span class="cover-tag">${config.category}</span>
@@ -376,9 +380,33 @@ function renderCatalog() {
   byId("filter-feedback").textContent = visible.length === 1 ? "Un juego disponible" : visible.length + " juegos disponibles";
 }
 
+function favorites() {
+  const saved = read("localStorage", favKey, []);
+  return Array.isArray(saved) ? saved.filter(id => typeof id === "string" && Object.hasOwn(catalogById, id)) : [];
+}
+
+function toggleFavorite(id) {
+  if (!Object.hasOwn(catalogById, id)) return false;
+  const list = favorites();
+  const on = !list.includes(id);
+  write("localStorage", favKey, on ? [...list, id] : list.filter(item => item !== id));
+  return on;
+}
+
+const searchKey = value => String(value).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+
 function visibleGames() {
-  return CATALOG.filter(config => filter === "Todos" ||
-    (filter === "Nuevos" ? config.recent || config.options?.some(option => option.name === "edition") : config.category === filter));
+  const favs = favorites();
+  const words = searchKey(query).split(/\s+/).filter(Boolean);
+  const list = CATALOG.filter(config => {
+    if (filter === "Favoritos" ? !favs.includes(config.id) :
+      filter === "Nuevos" ? !(config.recent || config.options?.some(option => option.name === "edition")) :
+      filter !== "Todos" && config.category !== filter) return false;
+    const haystack = searchKey(config.title + " " + config.category + " " + config.summary);
+    return words.every(word => haystack.includes(word));
+  });
+  // Con la lista completa y sin búsqueda, los favoritos van primero (el orden interno no cambia).
+  return filter === "Todos" && !words.length ? [...list.filter(c => favs.includes(c.id)), ...list.filter(c => !favs.includes(c.id))] : list;
 }
 
 function metadata(config, time = config.time) {
@@ -400,8 +428,9 @@ function showHome(moveFocus = true) {
   toggleViews(false);
   playView.replaceChildren();
   byId("resume-slot").innerHTML = isLiveGame() ? `
-    <div class="resume-card"><p>Partida en pausa · ${catalogById[game.id].title}</p>
-      <button class="button button-dark" type="button" data-action="resume">Retomar ${icon("arrow")}</button></div>` : "";
+    <div class="resume-card"><p>${cup ? "Copa en pausa · " : "Partida en pausa · "}${catalogById[game.id].title}</p>
+      <div class="resume-actions"><button class="button button-outline" type="button" data-action="discard">Cancelar partida</button>
+      <button class="button button-dark" type="button" data-action="resume">Retomar ${icon("arrow")}</button></div></div>` : "";
   if (moveFocus) {
     byId("catalog-title").focus({ preventScroll: true });
     byId("juegos").scrollIntoView();
@@ -425,16 +454,46 @@ function showDialog(title, body, config) {
   byId("dialog-title").focus();
 }
 
+const KEY_TERMS = new RegExp([
+  "«[^»]{1,60}»", String.raw`\$\s?\d[\d.,]*`,
+  String.raw`\b\d+[.,]?\d*\s?(?:%|puntos?|pts|segundos?|minutos?|rondas?|fichas?|cartas?|veces|personas|turnos?|equipos?|pistas?|intentos|errores)`,
+  String.raw`\b(?:ganás|ganan|gana|perdés|pierden|pierde|sumás|suman|suma|restás|restan|resta|cobrás|cobra|cobran|eliminada?|eliminado)\b`,
+  String.raw`\ben (?:privado|secreto)\b`, String.raw`\ba la vez\b`, String.raw`\bempate\b`, String.raw`\bnunca\b`, String.raw`\bsolo\b`
+].join("|"), "giu");
+
+/* Convierte una regla en líneas cortas: la primera oración (o el primer tramo) en negrita y las cifras y verbos de puntaje resaltados. */
+function ruleHtml(text) {
+  const mark = value => html(value).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const sentences = String(text).split(/(?<=[.!?…])\s+(?=[«"¿¡A-ZÁÉÍÓÚÑ0-9])/u).map(part => part.trim()).filter(Boolean);
+  const emphasize = value => mark(value).replace(KEY_TERMS, (match, offset, whole) =>
+    whole.lastIndexOf("<", offset) > whole.lastIndexOf(">", offset) ? match : "<strong>" + match + "</strong>");
+  // La idea principal va en negrita: la oración completa si es corta; si es larga, solo su primer tramo (hasta la coma).
+  const lead = sentence => {
+    if (sentence.split(/\s+/).length <= 12) return `<strong>${mark(sentence)}</strong>`;
+    const [head, ...rest] = sentence.split(/(?<=[,:;])\s+/u);
+    return rest.length && head.split(/\s+/).length <= 9 ? `<strong>${mark(head)}</strong> ${emphasize(rest.join(" "))}` : emphasize(sentence);
+  };
+  if (sentences.length > 1) {
+    return `<span class="rule-lead">${lead(sentences[0])}</span>${sentences.slice(1).map(part => `<span class="rule-line">${emphasize(part)}</span>`).join("")}`;
+  }
+  const [head, ...tail] = String(text).split(/(?<=[,:;])\s+/u);
+  if (tail.length && head.split(/\s+/).length <= 9 && !text.includes("**")) {
+    return `<span class="rule-lead"><strong>${mark(head)}</strong></span><span class="rule-line">${emphasize(tail.join(" "))}</span>`;
+  }
+  return `<span class="rule-lead">${emphasize(String(text))}</span>`;
+}
+
 function showRules(config) {
   const resumable = isLiveGame() && game.id === config.id;
   const parked = config.id === "prode-banda" && !resumable && parkedForecast();
   const editions = config.options?.find(option => option.name === "edition")?.choices.slice(1);
   showDialog(config.title, `
-    <ol class="rules-list">${config.rules.map(rule => `<li>${html(rule)}</li>`).join("")}</ol>
+    <ol class="rules-list">${config.rules.map(rule => `<li>${ruleHtml(rule)}</li>`).join("")}</ol>
     ${editions ? Kit.helper("Versiones en el armado de mesa · " + editions.map(({ label }) => label).join(" · ")) : ""}
     ${parked && isLiveGame() ? '<p class="helper">Retomar la fecha reemplaza la partida que tenés en pausa.</p>' : ""}
     <div class="dialog-actions">
       ${resumable ? `<button class="button button-dark" type="button" data-action="resume">Retomar partida ${icon("arrow")}</button>` : ""}
+      ${resumable ? `<button class="button button-outline" type="button" data-action="discard">Cancelar partida</button>` : ""}
       ${parked ? actionButton("Retomar fecha guardada", "resume-forecast") : ""}
       <button class="button ${resumable || parked ? "button-outline" : "button-dark"}" type="button" data-action="setup" data-game="${config.id}">${resumable || parked ? "Nueva partida" : "Armar partida"} ${icon("arrow")}</button>
       ${config.id === "copa-saber-futbol" ? actionButton("Ver Carnet de Hincha", "football-history", "arrow", "outline") : ""}
@@ -607,7 +666,7 @@ function renderMod(focus) {
   const cover = !game.done && view.private != null && !game.revealed;
   if (cover) {
     view = {
-      title: "Pasale el celu a " + game.players[view.private], tag: view.tag || "Turno privado",
+      title: "Pasale el celu a " + game.players[view.private], tag: view.coverTag || view.tag || "Turno privado",
       body: `<p>El siguiente turno es privado. Tocá el botón cuando tengas el celu.</p>
         <button class="button button-dark" type="button" data-g="__reveal">Ver mi turno ${icon("arrow")}</button>`
     };
@@ -622,7 +681,7 @@ function renderMod(focus) {
         ${playHeading(view.title, view.tag, cover)}
         <div class="play-body ${view.wide ? "play-wide" : ""}">${view.body}</div>
       </div>
-      ${game.watch && !game.done ? `<span hidden data-until="${game.watch.until}" data-expire="${html(game.watch.expire)}"></span>` : ""}
+      ${game.watch && game.watch.until && !game.done ? `<span hidden data-until="${game.watch.until}" data-expire="${html(game.watch.expire)}"></span>` : ""}
     </div>`;
   if (focus) {
     byId("play-heading").focus({ preventScroll: true });
@@ -658,8 +717,10 @@ function recordLeague() {
   if (def.unranked) return;
   if (game.id === "copa-saber-futbol") recordFootballCup();
   const top = Math.max(...game.scores);
+  // Un empate de toda la mesa (por ejemplo, un golpe donde los atraparon a todos en cero) no es una victoria para nadie.
+  const everyoneTied = game.scores.every(value => value === top);
   game.players.forEach((name, i) => {
-    const win = def.coop ? Boolean(game.won) : game.scores[i] === top;
+    const win = def.coop ? Boolean(game.won) : !everyoneTied && game.scores[i] === top;
     if (!Object.hasOwn(league, name)) Object.defineProperty(league, name, {
       value: { played: 0, wins: 0, points: 0 }, enumerable: true, writable: true, configurable: true
     });
@@ -729,6 +790,7 @@ function modAct(name, value, form) {
   const def = Kit.games[game.id];
   if (name === "__reveal") {
     game.revealed = true;
+    if (game.watch && game.watch.ms && !game.watch.until) game.watch.until = Date.now() + game.watch.ms;
     saveGame();
     renderMod(true);
     return;
@@ -1325,6 +1387,28 @@ document.addEventListener("click", event => {
       if (dialog.open) dialog.close();
       play();
       break;
+    case "discard":
+      showDialog(cup ? "¿Cancelar la copa?" : "¿Cancelar la partida?", `<p>${html(cup ? "Se pierde la copa en curso y sus puntos." : "Se pierde el avance de " + catalogById[game.id].title + ".")} No se puede deshacer.</p>
+        <div class="dialog-actions">
+          <button class="button button-outline" type="button" data-action="close">Volver</button>
+          <button class="button button-dark" type="button" data-action="discard-yes">Sí, cancelar ${icon("arrow")}</button>
+        </div>`);
+      break;
+    case "discard-yes":
+      if (dialog.open) dialog.close();
+      cup = null;
+      game = null;
+      saveCup();
+      saveGame(true);
+      showHome(false);
+      break;
+    case "fav": {
+      const on = toggleFavorite(control.dataset.game);
+      renderCatalog();
+      byId("game-grid").querySelector(`[data-action="fav"][data-game="${control.dataset.game}"]`)?.focus({ preventScroll: true });
+      byId("filter-feedback").textContent = on ? "Agregado a favoritos" : "Quitado de favoritos";
+      break;
+    }
     case "resume-forecast": {
       const parked = parkedForecast();
       if (!parked) { showRules(catalogById["prode-banda"]); break; }
@@ -1408,12 +1492,15 @@ document.addEventListener("submit", event => {
 });
 
 document.addEventListener("input", event => {
+  if (event.target.id === "game-search") { query = event.target.value; renderCatalog(); return; }
   if (event.target.id === "phrase") byId("word-count").textContent = Previon.wordsIn(event.target.value).length + " de " + Previon.phraseRule(game).length + " palabras";
 });
 
 renderIcons();
 setTable(table);
 renderCatalog();
+// El banco de fútbol (≈11.000 tarjetas) tarda unos 250 ms en armarse la primera vez: se prepara en un rato libre, no al tocar «Armar partida».
+(window.requestIdleCallback || (run => setTimeout(run, 2000)))(() => { try { Kit.footballPool?.(); } catch { /* sin banco: cada juego lo arma cuando lo necesita */ } });
 if (game && !game.paused) {
   try {
     play();

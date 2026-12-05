@@ -64,6 +64,27 @@
   const revealed = (clubs, style) => style === 1 ? clubs.slice().reverse() : style === 2 ?
     clubs.map((club, i) => ({ club, i })).sort((a, b) => Math.abs(a.i - (clubs.length - 1) / 2) - Math.abs(b.i - (clubs.length - 1) / 2)).map(row => row.club) : clubs;
 
+  // La app juzga el nombre: acepta el nombre completo, el apellido o el nombre artístico, con tolerancia a un error de tipeo.
+  const key = value => Kit.norm(value).replace(/[^a-z0-9ñ ]/g, "").replace(/\s+/g, " ").trim();
+  const near = (a, b) => {
+    if (a === b) return true;
+    if (Math.min(a.length, b.length) < 6 || Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, miss = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++miss > 1) return false;
+      if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; }
+    }
+    return miss + (a.length - i) + (b.length - j) <= 1;
+  };
+  const accepts = (name, guess) => {
+    const g = key(guess), full = key(name), parts = full.split(" ");
+    if (!g) return false;
+    const aliases = new Set([full, parts.at(-1), parts.slice(-2).join(" ")]);
+    if (parts.length === 2 && ["ronaldo nazario", "cristiano ronaldo"].indexOf(full) < 0) aliases.add(parts[0] + " " + parts[1]);
+    return [...aliases].some(a => a.length >= 4 && near(g, a));
+  };
+
   function startRound(s) {
     s.card = s.order[s.round];
     Kit.showDraw(s, "trayectorias", s.round);
@@ -77,7 +98,7 @@
     summary: "Subastás con cuántos clubes de la trayectoria de un futbolista necesitás ver para adivinar quién es.",
     rules: [
       "La ronda anuncia desde dónde se empiezan a mostrar los clubes de una trayectoria. Sin ver todavía el nombre, apostá en privado cuántos clubes necesitás para reconocer al futbolista.",
-      "La apuesta más baja tiene el primer intento. Esa persona ve solo los clubes que pidió y escribe el nombre. Pedir menos pistas aumenta el premio por acertar.",
+      "La apuesta más baja tiene el primer intento. Esa persona ve solo los clubes que pidió y escribe el nombre; la app verifica si acertó. Pedir menos pistas aumenta el premio por acertar.",
       "Si falla, pierde un punto y se prueba la siguiente apuesta más baja. Si nadie acierta, se revela la trayectoria seleccionada y se cierra la ronda sin premio.",
       "Son cinco rondas. Los clubes mostrados son un recorte de cada carrera. Gana quien sume más puntos."
     ],
@@ -105,8 +126,8 @@
         const seat = s.bidder, b = s.bids[seat];
         return {
           title: s.players[seat], tag: "Apostaste " + b + " club" + (b > 1 ? "es" : ""), progress,
-          body: `${Kit.callout(orders[s.direction ?? 0], revealed(clubs, s.direction).slice(0, b).join(" → "))}${Kit.helper("Decí el nombre en voz alta. La mesa juzga el acierto.")}
-            <div>${Kit.btn("Lo dijo bien", "ok", "", "dark")}</div><div>${Kit.btn("Se equivocó", "no", "", "outline")}</div>`
+          body: `${Kit.callout(orders[s.direction ?? 0], revealed(clubs, s.direction).slice(0, b).join(" → "))}${Kit.helper("Escribí el nombre (alcanza con el apellido). La app juzga el acierto.")}
+            ${Kit.form("say", Kit.field("g", "¿Quién es?"), "Responder", Kit.btn("No sé", "no", "", "clear"))}`
         };
       }
       return {
@@ -124,9 +145,10 @@
         if (s.cursor >= n) { s.phase = "guess"; pickBidder(s); }
         return "";
       }
-      if (s.phase === "guess" && (name === "ok" || name === "no")) {
+      if (s.phase === "guess" && (name === "say" || name === "no")) {
         const seat = s.bidder, b = s.bids[seat];
-        if (name === "ok") { const g = clubs.length - b + 1; s.scores[seat] += g; s.msg = s.players[seat] + " acertó con " + b + " club(es): +" + g + "."; s.phase = "reveal"; }
+        if (name === "say" && !key(v.g || "")) return "Escribí un nombre o tocá «No sé».";
+        if (name === "say" && accepts(CARDS[s.card][0], v.g)) { const g = clubs.length - b + 1; s.scores[seat] += g; s.msg = s.players[seat] + " acertó con " + b + " club(es): +" + g + "."; s.phase = "reveal"; }
         else { s.scores[seat] -= 1; s.attempts.push(seat); if (!pickBidder(s)) { s.msg = "Nadie acertó."; s.phase = "reveal"; } }
         return "";
       }
@@ -143,7 +165,7 @@
 
     auto(s, r) {
       if (s.phase === "bid") return ["bid", { b: String(1 + Kit.int(r, CARDS[s.card][1].length)) }];
-      if (s.phase === "guess") return [r() < 0.5 ? "ok" : "no", ""];
+      if (s.phase === "guess") return r() < 0.3 ? ["no", ""] : ["say", { g: r() < 0.5 ? CARDS[s.card][0] : "xyz" }];
       return ["next", ""];
     }
   });

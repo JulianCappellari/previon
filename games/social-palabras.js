@@ -42,12 +42,12 @@
     options: mode("Formato", "Pistas", "Interferencia"),
     summary: "Administrá las fichas para descubrir lo que la mesa tiene en mente.",
     rules: [
-      "En tu turno hay algo que tenés que adivinar. Usá las fichas de la ronda para hacer preguntas cerradas y recibir respuestas de la mesa.",
+      "Cada persona tiene un turno para adivinar. En tu turno hay algo que tenés que adivinar. Usá las fichas de la ronda para hacer preguntas cerradas y recibir respuestas de la mesa.",
       "Mirá cuánto cuesta preguntar antes de gastar. Las primeras preguntas salen menos y después sube el precio. Cuando tengas una idea, registrá tu respuesta.",
       "Un acierto suma dos puntos más las fichas que te quedaron. Guardar fichas solo te ayuda a sumar si resolvés la consigna.",
       "En Interferencia, alguien puede introducir un señuelo. Podés gastar una ficha para auditar una pista concreta. Si descubrís el engaño, recuperás esa ficha y sumás un punto."
     ],
-    start(s) { s.round = 0; s.deck = Kit.planDraw(s, "conceptos", words, Math.min(4, s.players.length)); beginFront(s); },
+    start(s) { s.round = 0; s.deck = Kit.planDraw(s, "conceptos", words, s.players.length); beginFront(s); },
     screen(s) {
       const [answer, category, clue, decoy] = s.deck[s.round];
       const interference = s.opts.mode === 1;
@@ -383,7 +383,7 @@
   function beginChain(s) {
     Kit.showDraw(s, "frases", s.round);
     s.exactTarget = Kit.take(s, "tamanos-de-la-cadena", [7, 8, 9, 10]);
-    s.order = seats(s).map(i => (i + s.round) % s.players.length); s.spy = Kit.pick(s.order.slice(1, -1), rng(s));
+    s.order = seats(s).map(i => (i + s.round) % s.players.length); s.spy = Kit.pick(s.order.slice(0, -1), rng(s));
     s.cursor = 0; s.logs = []; s.votes = []; s.phase = "relay";
   }
   register(flow({
@@ -393,7 +393,7 @@
     rules: [
       "La primera persona recibe una frase y la cadena avanza de a una persona por vez. Cada una reconstruye lo que recibió y se lo pasa a la siguiente según el modo elegido.",
       "En Texto de memoria, reconstruí el mensaje después de leerlo. En Susurro o Mímica, usá el canal elegido y registrá lo que entendiste cuando te toque.",
-      "Con saboteador, alguien recibe una palabra extra que intenta hacer llegar al final. Al terminar la cadena, voten quién creen que intervino. La app revela cómo cambió el mensaje y puntúa los aciertos.",
+      "Con saboteador, alguien (nunca quien cierra la cadena) recibe una palabra extra que intenta hacer llegar al final. Al terminar la cadena, voten quién creen que intervino. La app revela cómo cambió el mensaje y puntúa los aciertos.",
       "En Sin saboteador, el objetivo es de todos. Comparen el mensaje final con el que abrió la cadena."
     ],
     start(s) { s.round = 0; s.deck = Kit.planDraw(s, "frases", chainCards, 3); beginChain(s); },
@@ -428,7 +428,7 @@
       const trace = callout("Frase inicial", original) + list(s.logs.map((text, i) => s.players[s.order[i]] + " · " + (s.heard[i] === text ? text : "recibió «" + s.heard[i] + "» y pasó «" + text + "»")));
       if (s.phase === "vote") return {
         private: s.cursor, body: callout("Frase inicial", original) + list(s.logs.map((line, i) => s.players[s.order[i]] + " · " + line)),
-        fields: [pickField("who", "¿Quién metió el cambio a propósito?", labels(s.players, s.order.slice(1, -1)))],
+        fields: [pickField("who", "¿Quién metió el cambio a propósito?", labels(s.players, s.order.slice(0, -1)))],
         accept(values) {
           s.votes.push(values.who);
           if (++s.cursor < s.players.length) return;

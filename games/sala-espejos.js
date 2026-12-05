@@ -155,7 +155,7 @@
     rules: [
       "Miren el acertijo de a uno, en privado. A una o más personas les puede aparecer un pequeño cambio. Cada persona parte de la versión que recibió.",
       "Usen el minuto de debate para describir lo que vieron y detectar discrepancias. Pueden volver a consultar su pantalla y comparar de palabra.",
-      "Después respondé por separado el acertijo y elegí quién creés que vio una versión distinta. Son dos aciertos que puntúan por separado.",
+      "Después respondé por separado el acertijo y elegí quién creés que vio una versión distinta. Son dos aciertos que puntúan por separado. Acusar a alguien con la pantalla real resta 30.",
       "También puede sumar quien recibió la versión cambiada si pasa desapercibido. Cuando todos votan, la app compara las pantallas y cuenta los aciertos."
     ],
     fmt: value => value + " pts",
@@ -208,6 +208,7 @@
         body: `${Kit.callout("Respuesta correcta", "ABCDEF"[s.puzzle.answer] + " · " + s.puzzle.options[s.puzzle.answer])}
           <p class="helper">Pantalla alterada: <strong>${s.warped.map(x => Kit.esc(s.players[x])).join(" y ")}</strong>. ${Kit.esc(s.puzzle.note)}</p>
           <table class="mini-table"><tbody><tr><th>Pantalla real</th><td>${Kit.esc(s.puzzle.real)}</td></tr><tr><th>Pantalla alterada</th><td>${Kit.esc(s.puzzle.fake)}</td></tr></tbody></table>
+          <p class="helper">Respuestas: ${s.players.map((name, i) => Kit.esc(name) + " " + "ABCDEF"[res.answers[i]] + (s.warped.includes(i) ? " (alterado)" : "")).join(" · ")}. Si una respuesta distinta del resto sale de una pantalla alterada, esa persona resolvió otro problema.</p>
           ${Kit.scoreList(s.players, res.deltas, v => (v > 0 ? "+" : "") + v, res.notes)}
           <div>${Kit.btn(s.round + 1 === ROUNDS ? "Ver resultado final" : "Siguiente ronda", "next")}</div>`
       };
@@ -238,6 +239,7 @@
           s.votes.forEach((vote, seat) => {
             if (vote.answer === s.puzzle.answer) { deltas[seat] += 80; notes[seat] = "Acertó el acertijo"; }
             if (s.warped.includes(vote.suspect) && vote.suspect !== seat) { deltas[seat] += 60; notes[seat] += (notes[seat] ? " · " : "") + "Detectó al alterado"; }
+            else if (vote.suspect !== seat && !s.warped.includes(vote.suspect)) { deltas[seat] -= 30; notes[seat] += (notes[seat] ? " · " : "") + "Acusó a alguien con la pantalla real (−30)"; }
           });
           const needed = Math.ceil(0.4 * (n - 1));
           s.warped.forEach(seat => {
@@ -246,7 +248,7 @@
             else notes[seat] += (notes[seat] ? " · " : "") + "Lo descubrieron";
           });
           deltas.forEach((delta, seat) => { s.scores[seat] += delta; });
-          s.result = { deltas, notes };
+          s.result = { deltas, notes, answers: s.votes.map(vote => vote.answer) };
           s.phase = "result";
         }
       } else if (name === "next" && s.phase === "result") {

@@ -43,7 +43,6 @@
   function startRound(s) {
     const r = Kit.rng(s);
     s.cur = buildRound(s, r);
-    if (s.round === 0) s.first = s.cur;
     s.wit = s.round % s.players.length;
     s.law = (s.wit + 1) % s.players.length;
     s.jury = s.players.map((_, i) => i).filter(i => i !== s.wit && i !== s.law);
@@ -74,7 +73,7 @@
       "En cada ronda hay una persona Testigo, una Abogada y un Jurado. El Testigo ve durante unos segundos un perfil con diez rasgos y después lo describe de memoria.",
       "La Abogada mira los candidatos con un señuelo marcado. Hace tres preguntas cerradas para poner a prueba el recuerdo. El Jurado puede hacer dos preguntas abiertas.",
       "El Testigo y el Jurado eligen en privado entre perfiles que se parecen. Fijate en el conjunto de rasgos, porque unas pocas diferencias pueden cambiar la identificación.",
-      "El Jurado suma por acertar. Al Testigo le sirve reconocer al original y ayudar al Jurado. A la Abogada le sirve que la mesa elija el señuelo. Al cierre se revela el perfil que vio el Testigo."
+      "El Jurado suma por acertar. Al Testigo le sirve reconocer al original y ayudar al Jurado. A la Abogada le sirve que la mesa elija el señuelo. Al cierre de cada ronda se revela el perfil que vio el Testigo. La rueda final usa un sospechoso nuevo que nadie vio antes."
     ],
     fmt: v => v + " pts",
 
@@ -121,16 +120,22 @@
           body: `${Kit.helper("Diferencias real vs. señuelo: " + diff.join("; "))}<ul>${s.voters.map(i => `<li>${Kit.esc(s.players[i])}: #${s.votes[i] + 1}${s.votes[i] === s.cur.real ? " ✔" : s.votes[i] === s.cur.decoy ? " (señuelo)" : ""}</li>`).join("")}</ul>${Kit.scoreList(s.players, s.scores)}<div>${Kit.btn(s.round + 1 >= n ? "A la Rueda Final" : "Siguiente ronda", "next")}</div>`
         };
       }
+      if (s.phase === "fexpo") {
+        return {
+          title: "Rueda final: un sospechoso nuevo", tag: "Todos miren", progress,
+          body: `${Kit.callout("Última escena", "Un perfil que nadie vio todavía. Memorícenlo durante unos 10 segundos, después van a votar de a uno.")}${Kit.timer(10, "Mirar")}<ul>${desc(s.final.ring[s.final.real]).map(d => `<li>${Kit.esc(d)}</li>`).join("")}</ul><div>${Kit.btn("Ya lo memoricé", "next")}</div>`
+        };
+      }
       const seat = s.cursor;
       return {
-        title: s.players[seat], tag: "Rueda Final: ¿te acordás del primer sospechoso?", progress, private: seat,
+        title: s.players[seat], tag: "Rueda Final: ¿cuál era el sospechoso nuevo?", progress, private: seat,
         body: `${ringHtml(s.final.ring)}${Kit.form("fvote", Kit.choices("c", "Candidato", s.final.ring.map((_, i) => ({ value: i, label: "#" + (i + 1) })), undefined, true), "Votar")}`
       };
     },
 
     act(s, name, v) {
       const n = s.players.length;
-      if (["expo", "lawyer", "talk"].includes(s.phase) && name === "next") { s.phase = { expo: "lawyer", lawyer: "talk", talk: "vote" }[s.phase]; return ""; }
+      if (["expo", "lawyer", "talk", "fexpo"].includes(s.phase) && name === "next") { s.phase = { expo: "lawyer", lawyer: "talk", talk: "vote", fexpo: "final" }[s.phase]; return ""; }
       if (s.phase === "vote" && name === "vote") {
         const c = Number(v.c);
         if (!Number.isInteger(c) || c < 0 || c >= s.cur.ring.length) return "Elegí un candidato.";
@@ -141,16 +146,15 @@
       if (s.phase === "reveal" && name === "next") {
         s.round++;
         if (s.round >= n) {
-          const r = Kit.rng(s);
-          const order = Kit.shuffle([...Array(s.first.ring.length).keys()], r);
-          s.final = { ring: order.map(i => s.first.ring[i]), real: order.indexOf(s.first.real) };
-          s.fres = []; s.phase = "final"; s.cursor = 0;
+          // Perfil reservado: la rueda final usa un sospechoso que no se mostró ni se reveló en ninguna ronda anterior.
+          s.final = buildRound(s, Kit.rng(s));
+          s.fres = []; s.phase = "fexpo"; s.cursor = 0;
         } else startRound(s);
         return "";
       }
       if (s.phase === "final" && name === "fvote") {
         const c = Number(v.c);
-        if (!Number.isInteger(c) || c < 0 || c >= s.first.ring.length) return "Elegí un candidato.";
+        if (!Number.isInteger(c) || c < 0 || c >= s.final.ring.length) return "Elegí un candidato.";
         const ok = c === s.final.real;
         s.fres[s.cursor] = ok;
         if (ok) s.scores[s.cursor] += 2;
@@ -162,13 +166,13 @@
     },
 
     final(s) {
-      return Kit.helper("Rueda Final (el sospechoso de la primera ronda): acertaron " + s.players.filter((_, i) => s.fres[i]).join(", ") + (s.fres.some(Boolean) ? "." : " — nadie."));
+      return Kit.helper("Rueda Final (un sospechoso nuevo): acertaron " + s.players.filter((_, i) => s.fres[i]).join(", ") + (s.fres.some(Boolean) ? "." : " — nadie."));
     },
 
     auto(s, r) {
-      if (["expo", "lawyer", "talk", "reveal"].includes(s.phase)) return ["next", ""];
+      if (["expo", "lawyer", "talk", "reveal", "fexpo"].includes(s.phase)) return ["next", ""];
       if (s.phase === "vote") return ["vote", { c: String(Kit.int(r, s.cur.ring.length)) }];
-      return ["fvote", { c: String(Kit.int(r, s.first.ring.length)) }];
+      return ["fvote", { c: String(Kit.int(r, s.final.ring.length)) }];
     }
   });
 })();

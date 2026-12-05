@@ -62,7 +62,7 @@
       return "";
     },
 
-    final(s) { return Kit.helper("El Oráculo acertó: " + s.players.map((p, i) => p + " " + s.hits[i] + "/" + PICKS).join(" · ") + "."); },
+    final(s) { return Kit.helper("El Oráculo acertó: " + s.players.map((p, i) => p + " " + s.hits[i] + "/" + PICKS).join(" · ") + ". Al azar se espera cerca de " + PICKS / 2 + "/" + PICKS + ": por encima de eso, el Oráculo te leyó."); },
 
     auto(s, r) { return ["pick", r() < 0.5 ? "L" : "R"]; }
   });

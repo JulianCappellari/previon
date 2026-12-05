@@ -559,3 +559,18 @@ legend { font-weight: 830; padding: 0; margin-bottom: 6px; }
 @media (prefers-reduced-motion: reduce) { [data-pv-shake] { animation: none !important; } }
 .mini-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .mini-table td, .mini-table th { padding: 4px 6px; border-bottom: 1px solid rgba(0,0,0,.12); text-align: left; }
+
+/* Búsqueda, favoritos y reglas en líneas cortas */
+.search-field { display: block; margin-bottom: 12px; }
+.search-field input { width: 100%; min-height: 46px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--white); font: inherit; }
+.search-field input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.fav-button { position: absolute; z-index: 3; top: 8px; right: 8px; width: 40px; height: 40px; display: grid; place-items: center; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--white); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
+.fav-button[aria-pressed="true"] { background: var(--lemon); }
+.fav-button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.empty-note { grid-column: 1 / -1; padding: 18px 4px; font-weight: 650; }
+.resume-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.rules-list { list-style: none; padding-left: 0; counter-reset: rule; }
+.rules-list li { counter-increment: rule; position: relative; padding: 10px 12px 10px 44px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--white); }
+.rules-list li::before { content: counter(rule); position: absolute; left: 12px; top: 10px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--white); font-size: 13px; font-weight: 800; }
+.rules-list .rule-lead, .rules-list .rule-line { display: block; }
+.rules-list .rule-line { margin-top: 3px; }

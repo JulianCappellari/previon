@@ -24,13 +24,14 @@
     "Terminar la escena abrazados.", "Mencionar un animal exótico sin que parezca forzado.", "Lograr que el otro aplauda.", "Mencionar la palabra «paraguas» tres veces.",
     "Hacer una pregunta que el otro no pueda responder.", "Terminar la escena con una promesa solemne.", "Hacer que la otra persona se siente.", "Decir un número de teléfono inventado.", "Despedirte con una reverencia.", "Pedir un favor sin decir la palabra «por favor».", "Lograr que la otra persona cante una estrofa.", "Usar la frase «no me lo van a creer» sin exagerar.", "Terminar la escena con un brindis.", "Hacer que el otro cierre los ojos.", "Decir tu edad inventada tres veces.", "Terminar la escena dando la mano.", "Mencionar una fruta sin que suene fuera de lugar.", "Pedirle una opinión al otro sobre un secreto.", "Hacer que la otra persona repita una frase tuya.", "Terminar la escena mirando al público en silencio.", "Hacer que el otro cuente hasta tres.", "Nombrar a un famoso inventado.", "Lograr que la otra persona te abrace."];
 
-  const ROUNDS_MAX = 4;
-  const roundsFor = n => Math.min(ROUNDS_MAX, Math.ceil(n / 2));
+  // Todas las personas actúan una vez. Con mesa impar, la última escena suma a alguien que ya actuó como invitado: esa actuación no puntúa.
+  const roundsFor = n => Math.ceil(n / 2);
 
   function startScene(s) {
     const r = Kit.rng(s);
     const n = s.players.length;
     s.pair = [(2 * s.round) % n, (2 * s.round + 1) % n];
+    s.guest = n % 2 === 1 && s.round === roundsFor(n) - 1 ? 1 : -1;
     s.place = Kit.take(s, "lugares", PLACES);
     s.relation = Kit.take(s, "relaciones", RELATIONS);
     s.missions = Kit.draw(s, "misiones", MISSIONS, 2);
@@ -46,7 +47,7 @@
     min: 4, max: 10, time: "15–20 min", device: "1 celu que se pasa",
     summary: "Dos personas improvisan una escena y el resto les manda giros secretos a uno solo de los actores.",
     rules: [
-      "En Original, dos personas improvisan una escena con el lugar y la relación que indica la app. Cada una mira en privado cómo le toca intentar cerrar la historia.",
+      "En Original, dos personas improvisan una escena con el lugar y la relación que indica la app. Cada persona actúa una vez; si la mesa es impar, quien completa la última pareja actúa de invitado y esa escena no le suma. Cada actor mira en privado cómo le toca intentar cerrar la historia.",
       "El resto dirige durante los 90 segundos. Puede elegir tres giros y mostrar cada uno a un solo actor, que lo incorpora mientras sigue la escena.",
       "Al cerrar, la mesa marca qué misiones se cumplieron y califica la actuación. Quien cumple su misión suma 80 y ambos actores suman 20 por cada punto de la calificación.",
       "En Palabra Bomba improvisa una persona. La mesa puede lanzar hasta tres palabras. El actor incorpora cada una antes de que termine su ventana y cobra por las que logra usar."
@@ -105,7 +106,7 @@
       const r = s.result;
       return {
         title: "Resultado de la escena", tag: pairText, progress,
-        body: `${Kit.helper("Misiones: " + s.players[a] + " — «" + s.missions[0] + "» · " + s.players[b] + " — «" + s.missions[1] + "».")}${Kit.scoreList([s.players[a], s.players[b]], r.deltas, v => "+" + v)}
+        body: `${Kit.helper("Misiones: " + s.players[a] + " — «" + s.missions[0] + "» · " + s.players[b] + " — «" + s.missions[1] + "».")}${Kit.scoreList([s.players[a], s.players[b]], r.deltas, v => "+" + v)}${s.guest >= 0 ? Kit.helper(s.players[s.pair[s.guest]] + " ya había actuado: esta escena la hizo de invitado y no suma puntos.") : ""}
           <div>${Kit.btn(s.round + 1 === total ? "Ver resultado final" : "Siguiente escena", "next")}</div>`
       };
     },
@@ -132,7 +133,7 @@
       else if (name === "judge" && s.phase === "judge") {
         const ma = Number(value.ma), mb = Number(value.mb), rate = Number(value.rate);
         if (![0, 1].includes(ma) || ![0, 1].includes(mb) || !(rate >= 1 && rate <= 5)) return "Completá las tres respuestas.";
-        const deltas = [ma * 80 + rate * 20, mb * 80 + rate * 20];
+        const deltas = [ma * 80 + rate * 20, mb * 80 + rate * 20].map((d, i) => i === s.guest ? 0 : d);
         s.pair.forEach((seat, i) => { s.scores[seat] += deltas[i]; });
         s.result = { deltas };
         s.phase = "result";

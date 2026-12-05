@@ -194,6 +194,52 @@
     return out;
   }
 
+
+  // Otros torneos: Eurocopa, Copa América (desde 1999) y Mundial femenino. [año, sede (o null si son muchas), campeón, subcampeón].
+  const tournaments = [
+    { label: "Eurocopa", note: "«Alemania» incluye a Alemania Federal; «Unión Soviética» es la URSS.", rows: [
+      [1960, "Francia", "Unión Soviética", "Yugoslavia"], [1964, "España", "España", "Unión Soviética"], [1968, "Italia", "Italia", "Yugoslavia"],
+      [1972, "Bélgica", "Alemania", "Unión Soviética"], [1976, "Yugoslavia", "Checoslovaquia", "Alemania"], [1980, "Italia", "Alemania", "Bélgica"],
+      [1984, "Francia", "Francia", "España"], [1988, "Alemania", "Países Bajos", "Unión Soviética"], [1992, "Suecia", "Dinamarca", "Alemania"],
+      [1996, "Inglaterra", "Alemania", "Chequia"], [2000, "Bélgica y Países Bajos", "Francia", "Italia"], [2004, "Portugal", "Grecia", "Portugal"],
+      [2008, "Austria y Suiza", "España", "Alemania"], [2012, "Polonia y Ucrania", "España", "Italia"], [2016, "Francia", "Portugal", "Francia"],
+      [2020, null, "Italia", "Inglaterra"], [2024, "Alemania", "España", "Inglaterra"]] },
+    { label: "Copa América", note: "Solo ediciones desde 1999.", rows: [
+      [1999, "Paraguay", "Brasil", "Uruguay"], [2001, "Colombia", "Colombia", "México"], [2004, "Perú", "Brasil", "Argentina"], [2007, "Venezuela", "Brasil", "Argentina"],
+      [2011, "Argentina", "Uruguay", "Paraguay"], [2015, "Chile", "Chile", "Argentina"], [2016, "Estados Unidos", "Chile", "Argentina"],
+      [2019, "Brasil", "Brasil", "Perú"], [2021, "Brasil", "Argentina", "Brasil"], [2024, "Estados Unidos", "Argentina", "Colombia"]] },
+    { label: "Copa Mundial Femenina", note: "Copa Mundial Femenina de la FIFA.", rows: [
+      [1991, "China", "Estados Unidos", "Noruega"], [1995, "Suecia", "Noruega", "Alemania"], [1999, "Estados Unidos", "Estados Unidos", "China"],
+      [2003, "Estados Unidos", "Alemania", "Suecia"], [2007, "China", "Alemania", "Brasil"], [2011, "Alemania", "Japón", "Estados Unidos"],
+      [2015, "Canadá", "Estados Unidos", "Japón"], [2019, "Francia", "Estados Unidos", "Países Bajos"], [2023, "Australia y Nueva Zelanda", "España", "Inglaterra"]] }
+  ];
+
+  function makeTournaments() {
+    const out = [];
+    for (const { label, note, rows } of tournaments) {
+      const years = rows.map(row => row[0]);
+      const champions = unique(rows.map(row => row[2]));
+      const hosts = unique(rows.map(row => row[1]).filter(Boolean));
+      rows.forEach(([year, host, champion, runner], i) => {
+        const name = label + " " + year;
+        const parts = [
+          part("¿Quién ganó la final de " + name + "?", champion,
+            unique([runner, ...champions, ...rows.map(row => row[3])]).filter(item => item !== champion).slice(0, 7)),
+          part("¿Quién perdió la final de " + name + "?", runner, unique([champion, ...champions, ...rows.map(row => row[3])]).filter(item => item !== runner).slice(0, 7))
+        ];
+        if (host) parts.push(part("¿Qué país organizó " + name + "?", host, unique([champion, runner, ...hosts]).filter(item => item !== host).slice(i % 3, (i % 3) + 7)));
+        out.push(card(name, label + ". " + note, parts,
+          "En " + year + (host ? " se jugó en " + host + ". " : " ganó " + champion + ". ") + (host ? "Ganó " + champion : "Perdió la final " + runner) + (host ? " y perdió la final " + runner + "." : "."),
+          { pairs: 1 }));
+        const same = rows.filter(row => row[2] === champion && row[3] === runner);
+        if (same.length === 1) out.push(card("Definición de " + label + " · " + champion + " y " + runner, label + ". Ubicá la edición exacta en la que ganó el primero ante el segundo.",
+          [part("¿En qué edición de la " + label + " ganó " + champion + " la final ante " + runner + "?", String(year), years.filter(y => y !== year).slice(i % 4, (i % 4) + 7).map(String))],
+          champion + " le ganó la final a " + runner + " en " + year + "."));
+      });
+    }
+    return out;
+  }
+
   function makeOrders() {
     const last = new Map();
     cups.forEach(([year, , champion]) => last.set(champion, year));
@@ -239,6 +285,6 @@
   Kit.footballGraph = build;
   Kit.footballGraphData = { nationOf, cups, confederations };
   Kit.footballGraphCards = id => id === "conexiones-plantel" ? [...(cards ||= make()), ...lazy("nations", makeNations), ...lazy("conf", makeConfederations)] :
-    id === "archivo-selecciones" ? lazy("editions", makeEditions) : id === "el-orden" ? lazy("orders", makeOrders) : [];
+    id === "archivo-selecciones" ? [...lazy("editions", makeEditions), ...lazy("tournaments", makeTournaments)] : id === "el-orden" ? lazy("orders", makeOrders) : [];
   Kit.footballGraphMake = () => (cards ||= make());
 })();

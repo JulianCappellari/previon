@@ -119,7 +119,7 @@
       }
       const r = s.result;
       return {
-        title: r.broke ? "Hubo precios por debajo del pacto" : "Todos fijaron el mismo precio", tag: "Liquidación", progress,
+        title: r.broke ? "Hubo precios distintos" : "Todos fijaron el mismo precio", tag: "Liquidación", progress,
         body: `<ul class="result-list">${r.rows.map((row, i) => `<li><span><strong>${Kit.esc(s.players[i])}</strong><small>Produjo ${row.units} a $${row.price} · vendió ${row.sold}</small></span>
           <span class="points ${row.profit >= 0 ? "gain" : "loss"}">${money(row.profit)}</span></li>`).join("")}</ul>${Kit.helper("Capital: " + s.players.map((name, i) => name + " " + money(s.scores[i])).join(" · "))}
           <div>${Kit.btn(s.round + 1 === ROUNDS ? "Ver resultado final" : "Siguiente ronda", "next")}</div>`

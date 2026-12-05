@@ -92,7 +92,7 @@
     <li><span><strong>Salud</strong></span><span class="points">${s.m.health}</span></li><li><span><strong>Antena</strong></span><span class="points">${s.m.ant} %</span></li></ul>`;
 
   Kit.register({
-    id: "expedicion-antartica", title: "Expedición Antártica", category: "Cooperación", color: "#cdeccf", glyph: "🧊",
+    id: "expedicion-antartica", title: "Expedición Antártica", category: "Cooperación", color: "#cdeccf", glyph: "🧊", coop: true,
     min: 4, max: 9, time: "20–25 min", device: "1 celu que se pasa",
     summary: "Seis días de tormenta polar: reparen la antena sin que se agoten el calor, la energía ni la salud del equipo.",
     rules: [
@@ -142,7 +142,7 @@
         const seat = s.cursor;
         const cmd = s.roles[seat] === 4;
         return {
-          title: s.players[seat], tag: roleName(seat) + " · tu tarea", progress, private: seat,
+          title: s.players[seat], tag: roleName(seat) + " · tu tarea", progress, coverTag: "Turno privado", private: seat,
           body: Kit.form("assign", `${Kit.choices("a", "Tu acción del día", ACTIONS.map(x => ({ value: x.id, label: x.label, hint: x.hint })), undefined, false)}${cmd ? Kit.choices("b", "Acción extra (Comandante)", [{ value: "", label: "Ninguna" }, ...ACTIONS.map(x => ({ value: x.id, label: x.label }))], "", false).replace(" required", "") : ""}`, "Confirmar")
         };
       }

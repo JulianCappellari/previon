@@ -154,3 +154,68 @@ Las 99 fichas alcanzaron el cierre en la simulación. Hay **11 juegos con fallos
 | Titulares del Mañana | Sólido | Humor y deducción puntúan por separado. Firma Oculta pide autorías únicas y premia ocultarlas. Mostrar al cierre cuántas personas acertaron cada remate. |
 | Tribunal de Medianoche | Ajuste | Los roles manipulan pruebas y el jurado decide culpabilidad y autor. Conviene ayudar a distinguir «el acusado es inocente» de «quién cometió el hecho» en el mismo voto. |
 | Último Vuelo a Ezeiza | Fallo | El inspector cobra más si logra embarcar con su puja que si se queda en tierra. Ajustar la condición o el texto del objetivo y volver a probar el incentivo. |
+
+## Reparaciones aplicadas (PREVION-021, 5 de diciembre de 2026)
+
+Se volvieron a verificar en el código los hallazgos de prioridad alta y media. Los diez seguían presentes y quedaron corregidos, cada uno con una prueba de regresión en `tests/audit-fixes.test.js`. Versión local 6dc9b3fb3aec4a90, 218 pruebas PASS.
+
+| Juego | Corrección |
+|---|---|
+| Contrabando de Datos, Tribunal de Medianoche, Golpe al Banco, Último Vuelo, Sobreviviente | La pantalla «Pasale el celu a…» usa el texto neutro «Turno privado» (`coverTag`). El rol o la maldición ya no se ven antes de tocar «Ver mi turno». |
+| Diccionario en Extinción | Ambos equipos juegan los mismos turnos con mesa impar (la gente del equipo chico explica más veces). El reloj de 60 s vive en el estado: acertar, pasar o cambiar de tarjeta no lo reinicia y al vencer pasa solo a «Al cementerio». |
+| Contrabando | Se declara en secreto qué palabras se metieron en cada frase. Solo se decomisa lo declarado en ese turno. Cobra únicamente la palabra usada, no decomisada y no objetada por la mesa en una auditoría final. Sin palabras usadas nadie suma. |
+| Frente en Alto | Cada persona tiene un turno de adivinación (antes solo los asientos 1 a 4). |
+| Cadena Pinchada | El saboteador puede ser cualquiera salvo quien cierra la cadena. Con tres personas hay dos sospechosos posibles. |
+| Sobreviviente | El vencimiento (10 s, 6 s con Reloj) corre desde que se revela el turno, se registra una sola vez y pasa al siguiente. Hay cuenta regresiva visible. |
+| Expedición Antártica y Telepatía | Pasan a ser cooperativos para la Liga: una expedición perdida o una telepatía sin convergencia registran cero victorias. |
+| Doblaje de Emergencia | Todos actúan exactamente una vez. En mesa impar, quien completa la última pareja actúa de invitado y esa escena no le suma. Se quitó el tope de cuatro escenas que dejaba afuera a las personas 9 y 10. |
+| Lo Saco en 3 | La app valida el nombre (completo, apellido o con un error de tipeo) en lugar de un botón «Lo dijo bien». |
+| Último Vuelo a Ezeiza | El inspector cobra 250 si se queda en tierra y solo 25 extra si igual embarca (225 contra 250). El texto del objetivo explica las dos cifras. |
+
+Cambios de mecánica adicionales (de la sección «Dónde conviene cambiar la mecánica»):
+
+- **Abogado del Diablo S.A.** Disparar una palabra es una apuesta. Si el orador no la integra, cobra $10.000 quien la disparó. Si la integra, suma quien vende. Antes, disparar solo podía ayudar al rival.
+- **Rueda de Reconocimiento.** La rueda final usa un sospechoso nuevo, mostrado una sola vez a toda la mesa. Antes repetía el perfil de la primera ronda, que ya se había revelado.
+
+Sin cambios todavía: Golpe al Banco, Sala de Espejos y Subasta del Tiempo (rediseños más grandes que conviene probar con una mesa), y los ajustes finos de la tabla de dictámenes. Mesa real sigue en NOT_RUN.
+
+### Segunda pasada (PREVION-022, 5 de diciembre de 2026)
+
+Se recorrieron los 78 módulos con bots (primera opción, azar, todos los tamaños y opciones) y se leyó la lógica de los que terminaban siempre empatados. Versión local 685b085e928231f9, 220 pruebas PASS.
+
+- **Liga.** Un empate de toda la mesa daba victoria a todos. Pasaba, por ejemplo, en el Golpe al Banco cuando los atrapan y todos quedan en 0. Ahora un empate total no cuenta como victoria.
+- **Coartada.** Si la coartada era sólida y ambos la bancaban, los sospechosos no ganaban nada, así que bancar sin premio era una apuesta a perder o empatar. Ahora cada sospechoso suma 2.
+- **Descartado.** El «asiento 0 gana» del escaneo es un artefacto de los bots (en Interruptor siempre reclaman el asiento 0). Los empates al 100 % en Diccionario y El Relator son puntajes por equipo. Los ceros de Mano a mano vienen de que los bots nunca agotan el reloj real.
+- **Sigue pendiente.** El Prófugo lo juega siempre el primer asiento. Falta rediseñar Golpe al Banco, Sala de Espejos y Subasta del Tiempo. Hace falta una mesa real y verificar las fuentes históricas.
+
+### Rediseños pendientes resueltos (PREVION-023, 5 de diciembre de 2026)
+
+Versión local be8098e3082d67f0, 225 pruebas PASS. Cada cambio tiene su regresión en `tests/audit-fixes.test.js`.
+
+- **El Prófugo.** El rol se sortea con la semilla (antes era siempre el primer asiento). Opción nueva «Con revancha (roles invertidos)»: la segunda partida arma un mapa nuevo y el prófugo pasa a ser la persona siguiente. Los puntajes se acumulan.
+- **Golpe al Banco.** Las dos últimas salas exigen la herramienta correcta usada por al menos dos personas. Cada herramienta tiene dos cargas por persona en todo el golpe, y existe «No usar nada». Gastar una carga hoy puede faltar mañana, así que ya no alcanza con que una persona diga la respuesta de su sala.
+- **La Sala de Espejos.** Acusar a alguien con la pantalla real resta 30. La revelación muestra la respuesta de cada persona, para ver quién resolvió otro problema.
+- **La Subasta del Tiempo.** Cada lote muestra su valor en segundos de reserva y hasta cuántos segundos de espera conviene (estrellas × 30 − costo). Cada fila muestra la reserva en puntos.
+
+Sigue sin hacerse, y no se puede hacer desde aquí: **la prueba con mesa real** y **la verificación de los datos históricos con sus fuentes**. Ninguna de las dos se resuelve desde el código.
+
+### Tercera pasada (PREVION-024, 5 de diciembre de 2026)
+
+Versión local de8d6b296a333014, 226 pruebas PASS. Dos controles nuevos sobre los 78 módulos:
+
+- **Botones muertos.** En cada pantalla de cada partida simulada se extrajeron todos los `data-g` y se llamó a `act` con ellos. Ningún botón devuelve «Ese paso no está disponible» ni lanza una excepción. Resultado: sin hallazgos.
+- **Entradas basura.** Se probaron valores inválidos (texto, `-1`, `NaN`, listas vacías, objetos sin campos) en cada acción disponible. Ninguna dejó puntajes no finitos ni una vista rota. Único hallazgo: Telepatía lanzaba una excepción con un valor que no era texto; corregido.
+- **Textos.** El Cártel de Medianoche decía «por debajo del pacto» aunque no registra ningún pacto; ahora dice «precios distintos». El Oráculo muestra la vara del azar (6 de 12) para interpretar su resultado.
+
+No aparecieron fallos de lógica nuevos en esta pasada. Lo que sigue sin verificarse es lo que un bot no puede medir: diversión, ritmo en mesa real y exactitud histórica de los datos.
+
+### Mejoras de portada y grafo (PREVION-025, 5 de diciembre de 2026)
+
+Versión local lo indica `npm run build`; 228 pruebas PASS. Verificado en Chrome local.
+
+- **Favoritos.** Cada tarjeta tiene una ★. Se guardan en el navegador (`previon.favs.v1`), aparecen primero en «Todos» y hay un filtro «★ Favoritos».
+- **Búsqueda por nombre.** Campo sobre los filtros. Ignora tildes y mayúsculas, busca en título, categoría y resumen, y se combina con el filtro de categoría.
+- **Cancelar partida.** La tarjeta «Partida en pausa» de la portada tiene «Cancelar partida» (con confirmación; también para la Copa). El diálogo de reglas del juego en pausa ofrece lo mismo.
+- **Reglas legibles.** Cada regla es una tarjeta numerada con la idea principal en negrita y el resto en líneas cortas. Se resaltan cifras, comillas «…» y verbos de puntaje. Las 405 reglas conservan su texto completo; también se acepta `**negrita**` manual en el texto de una regla.
+- **Grafo de fútbol.** Archivo de selecciones suma Eurocopa (1960–2024), Copa América (1999–2024) y Copa Mundial Femenina (1991–2023): quién ganó, quién perdió la final, sede y «Definición de…». Si una edición tiene muchas sedes no se pregunta por la sede. El banco de fútbol (≈250 ms la primera vez) ahora se prepara en un rato libre al abrir la app. Los datos nuevos están marcados como pendientes de verificar con fuente, igual que el resto del banco.
+- **Segunda revisión de lógica.** Botones muertos y entradas basura sobre los 78 módulos: sin hallazgos.

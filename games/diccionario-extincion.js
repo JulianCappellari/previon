@@ -8,6 +8,11 @@
   const FREE = new Set(["el", "la", "los", "las", "un", "una", "de", "del", "al", "a", "en", "y", "o", "que", "es", "se", "lo", "con", "por", "para", "no", "si", "su", "mi", "tu", "como", "pero", "te", "me"]);
   const stem = w => { const x = Kit.norm(w).replace(/[^a-z0-9ñ]/g, ""); return x.length > 4 ? x.replace(/(ando|iendo|ados|adas|ado|ada|os|as|es|ar|er|ir|an|en|s)$/, "") : x; };
 
+  // Cada equipo juega la misma cantidad de turnos aunque la mesa sea impar: las personas del equipo más chico explican más veces.
+  const rosters = s => [0, 1].map(t => s.players.map((_, i) => i).filter(i => i % 2 === t));
+  const turnsPerTeam = n => TURNS_EACH * Math.ceil(n / 2);
+  const explainer = (s, turn = s.turn) => { const r = rosters(s)[turn % 2]; return r[Math.floor(turn / 2) % r.length]; };
+
   function nextWord(s) {
     const r = Kit.rng(s);
     const alive = s.words.filter(w => !s.grave.includes(stem(w)));
@@ -31,13 +36,13 @@
     create(players, opts, seed) {
       const s = Kit.base(this, players, opts, seed);
       s.words = Kit.shuffle(WORDS, Kit.rng(s));
-      s.grave = []; s.shown = []; s.team = [0, 0]; s.turn = 0; s.total = players.length * TURNS_EACH;
-      s.phase = "ready"; s.hits = 0;
+      s.grave = []; s.shown = []; s.team = [0, 0]; s.turn = 0; s.total = 2 * turnsPerTeam(players.length);
+      s.phase = "ready"; s.hits = 0; s.watch = null;
       return s;
     },
 
     view(s) {
-      const n = s.players.length, seat = s.turn % n, t = seat % 2;
+      const seat = explainer(s), t = s.turn % 2;
       const progress = { cur: Math.min(s.turn + 1, s.total), total: s.total, label: "Turno" };
       const graveHtml = s.shown.length ? Kit.helper("Cementerio (" + s.shown.length + "): " + s.shown.join(", ")) : Kit.helper("El Cementerio está vacío.");
       if (s.phase === "ready") {
@@ -46,7 +51,7 @@
       if (s.phase === "play") {
         return {
           title: s.cur, tag: "Explicá sin decir esta palabra · " + s.players[seat], progress,
-          body: `${Kit.timer(60, "Reloj")}${graveHtml}<div>${Kit.btn("¡Adivinaron!", "hit", "", "dark")}</div><div>${Kit.btn("Bocinazo (dijo una enterrada)", "buzz", "", "outline")}</div><div>${Kit.btn("Pasar", "pass", "", "outline")}</div><div>${Kit.btn("Terminó el tiempo", "end", "", "clear")}</div>`
+          body: `<p class="helper">Tiempo: <span data-until="${s.watch ? s.watch.until : 0}"></span></p>${graveHtml}<div>${Kit.btn("¡Adivinaron!", "hit", "", "dark")}</div><div>${Kit.btn("Bocinazo (dijo una enterrada)", "buzz", "", "outline")}</div><div>${Kit.btn("Pasar", "pass", "", "outline")}</div><div>${Kit.btn("Terminó el tiempo", "end", "", "clear")}</div>`
         };
       }
       return {
@@ -56,12 +61,13 @@
     },
 
     act(s, name, v) {
-      const n = s.players.length, seat = s.turn % n, t = seat % 2;
-      if (s.phase === "ready" && name === "start") { nextWord(s); s.phase = "play"; return ""; }
+      const t = s.turn % 2;
+      // El reloj vive en el estado: acertar, pasar o cambiar de tarjeta no lo reinicia y al vencer cierra el turno.
+      if (s.phase === "ready" && name === "start") { nextWord(s); s.phase = "play"; s.watch = { until: Date.now() + 60000, expire: "end" }; return ""; }
       if (s.phase === "play") {
         if (name === "hit") { s.team[t]++; nextWord(s); return ""; }
         if (name === "buzz" || name === "pass") { nextWord(s); return ""; }
-        if (name === "end") { s.phase = "grave"; return ""; }
+        if (name === "end") { s.phase = "grave"; s.watch = null; return ""; }
       }
       if (s.phase === "grave" && name === "grave") {
         String(v.w || "").split(/[\s,.;]+/).map(x => x.trim()).filter(x => x && !FREE.has(Kit.norm(x))).forEach(w => {

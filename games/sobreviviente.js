@@ -72,6 +72,10 @@
     ]
   ];
 
+  // El vencimiento corre desde que la persona toca «Ver mi turno» (lo fija la app con `ms`).
+  const limitFor = (s, seat) => (s.curses[seat].includes("reloj") ? 6 : 10) * 1000;
+  function armClock(s) { s.watch = s.phase === "answer" ? { ms: limitFor(s, s.cursor), until: 0, expire: "late" } : null; }
+
   function nextQuestion(s) {
     const [kind, all, per, first] = Kit.scenario(s, "problemas", [
       trials.map((_, i) => i), Array.from({ length: 24 }, (_, i) => 12 + i), [3, 4, 5, 6, 7, 8, 9], [2, 3, 4, 5, 6],
@@ -98,6 +102,7 @@
     s.gcursor = 0; s.cursor = 0;
     s.phase = ghosts(s).length ? "curse" : "answer";
     if (s.phase === "answer") s.cursor = alive(s)[0];
+    armClock(s);
   }
 
   function pickOpen(s) {
@@ -108,6 +113,7 @@
     A.forEach(i => { s.scores[i] += 5; });
     s.winners = A;
     s.done = true;
+    s.watch = null;
   }
 
   function resolve(s) {
@@ -121,6 +127,7 @@
     });
     A.filter(i => !wrong.includes(i)).forEach(i => { s.scores[i]++; });
     s.phase = "result";
+    s.watch = null;
   }
 
   const optStyle = c => {
@@ -168,8 +175,8 @@
         const txt = `<div style="${c.includes("espejo") ? "transform:scaleX(-1);" : ""}${c.includes("niebla") ? "opacity:0;animation:pvin .1s 3s forwards;" : ""}">${Kit.callout("Pregunta", q[0])}</div>`;
         const opts = q[1].map((o, i) => `<div>${Kit.btn(o, "ans", i, "outline")}</div>`).join("");
         return {
-          title: s.players[seat], tag: c.length ? "Maldecido: " + c.map(x => CURSES.find(k => k.v === x).n).join(", ") : "Respondé", progress, private: seat,
-          body: `${txt}<div ${optStyle(c)}>${opts}</div><div>${Kit.btn("Se me acabó el tiempo", "late", "", "clear")}</div>`
+          title: s.players[seat], tag: c.length ? "Maldecido: " + c.map(x => CURSES.find(k => k.v === x).n).join(", ") : "Respondé", progress, coverTag: "Turno privado", private: seat,
+          body: `${txt}<div ${optStyle(c)}>${opts}</div>${s.watch && s.watch.until ? `<p class="helper">Tiempo: <span data-until="${s.watch.until}"></span></p>` : ""}<div>${Kit.btn("Se me acabó el tiempo", "late", "", "clear")}</div>`
         };
       }
       if (s.phase === "result") {
@@ -202,6 +209,7 @@
         (s.curseBy[t] = s.curseBy[t] || []).push(g);
         s.gcursor++;
         if (s.gcursor >= ghosts(s).length) { s.phase = "answer"; s.cursor = alive(s)[0]; }
+        armClock(s);
         return "";
       }
       if (s.phase === "answer" && (name === "ans" || name === "late")) {
@@ -210,7 +218,7 @@
         if (!right) s.wrong.push(seat);
         const A = alive(s);
         const nxt = A[A.indexOf(seat) + 1];
-        if (nxt === undefined) resolve(s); else s.cursor = nxt;
+        if (nxt === undefined) resolve(s); else { s.cursor = nxt; armClock(s); }
         return "";
       }
       if (s.phase === "result" && name === "next") { nextRound(s); return ""; }
@@ -224,6 +232,7 @@
           nextQuestion(s); s.gcursor = 0; s.cursor = 0;
           s.phase = ghosts(s).length ? "curse" : "answer";
           if (s.phase === "answer") s.cursor = alive(s)[0];
+          armClock(s);
         }
         return "";
       }

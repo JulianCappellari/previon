@@ -10,7 +10,7 @@
     { id: "first", text: "Querés ser quien más pujó por un asiento y subir al avión." },
     { id: "saver", text: "Querés subir y conservar al menos 3 de valor sin gastar." },
     { id: "generous", text: "Querés aportar al fondo común al menos el 30 % de tu riqueza inicial." },
-    { id: "saboteur", text: "Sos un inspector encubierto: querés que el Chárter fracase (+250 si te quedás en tierra)." }
+    { id: "saboteur", text: "Sos un inspector encubierto: querés que el Chárter fracase: +250 si te quedás en tierra, solo +25 si igual conseguís un asiento." }
   ];
   const EVENTS = [
     { t: "Se corta la luz de la terminal.", a: { label: "Reparar el generador entre todos (cada uno −1, fondo +2)", all: -1, fund: 2 }, b: { label: "Esperar a oscuras (fondo −2)", fund: -2 } },
@@ -59,7 +59,7 @@
     });
     s.scores = s.players.map((_, i) => {
       let v = boarded[i] ? 200 : 0;
-      if (s.motive[i] === "saboteur") { if (s.motiveOk[i]) v += boarded[i] ? 150 : 250; }
+      if (s.motive[i] === "saboteur") { if (s.motiveOk[i]) v += boarded[i] ? 25 : 250; }
       else if (s.motiveOk[i]) v += 150;
       return v;
     });
@@ -109,7 +109,7 @@
       if (s.phase === "read") {
         const seat = s.cursor;
         return {
-          title: s.players[seat], tag: s.roleOf[seat], private: seat,
+          title: s.players[seat], tag: s.roleOf[seat], coverTag: "Turno privado", private: seat,
           body: `${Kit.callout("Tu valor inicial", s.w[seat] + " puntos (efectivo, influencia y equipaje)")}${Kit.helper("Equipaje: " + s.objs[seat].join(" y ") + ".")}${Kit.callout("Tu motivo urgente secreto", MOTIVES.find(m => m.id === s.motive[seat]).text)}<div>${Kit.btn("Entendido", "ack")}</div>`
         };
       }
